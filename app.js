@@ -533,20 +533,32 @@ function withLive(m) {
   return m;
 }
 const ymd = iso => new Date(iso).toISOString().slice(0, 10).replace(/-/g, '');
-let liveBusy = false, via = 0;
-const ROUTES = [u => u, u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)];
-async function getJSON(u) {
-  for (let i = 0; i < ROUTES.length; i++) {
-    const n = (via + i) % ROUTES.length;
-    try {
-      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
-      const r = await fetch(ROUTES[n](u), { signal: ac.signal }); clearTimeout(t);
-      if (!r.ok) continue; const j = await r.json(); if (!j || !Array.isArray(j.events)) continue;
-      via = n; return j;
-    } catch { }
-  }
-  return null;
+let liveBusy = false, direct = true, via = 0;
+const LIVE_REPO = 'bankokupon/bankokupon.github.io';
+const PROX = [u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)];
+async function tryJSON(url, opt = {}) {
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(url, { ...opt, signal: ac.signal }); clearTimeout(t);
+    return r.ok ? await r.json() : null;
+  } catch { return null }
 }
+const lf = { t: 0, j: null };
+async function liveFile() {
+  if (Date.now() - lf.t < 60000) return lf.j; lf.t = Date.now();
+  let j = await tryJSON(`https://api.github.com/repos/${LIVE_REPO}/contents/live.json?ref=live&_=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' } });
+  if (!j?.ev) j = await tryJSON(`https://raw.githubusercontent.com/${LIVE_REPO}/live/live.json?_=${Date.now()}`);
+  if (j?.ev) lf.j = j; return lf.j;
+}
+async function espn(k) {
+  const [lg, d] = k.split('|'), u = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`;
+  if (direct) { const j = await tryJSON(u + '&_=' + Math.floor(Date.now() / 30000)); if (j?.events) { liveSrc = 'espn'; return j.events } direct = false }
+  const f = await liveFile(); if (f?.ev?.[k] && Date.now() - (f.t || 0) < 15 * 60000) { liveSrc = 'github'; return f.ev[k] }
+  for (let i = 0; i < PROX.length; i++) { const n = (via + i) % PROX.length, j = await tryJSON(PROX[n](u)); if (j?.events) { via = n; liveSrc = 'proxy'; return j.events } }
+  liveSrc = 'yok'; return null;
+}
+let liveSrc = '';
+window.bankoLive = () => ({ src: liveSrc, direct, file: lf.j?.t ? new Date(lf.j.t).toLocaleTimeString('tr-TR') : null, live });
 async function pollLive() {
   if (liveBusy) return; liveBusy = true;
   try {
@@ -561,7 +573,7 @@ async function pollLive() {
     const evs = {};
     await Promise.all(keys.map(async k => {
       const [lg, d] = k.split('|');
-      const j = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}&_=${Math.floor(Date.now() / 30000)}`); if (j) evs[k] = j.events || [];
+      const e = await espn(k); if (e) evs[k] = e;
     }));
     let changed = false;
     for (const m of want) {

@@ -1,0 +1,26 @@
+name: Canlı skor
+on:
+  schedule:
+    - cron: '45 10 * * *'
+    - cron: '35 16 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live.yml', 'tools/live.py']
+permissions:
+  contents: write
+concurrency:
+  group: canli-skor
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Skorları takip et
+        run: python3 tools/live.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
