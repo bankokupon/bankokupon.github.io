@@ -16,10 +16,44 @@ const OPTS = ['1', 'X', '2'], OL = { '1': 'Ev', 'X': 'Beraberlik', '2': 'Deplasm
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
 const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Başakşehir', 'Göztepe', 'Samsunspor', 'Diğer'];
 const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
-const TEAMS = [['galatasaray', '#a90432', '#fdb912'], ['fenerbah', '#0a1f6b', '#ffed00'], ['beşiktaş', '#111111', '#f2f2f2'], ['trabzon', '#7a1a33', '#6cace4'], ['başakşehir', '#f26522', '#13294b'], ['göztepe', '#ffd200', '#e30613'], ['samsun', '#e30613', '#f2f2f2'], ['eyüp', '#5b2d8e', '#f5d000'], ['gaziantep', '#d71920', '#111111'], ['inter', '#0068a8', '#111111'], ['manchester city', '#6cabdd', '#1c2c5b'], ['man city', '#6cabdd', '#1c2c5b'], ['manchester united', '#da291c', '#111111'], ['man utd', '#da291c', '#111111'], ['chelsea', '#034694', '#f2f2f2'], ['arsenal', '#ef0107', '#f2f2f2'], ['liverpool', '#c8102e', '#f2f2f2'], ['tottenham', '#132257', '#f2f2f2'], ['bournemouth', '#da291c', '#111111'], ['newcastle', '#241f20', '#f2f2f2'], ['aston villa', '#670e36', '#95bfe5'], ['barcelona', '#a50044', '#004d98'], ['real madrid', '#d9d9d9', '#febe10'], ['atlético', '#cb3524', '#f2f2f2'], ['atletico', '#cb3524', '#f2f2f2'], ['osasuna', '#d91a21', '#0a346f'], ['málaga', '#1a5cad', '#f2f2f2'], ['malaga', '#1a5cad', '#f2f2f2'], ['sevilla', '#d71a28', '#f2f2f2'], ['betis', '#00954c', '#f2f2f2'], ['athletic', '#ee2523', '#f2f2f2'], ['valencia', '#f18e00', '#f2f2f2'], ['bayern', '#dc052d', '#f2f2f2'], ['dortmund', '#fde100', '#111111'], ['leverkusen', '#e32221', '#111111'], ['hoffenheim', '#1c63b7', '#f2f2f2'], ['milan', '#fb090b', '#111111'], ['napoli', '#12a0d7', '#f2f2f2'], ['lazio', '#87d8f7', '#f2f2f2'], ['roma', '#8e1f2f', '#f0bc42'], ['juventus', '#111111', '#f2f2f2'], ['psg', '#004170', '#da291c'], ['paris', '#004170', '#da291c'], ['marseille', '#2faee0', '#f2f2f2']];
-const tc = name => { const n = String(name || '').toLocaleLowerCase('tr'); const t = TEAMS.find(x => n.includes(x[0])); if (t) return [t[1], t[2]]; let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return [`hsl(${h} 55% 36%)`, `hsl(${(h + 40) % 360} 60% 72%)`] };
-const ini = name => { const w = String(name || '?').replace(/\b(FK|FC|SK|CF|AC|AS|SSC|TSG|SC)\b/g, '').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toLocaleUpperCase('tr') };
-const crest = name => { const [a, b] = tc(name); return `<span class="cr" style="--a:${a};--b:${b}" aria-hidden="true">${esc(ini(name))}</span>` };
+const KITS = [
+  ['galatasaray', '#fdb912', '#a90432', 'halves'], ['fenerbah', '#0a1f6b', '#ffed00', 'stripes'], ['beşiktaş', '#111111', '#f2f2f2', 'stripes'], ['trabzon', '#7a1a33', '#6cace4', 'sleeves'],
+  ['başakşehir', '#f26522', '#13294b', 'sleeves'], ['göztepe', '#ffd200', '#e30613', 'stripes'], ['samsun', '#e30613', '#f2f2f2', 'plain'], ['eyüp', '#5b2d8e', '#f5d000', 'plain'],
+  ['gaziantep', '#d71920', '#111111', 'stripes'], ['kasımpaşa', '#1f4e9c', '#f2f2f2', 'plain'], ['konya', '#0f7a3a', '#f2f2f2', 'plain'], ['antalya', '#e30613', '#f2f2f2', 'plain'],
+  ['kocaeli', '#0b8a3a', '#111111', 'stripes'], ['rize', '#0f7a3a', '#1e5aa8', 'stripes'], ['alanya', '#ff7a00', '#0f7a3a', 'plain'], ['kayseri', '#ffd200', '#d71920', 'halves'],
+  ['karagümrük', '#d71920', '#111111', 'stripes'], ['gençlerbirliği', '#d71920', '#111111', 'halves'],
+  ['inter', '#0068a8', '#111111', 'stripes'], ['manchester united', '#da291c', '#111111', 'plain'], ['man utd', '#da291c', '#111111', 'plain'], ['manchester city', '#6cabdd', '#1c2c5b', 'plain'], ['man city', '#6cabdd', '#1c2c5b', 'plain'],
+  ['chelsea', '#034694', '#f2f2f2', 'plain'], ['arsenal', '#ef0107', '#f2f2f2', 'sleeves'], ['liverpool', '#c8102e', '#f2f2f2', 'plain'], ['tottenham', '#f2f2f2', '#132257', 'plain'],
+  ['bournemouth', '#da291c', '#111111', 'stripes'], ['newcastle', '#111111', '#f2f2f2', 'stripes'], ['aston villa', '#670e36', '#95bfe5', 'sleeves'], ['everton', '#003399', '#f2f2f2', 'plain'],
+  ['west ham', '#7a263a', '#1bb1e7', 'sleeves'], ['brighton', '#0057b8', '#f2f2f2', 'stripes'], ['nottingham', '#dd0000', '#f2f2f2', 'plain'], ['crystal palace', '#1b458f', '#c4122e', 'stripes'],
+  ['leeds', '#f2f2f2', '#1d428a', 'plain'], ['sunderland', '#eb172b', '#f2f2f2', 'stripes'], ['fulham', '#f2f2f2', '#111111', 'plain'], ['brentford', '#e30613', '#f2f2f2', 'stripes'],
+  ['wolves', '#fdb913', '#231f20', 'plain'], ['wolverhampton', '#fdb913', '#231f20', 'plain'], ['burnley', '#6c1d45', '#99d6ea', 'sleeves'],
+  ['barcelona', '#a50044', '#004d98', 'stripes'], ['real madrid', '#f2f2f2', '#febe10', 'plain'], ['atlético', '#cb3524', '#f2f2f2', 'stripes'], ['atletico', '#cb3524', '#f2f2f2', 'stripes'],
+  ['osasuna', '#d91a21', '#0a346f', 'plain'], ['málaga', '#1a5cad', '#f2f2f2', 'stripes'], ['malaga', '#1a5cad', '#f2f2f2', 'stripes'], ['sevilla', '#f2f2f2', '#d71a28', 'plain'],
+  ['betis', '#00954c', '#f2f2f2', 'stripes'], ['athletic', '#ee2523', '#f2f2f2', 'stripes'], ['valencia', '#f2f2f2', '#f18e00', 'plain'], ['villarreal', '#ffe667', '#005187', 'plain'],
+  ['real sociedad', '#0067b1', '#f2f2f2', 'stripes'], ['girona', '#d71920', '#f2f2f2', 'stripes'], ['celta', '#8ac3ee', '#f2f2f2', 'plain'],
+  ['bayern', '#dc052d', '#f2f2f2', 'plain'], ['dortmund', '#fde100', '#111111', 'plain'], ['leverkusen', '#e32221', '#111111', 'plain'], ['hoffenheim', '#1c63b7', '#f2f2f2', 'plain'],
+  ['leipzig', '#f2f2f2', '#dd0741', 'plain'], ['frankfurt', '#111111', '#e1000f', 'plain'], ['stuttgart', '#f2f2f2', '#e32219', 'hoops'], ['gladbach', '#f2f2f2', '#00aa47', 'plain'], ['wolfsburg', '#65b32e', '#f2f2f2', 'plain'],
+  ['milan', '#fb090b', '#111111', 'stripes'], ['napoli', '#12a0d7', '#f2f2f2', 'plain'], ['lazio', '#87d8f7', '#f2f2f2', 'plain'], ['roma', '#8e1f2f', '#f0bc42', 'plain'],
+  ['juventus', '#111111', '#f2f2f2', 'stripes'], ['atalanta', '#1e71b8', '#111111', 'stripes'], ['fiorentina', '#482e92', '#f2f2f2', 'plain'], ['bologna', '#1a2f48', '#a21c26', 'halves'], ['torino', '#8a1e03', '#f2f2f2', 'plain'], ['como', '#1e3a8a', '#f2f2f2', 'plain'],
+  ['psg', '#004170', '#da291c', 'plain'], ['paris', '#004170', '#da291c', 'plain'], ['marseille', '#f2f2f2', '#2faee0', 'plain'], ['lyon', '#f2f2f2', '#da001a', 'plain'], ['monaco', '#e7001b', '#f2f2f2', 'halves'], ['lille', '#e01e13', '#24216a', 'plain'],
+  ['benfica', '#e30613', '#f2f2f2', 'plain'], ['porto', '#1c4a9c', '#f2f2f2', 'stripes'], ['sporting', '#008057', '#f2f2f2', 'hoops'], ['ajax', '#f2f2f2', '#d2122e', 'plain'], ['psv', '#ed1c24', '#f2f2f2', 'stripes'], ['celtic', '#018749', '#f2f2f2', 'hoops'], ['rangers', '#1b458f', '#f2f2f2', 'plain']
+];
+const kitOf = name => { const n = String(name || '').toLocaleLowerCase('tr'); const t = KITS.find(x => n.includes(x[0])); if (t) return { a: t[1], b: t[2], p: t[3] }; let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return { a: `hsl(${h} 55% 38%)`, b: `hsl(${(h + 40) % 360} 60% 80%)`, p: 'plain' } };
+const SHIRT = 'M11 3.5 7 5 2.5 10.5 6.5 14 8.5 12.3V29h15V12.3l2 1.7 4-3.5L25 5l-4-1.5c-1 2-2.8 3-5 3s-4-1-5-3Z';
+let kitN = 0;
+const kit = name => {
+  const { a, b, p } = kitOf(name), id = 'kc' + (++kitN);
+  let pat = '';
+  if (p === 'stripes') pat = [4, 9.2, 14.4, 19.6, 24.8].map(x => `<rect x="${x}" y="0" width="2.6" height="32" fill="${b}"/>`).join('');
+  else if (p === 'halves') pat = `<rect x="16" y="0" width="16" height="32" fill="${b}"/>`;
+  else if (p === 'hoops') pat = [9, 15, 21, 27].map(y => `<rect x="0" y="${y}" width="32" height="3" fill="${b}"/>`).join('');
+  else if (p === 'sleeves') pat = `<path d="M7 5 2.5 10.5 6.5 14 8.5 12.3V6.5Z M25 5 29.5 10.5 25.5 14 23.5 12.3V6.5Z" fill="${b}"/>`;
+  else pat = `<path d="M3.4 9.4 7.4 12.9M28.6 9.4 24.6 12.9" stroke="${b}" stroke-width="1.6"/>`;
+  return `<svg class="kit" viewBox="0 0 32 32" aria-hidden="true"><clipPath id="${id}"><path d="${SHIRT}"/></clipPath><g clip-path="url(#${id})"><rect width="32" height="32" fill="${a}"/>${pat}</g><path d="M11 3.5c1 2 2.8 3 5 3s4-1 5-3" fill="none" stroke="${b}" stroke-width="1.6"/><path d="${SHIRT}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".8"/></svg>`;
+};
+const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'] };
+const lga = lg => LGA[lg] || [String(lg || '').slice(0, 2).toLocaleUpperCase('tr'), '#93ab9d'];
 const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.' };
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
@@ -37,7 +71,7 @@ function merge() {
   const o = {};
   for (const [rid, r] of Object.entries(base)) {
     const fx = cfg.fix?.[rid] || {};
-    o[rid] = { ...r, prizes: cfg.prizes?.[rid] || r.prizes || cfg.prizesDefault || [], matches: (r.matches || []).map(m => fx[m.id] ? { ...m, res: fx[m.id].res || null, score: fx[m.id].score ?? m.score, fixed: true } : m) };
+    o[rid] = { ...r, prizes: (cfg.prizes?.[rid]?.some?.(Boolean) ? cfg.prizes[rid] : r.prizes) || [], matches: (r.matches || []).map(m => fx[m.id] ? { ...m, res: fx[m.id].res || null, score: fx[m.id].score ?? m.score, fixed: true } : m) };
   }
   rounds = o;
 }
@@ -92,43 +126,56 @@ function renderWelcome() {
 }
 
 function renderKupon() {
+  kitN = 0;
   const L = $('#list'), r = rounds[view];
   weekOpts($('#rsel'));
   const note = $('#note');
   note.hidden = isReg() || authState === 'loading';
   note.querySelector('span').textContent = authState === 'in' ? 'Tahmin yapmak için profilini oluştur.' : 'Tahmin yapmak için üye ol ya da giriş yap.';
-  if (!r) { L.innerHTML = `<div class="empty">${got.rounds ? 'Henüz kupon yok. Yeni hafta yakında burada.' : 'Maçlar yükleniyor…'}</div>`; return }
+  if (!r) { L.innerHTML = `<div class="empty">${got.rounds ? 'Henüz kupon yok. Yeni hafta yakında burada.' : 'Maçlar yükleniyor…'}</div>`; $('#slip').hidden = true; return }
   $('#rt').textContent = r.title || 'Kupon';
   const ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b));
-  const my = mine[view] || {}, n = ms.filter(m => my[m.id]).length;
+  const my = mine[view] || {}, n = ms.filter(m => my[m.id]).length, open = ms.filter(m => !started(m)).length;
   const maxp = ms.reduce((s, m) => s + (my[m.id] && !(m.res && m.res !== my[m.id]) ? (+m.o?.[my[m.id]] || 0) : 0), 0);
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span><span>Hepsi tutarsa <b>${num(maxp)}</b></span>` : `<span>${ms.filter(m => !started(m)).length} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>` : `<span>${open} maç tahmine açık</span>`;
+  $('#sct').textContent = `${n}/${ms.length}`;
+  $('#sst').textContent = `${open} açık maç`;
+  $('#smx').textContent = num(maxp);
   const locked = !isReg() || !ready;
-  $('#fav').disabled = $('#clr').disabled = locked;
-  let last = '', html = '';
-  for (const m of ms) {
-    const d = dayOf(m.ko); if (d !== last) { if (last) html += '</div>'; html += `<h3 class="dayh">${esc(d)}</h3><div class="ms">`; last = d }
-    const go = started(m), pk = my[m.id], lock = go || locked;
-    const status = m.res ? ['done', 'Bitti'] : m.score === 'Ertelendi' ? ['done', 'Ertelendi'] : go ? ['live', 'Oynanıyor'] : ['', 'Açık'];
-    const btns = OPTS.map(o => {
-      const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose');
-      return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${o} ${OL[o]}, oran ${num(m.o?.[o])}"><small>${o} · ${OL[o]}</small><span>${num(m.o?.[o])}</span></button>`
-    }).join('');
-    let foot = ''; const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
-    if (go) {
-      const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) c[pickOf(id, view)[m.id]]++; const t = who.length || 1;
-      const pc = o => Math.round(c[o] / t * 100);
-      const res = pk && m.res ? (pk === m.res ? `<span class="res ok">Bildin, +${num(m.o?.[m.res])} puan</span>` : '<span class="res no">Bu sefer olmadı</span>') : (pk || !isReg() ? '' : '<span class="res">Tahmin yapmadın</span>');
-      foot = `<div class="pop"><div class="bar">${who.length ? OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('') : ''}</div><div class="pl"><span>1 · %${who.length ? pc('1') : 0}</span><span>X · %${who.length ? pc('X') : 0}</span><span>2 · %${who.length ? pc('2') : 0}</span><span>${who.length} kişi</span>${res}</div></div>`;
-    } else foot = `<div class="pop"><div class="pl"><span>${who.length} arkadaşın tahmin yaptı · dağılım maç başlayınca açılır</span></div></div>`;
-    html += `<article class="m"><div class="mh"><span class="lg" style="--lc:${LGC[m.lg] || 'var(--pitch)'}">${esc(m.lg)}</span><span>${esc(hm(m.ko))}</span><span class="st ${status[0]}">${status[1]}</span></div><div class="mm"><div class="t">${crest(m.home)}<span>${esc(m.home)}</span></div><div class="vs${m.score && m.score !== 'Ertelendi' ? ' sc' : ''}">${m.score && m.score !== 'Ertelendi' ? esc(m.score) : '–'}</div><div class="t r"><span>${esc(m.away)}</span>${crest(m.away)}</div></div><div class="op">${btns}</div>${foot}</article>`;
-  }
-  L.innerHTML = html + (last ? '</div>' : '');
+  $('#fav').disabled = $('#clr').disabled = locked || !open;
+  const groups = [];
+  for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
+  L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span><span>${g.ms.length} maç</span></div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  applySlip();
   tick();
 }
+
+function row(m, my, locked) {
+  const go = started(m), pk = my[m.id], lock = go || locked, post = m.score === 'Ertelendi';
+  const [ab, lc] = lga(m.lg);
+  const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
+  const hs = sm ? sm[1] : null, as = sm ? sm[2] : null;
+  const hc = m.res === '1' ? 'w' : m.res === '2' ? 'l' : '', ac = m.res === '2' ? 'w' : m.res === '1' ? 'l' : '';
+  const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
+  const btns = OPTS.map(o => {
+    const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose');
+    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${o} ${OL[o]}, oran ${num(m.o?.[o])}"><small>${o}</small><span>${num(m.o?.[o])}</span></button>`
+  }).join('');
+  let foot = '';
+  if (go) {
+    const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
+    const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) c[pickOf(id, view)[m.id]]++;
+    const pc = o => who.length ? Math.round(c[o] / who.length * 100) : 0;
+    const res = pk && m.res ? (pk === m.res ? `<span class="res ok">+${num(m.o?.[m.res])}</span>` : '<span class="res no">0</span>') : '';
+    foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
+  }
+  return `<div class="mr"><div class="mt" style="--lc:${lc}">${top}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
+}
+
+function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
 
 function renderLB() {
   $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === lbMode));
@@ -138,7 +185,8 @@ function renderLB() {
     rows = weekRows(view).map(x => ({ ...x, sub: `${x.ok}/${x.done} doğru` }));
     const pr = rounds[view]?.prizes || [];
     $('#prz').hidden = false;
-    $('#prz').innerHTML = [0, 1, 2].map(i => `<div class="pz"><span class="md g${i + 1}">${i + 1}</span><span>${esc(pr[i] || 'Ödül yakında')}</span></div>`).join('');
+    const lastM = (rounds[view]?.matches || []).slice().sort((a, b) => kot(b) - kot(a))[0];
+    $('#prz').innerHTML = [0, 1, 2].map(i => `<div class="pz"><span class="md g${i + 1}">${i + 1}</span><span>${esc(pr[i] || 'Ödül yakında')}</span></div>`).join('') + (lastM ? `<p class="pzn">${allDone(rounds[view]) ? 'Hafta tamamlandı, ödüller ilk 3\'e verilir.' : `Ödüller haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince verilir.`}</p>` : '');
   } else {
     rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} haftalık birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
     $('#prz').hidden = true;
@@ -188,12 +236,13 @@ function applyTab() {
   if (tab === 'yonetim' && !owner) tab = 'kupon';
   $$('[data-p]').forEach(s => { s.hidden = s.dataset.p !== tab });
   $$('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
+  applySlip();
 }
 
 function render() { renderTop(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab() }
 
 const TABS = ['kupon', 'siralama', 'haftalar', 'profil', 'kurallar', 'yonetim'];
-function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (location.hash.slice(1) !== tab) location.hash = tab; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0) }
+function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t !== tab) go(t) });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'profil') { prof = uid; renderProfile() } go(b.dataset.t) });
 $('#home').addEventListener('click', () => { if (!showW()) go('kupon') });

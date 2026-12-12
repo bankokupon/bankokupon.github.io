@@ -15,11 +15,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#06110b);--surf:light-dark(#ffffff,#0d1d15);--ink:light-dark(#0f1a14,#e6f1ea);--mut:light-dark(#56675d,#98b0a2);--line:light-dark(#d6e4da,#1d3b2c);--pitch:#0b6b3e;--pitch2:#0e7a47;--deep:#062a19;--acc:#ffd23f;--ok:#12a150;--bad:#e5484d}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#07110c;--surf:#0e1c15;--surf2:#132a1f;--ink:#eef6f1;--mut:#93ab9d;--line:#1f3a2c;--pitch:#0f7a47;--pitch2:#118a50;--deep:#05150d;--acc:#ffd23f;--pick:#22d17a;--ok:#22d17a;--bad:#ff5a5f;--live:#ff4d4f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
@@ -29,6 +28,7 @@ button{cursor:pointer}
 .mut{color:var(--mut)}
 .btn{height:46px;border-radius:12px;border:0;padding:0 20px;font-weight:700;background:var(--acc);color:#1a1400}
 .ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 16px;font-weight:600}
+.ghost:disabled{opacity:.45;cursor:default}
 .av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;font-family:"Barlow Condensed",sans-serif}
 [hidden]{display:none!important}
 @media (min-width:760px){body{padding-bottom:0}}
@@ -38,28 +38,26 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top{position:sticky;top:0;z-index:20;background:rgba(5,21,13,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
-.logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;letter-spacing:.2px;background:none;border:0;padding:0;color:#fff}
-.who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:4px 14px 4px 4px;color:#fff;font-weight:600;height:40px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;letter-spacing:.3px;background:none;border:0;padding:0;color:#fff}
+.logo b{color:var(--acc);font-weight:800}
+.who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px 14px 3px 3px;color:#fff;font-weight:600;height:40px}
 .who.plain{padding:0 14px}
 .tabs{background:var(--surf);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:4px}
 .tabs button{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border:0;background:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
-.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--pitch)}
+.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--pick)}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:759px){
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(10,24,17,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
  .tabs .wrap{padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
- .tabs button{flex-direction:column;justify-content:center;gap:2px;height:64px;padding:0;font-size:13px;border-bottom:0;border-top:3px solid transparent}
- .tabs button[aria-current=page]{border-top-color:var(--pitch);color:var(--pitch)}
+ .tabs button{flex-direction:column;justify-content:center;gap:2px;height:62px;padding:0;font-size:13px;border-bottom:0;border-top:3px solid transparent}
+ .tabs button[aria-current=page]{border-top-color:var(--pick);color:var(--pick)}
 }
-@media (max-width:759px) and (prefers-color-scheme:dark){.tabs button[aria-current=page]{color:#4fd18b}}
-:root[data-theme=dark] .tabs button[aria-current=page]{color:#4fd18b}
-:root[data-theme=light] .tabs button[aria-current=page]{color:var(--pitch)}
 </style>
 <header class="top"><div class="wrap">
-<button class="logo" id="home" type="button"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z" fill="#0b1a12"/><path d="M16 2.5v6.5M21 12.6l6.3-2M19.1 18.5l3.8 5.3M12.9 18.5l-3.8 5.3M11 12.6l-6.3-2" stroke="#0b1a12" stroke-width="1.6" fill="none"/></svg>Banko</button>
+<button class="logo" id="home" type="button"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z" fill="#0b1a12"/><path d="M16 2.5v6.5M21 12.6l6.3-2M19.1 18.5l3.8 5.3M12.9 18.5l-3.8 5.3M11 12.6l-6.3-2" stroke="#0b1a12" stroke-width="1.6" fill="none"/></svg><span>Ban<b>ko</b></span></button>
 <button class="who plain" id="who" type="button">Bağlanıyor…</button>
 </div></header>
 <nav class="tabs" id="tabs" aria-label="Bölümler"><div class="wrap">
@@ -172,58 +170,73 @@ button{cursor:pointer}
 <main id="main">
 
 <style>
-.wk{background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--pitch2) 64px 128px);color:#fff;position:relative;overflow:hidden}
-.wk::after{content:"";position:absolute;right:-80px;top:50%;width:240px;height:240px;border:3px solid rgba(255,255,255,.25);border-radius:50%;transform:translateY(-50%)}
-.wk .wrap{position:relative;z-index:1;padding-block:22px}
-.wkg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end}
-.wk h2{font-size:clamp(38px,6vw,52px);font-weight:800}
-.wk p{margin:4px 0 0;color:#d9f0e2;font-weight:600}
-.cd{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 16px;text-align:right}
-.cd small{display:block;color:#d9f0e2;font-size:14px}
-.cd b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1;color:var(--acc)}
-.prog{height:10px;background:rgba(0,0,0,.3);border-radius:99px;margin-top:18px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
-.pst{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-weight:600;color:#eaf7ef}
-.pst b{color:var(--acc);font-family:"Barlow Condensed",sans-serif;font-size:20px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.tools select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 10px}
+.wk{position:relative;overflow:hidden;color:#fff;background:radial-gradient(60% 90% at 12% -30%,rgba(255,255,236,.28),transparent 60%),radial-gradient(60% 90% at 88% -30%,rgba(255,255,236,.22),transparent 60%),linear-gradient(180deg,#0c4a2c 0%,#0a3a23 55%,#07110c 100%)}
+.wk::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 48px,transparent 48px 96px);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.wk .wrap{position:relative;padding-block:18px 20px}
+.wkg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+.wk h2{font-size:clamp(36px,6vw,48px);font-weight:800}
+.wk p{margin:2px 0 0;color:#cfe8d9;font-weight:600}
+.cd{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;text-align:right}
+.cd small{display:block;color:#cfe8d9;font-size:13px}
+.cd b{font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1;color:var(--acc)}
+.prog{height:6px;background:rgba(255,255,255,.12);border-radius:99px;margin-top:16px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pick),var(--acc));border-radius:99px;transition:width .3s}
+.pst{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-weight:600;color:#e3f3ea;font-size:15px}
+.pst b{color:var(--acc);font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 10px}
+.tools .ghost{height:40px;font-size:15px;padding:0 12px}
 .tools .sp{flex:1}
-.note{background:color-mix(in srgb,var(--acc) 30%,var(--surf));border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.dayh{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;margin:18px 0 8px;text-transform:none}
-.dayh:first-child{margin-top:0}
-.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
-.m{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
-.mh{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
-.lg{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
-.lg::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lc)}
-.st{margin-left:auto;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.st.live{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
-.st.done{background:var(--bg);color:var(--mut)}
-.mm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
-.t{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2}
-.t.r{justify-content:flex-end;text-align:right}
-.cr{width:38px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px 12px 50% 50%/12px 12px 60% 60%;background:linear-gradient(135deg,var(--a) 0 52%,var(--b) 52%);color:#fff;font:800 14px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.18)}
-.vs{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;min-width:52px;text-align:center;color:var(--mut)}
-.vs.sc{color:var(--ink);background:var(--bg);border-radius:10px;padding:2px 8px}
-.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.op button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0}
-.op small{font-size:13px;color:var(--mut);font-weight:600}
-.op span{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700}
-.op button.sel{background:var(--acc);border-color:var(--acc);color:#1a1400}
-.op button.sel small{color:#5a4a00}
+.note{background:color-mix(in srgb,var(--acc) 16%,var(--surf));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.note .btn{height:40px}
+.day{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.dayh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surf2);font:700 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.2px;color:#cfe8d9}
+.dayh span:last-child{color:var(--mut);font:600 13px Barlow,sans-serif}
+.mr{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px 8px 12px;border-top:1px solid var(--line)}
+.mr:first-of-type{border-top:0}
+.mt{display:grid;gap:1px;text-align:center;font:700 15px/1.15 "Barlow Condensed",sans-serif}
+.mt small{font:700 12px/1 Barlow,sans-serif;color:var(--lc);letter-spacing:.3px}
+.mt .lv{color:var(--live);display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.mt .lv::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live);animation:pulse 1.4s infinite}
+.mt .ms{color:var(--mut)}
+@keyframes pulse{50%{opacity:.25}}
+.tm{display:grid;gap:3px}
+.tr{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.tr span{overflow:hidden;text-overflow:ellipsis}
+.tr b{margin-left:auto;font:800 17px/1 "Barlow Condensed",sans-serif;padding-left:6px}
+.tr.w{font-weight:700;color:#fff}
+.tr.l{color:var(--mut)}
+.kit{width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.op{display:grid;grid-template-columns:repeat(3,52px);gap:4px}
+.op button{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--surf2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0;transition:transform .08s}
+.op button:active:not(:disabled){transform:scale(.95)}
+.op small{font-size:12px;color:var(--mut);font-weight:700}
+.op span{font:700 17px/1.1 "Barlow Condensed",sans-serif}
+.op button.sel{background:var(--pick);border-color:var(--pick);color:#04190e}
+.op button.sel small{color:#0b3b22}
 .op button.win{box-shadow:inset 0 0 0 2px var(--ok)}
-.op button.sel.win{background:var(--ok);border-color:var(--ok);color:#fff}
+.op button.sel.win{background:var(--ok);border-color:var(--ok);color:#04190e}
 .op button.sel.lose{background:var(--bad);border-color:var(--bad);color:#fff}
-.op button.sel.win small,.op button.sel.lose small{color:#fff}
+.op button.sel.lose small{color:#ffe3e3}
 .op button:disabled{cursor:default}
-.op button:disabled:not(.sel):not(.win){opacity:.7}
-.pop{display:grid;gap:6px;font-size:14px;color:var(--mut)}
-.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--bg)}
-.bar i:nth-child(1){background:var(--pitch)}.bar i:nth-child(2){background:#9aa8a0}.bar i:nth-child(3){background:#1982c4}
-.pl{display:flex;flex-wrap:wrap;gap:4px 14px}
-.res{font-weight:700;color:var(--ink)}
+.op button:disabled:not(.sel):not(.win){opacity:.55}
+.pop{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.bar{display:flex;flex:1;height:4px;border-radius:99px;overflow:hidden;background:var(--line);max-width:160px}
+.bar i:nth-child(1){background:var(--pick)}.bar i:nth-child(2){background:#9aa8a0}.bar i:nth-child(3){background:#3aa0ff}
+.res{font-weight:700;color:var(--ink);white-space:nowrap}
 .res.ok{color:var(--ok)}.res.no{color:var(--bad)}
-.empty{background:var(--surf);border:1px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mut)}
+.empty{background:var(--surf);border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--mut)}
+@media(max-width:520px){.pg-k{padding-inline:8px}.op{grid-template-columns:repeat(3,46px);gap:3px}.op button{height:42px}.op span{font-size:16px}.mr{grid-template-columns:36px minmax(0,1fr) auto;gap:4px 8px;padding:8px}.mt{font-size:14px}.tr{font-size:14.5px;gap:6px}.kit{width:20px;height:20px}.dayh{padding-inline:10px}}
+.slip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:25;width:min(94vw,520px);display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#0f7a47,#0b5c36);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.slip .ct{font:800 22px/1 "Barlow Condensed",sans-serif;background:var(--acc);color:#1a1400;border-radius:9px;padding:6px 9px}
+.slip div{display:grid;line-height:1.2;white-space:nowrap}
+.slip small{color:#cfe8d9;font-size:13px}
+.slip b{font-weight:700}
+.slip .sp{flex:1}
+.slip .mx{text-align:right}
+.slip .mx b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+@media(min-width:760px){.slip{bottom:20px}}
+.pg-k{max-width:820px;padding-bottom:84px}
 </style>
 <section data-p="kupon">
 <div class="wk"><div class="wrap">
@@ -231,11 +244,12 @@ button{cursor:pointer}
 <div class="prog"><i id="pbar"></i></div>
 <div class="pst" id="pst"></div>
 </div></div>
-<div class="wrap pad">
+<div class="wrap pad pg-k">
 <div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost" id="fav">Favorilerle doldur</button><button type="button" class="ghost" id="clr">Temizle</button></div>
 <div class="note" id="note" hidden><span>Tahmin yapmak için önce takma adınla oyuna katıl.</span><button type="button" class="btn" id="tojoin">Katıl</button></div>
 <div id="list"></div>
 </div>
+<div class="slip" id="slip" hidden><span class="ct" id="sct">0/10</span><div><b>Kuponun</b><small id="sst"></small></div><span class="sp"></span><div class="mx"><small>Hepsi tutarsa</small><b id="smx">0,00</b></div></div>
 </section>
 
 <style>
@@ -246,6 +260,7 @@ button{cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--pitch);color:#fff}
 .prz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .pz{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.pzn{grid-column:1/-1;margin:2px 0 0;color:var(--mut);font-size:14px}
 .md{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;font-family:"Barlow Condensed",sans-serif;font-size:18px}
 .g1{background:#f5c518;color:#1a1400}.g2{background:#c9d1d6;color:#1a1a1a}.g3{background:#d08a4e;color:#1a0f00}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:18px}
@@ -325,6 +340,14 @@ button{cursor:pointer}
 </div></section>
 
 <style>
+.prize{background:linear-gradient(135deg,#2a2205,#12210f 60%);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:14px}
+.prize h3{font-size:28px;font-weight:800;color:var(--acc)}
+.prize p{margin:4px 0 0;color:#e6dcc0}
+.pods{display:flex;gap:8px;align-items:end}
+.pd{display:grid;justify-items:center;border-radius:12px;padding:8px 10px;min-width:70px;color:#1a1400}
+.pd span{font:700 14px/1 Barlow,sans-serif}.pd b{font:800 30px/1 "Barlow Condensed",sans-serif}.pd small{font-weight:700;font-size:13px}
+.pd.g1{background:#f5c518;padding-block:16px}.pd.g2{background:#c9d1d6;padding-block:12px}.pd.g3{background:#d08a4e}
+@media(max-width:560px){.prize{grid-template-columns:minmax(0,1fr)}.pods{justify-content:center}}
 .rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .rcard{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
 .rcard h3{font-size:24px;font-weight:800;margin-bottom:6px}
@@ -335,12 +358,20 @@ button{cursor:pointer}
 </style>
 <section data-p="kurallar" hidden><div class="wrap pad">
 <div class="ph"><h2>Nasıl oynanır</h2></div>
+<div class="prize">
+<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 10 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir.</p></div>
+<div class="pods">
+<div class="pd g1"><span>1.</span><b>200</b><small>token</small></div>
+<div class="pd g2"><span>2.</span><b>100</b><small>token</small></div>
+<div class="pd g3"><span>3.</span><b>50</b><small>token</small></div>
+</div>
+</div>
 <div class="rc">
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 10 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>
-<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödülü alır. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
+<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödülü alır. Ödüller, o haftanın son maçı da bitip sonuçlandıktan sonra verilir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
 <div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
 </div>
 <div class="ex"><h3>Örnek</h3><p>Fenerbahçe–Trabzonspor maçında 2'ye bastın, oran 4,24. Trabzonspor kazandı.</p><div class="eq">+4,24 puan</div><p>Aynı maçta 1'e basan arkadaşın Fenerbahçe kazansaydı 1,80 puan alacaktı.</p></div>
