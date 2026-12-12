@@ -168,14 +168,14 @@ function renderKupon() {
   note.hidden = isReg() || authState === 'loading';
   note.querySelector('span').textContent = authState === 'in' ? 'Tahmin yapmak için profilini oluştur.' : 'Tahmin yapmak için üye ol ya da giriş yap.';
   if (!r) { L.innerHTML = `<div class="empty">${got.rounds ? 'Henüz kupon yok. Yeni hafta yakında burada.' : 'Maçlar yükleniyor…'}</div>`; $('#slip').hidden = true; return }
-  $('#rt').textContent = r.title || 'Kupon';
+  $('#rt').textContent = weekTitle(r);
   const ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b));
   const my = mine[view] || {}, n = ms.filter(m => my[m.id]).length, open = ms.filter(m => !started(m)).length;
   const maxp = ms.reduce((s, m) => s + (my[m.id] && !(m.res && m.res !== my[m.id]) ? (+m.o?.[my[m.id]] || 0) : 0), 0);
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.done ? `<span class="hsum"><b class="w">${sc.ok} kazandı</b><b class="l">${sc.done - sc.ok} kaybetti</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -183,14 +183,28 @@ function renderKupon() {
   $('#clr').disabled = locked || !open;
   const groups = [];
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
-  L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span><span>${g.ms.length} maç</span></div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   applySlip();
   renderRemind();
   tick();
 }
 
+const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', IX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+const weekTitle = r => { const n = /(\d+)/.exec(r?.title || ''); return n ? `${n[1]}. Hafta Maçları` : (r?.title || 'Kupon') };
+function pickState(m, pk) {
+  if (!pk) return m.res ? 'none' : '';
+  if (m.res) return pk === m.res ? 'won' : 'lost';
+  if (m.score === 'Ertelendi') return 'void';
+  const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
+  if (m.lv?.state === 'in' && sm) { const cur = +sm[1] > +sm[2] ? '1' : +sm[1] < +sm[2] ? '2' : 'X'; return pk === cur ? 'up' : 'down' }
+  return '';
+}
+function daySum(ms, my) {
+  let w = 0, l = 0; for (const m of ms) { const p = pickState(m, my[m.id]); if (p === 'won') w++; else if (p === 'lost') l++ }
+  return w || l ? `<span class="dsum">${w ? `<b class="w">${ICK}${w} kazandı</b>` : ''}${l ? `<b class="l">${IX}${l} kaybetti</b>` : ''}</span>` : `<span>${ms.length} maç</span>`;
+}
 function row(m, my, locked) {
-  const go = started(m), pk = my[m.id], lock = go || locked, post = m.score === 'Ertelendi';
+  const go = started(m), pk = my[m.id], lock = go || locked, post = m.score === 'Ertelendi', ps = pickState(m, pk);
   const [ab, lc] = lga(m.lg);
   const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
   const hs = sm ? sm[1] : null, as = sm ? sm[2] : null;
@@ -199,7 +213,7 @@ function row(m, my, locked) {
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
   const btns = OPTS.map(o => {
-    const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose');
+    const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${o} ${OL[o]}, oran ${num(m.o?.[o])}"><small>${o}</small><span>${num(m.o?.[o])}</span></button>`
   }).join('');
   let foot = '';
@@ -207,10 +221,15 @@ function row(m, my, locked) {
     const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
     const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) c[pickOf(id, view)[m.id]]++;
     const pc = o => who.length ? Math.round(c[o] / who.length * 100) : 0;
-    const res = pk && m.res ? (pk === m.res ? `<span class="res ok">+${num(m.o?.[m.res])}</span>` : '<span class="res no">0</span>') : '';
+    const res = ps === 'won' ? `<span class="stc won">${ICK}<span>Kazandı</span><b>+${num(m.o?.[m.res])}</b>${COIN}</span>`
+      : ps === 'lost' ? `<span class="stc lost">${IX}<span>Kaybetti</span></span>`
+      : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(m.o?.[pk])}</b></span>`
+      : ps === 'down' ? `<span class="stc down"><i></i><span>Tutmuyor</span></span>`
+      : ps === 'void' ? '<span class="stc void"><span>Ertelendi</span></span>'
+      : ps === 'none' ? '<span class="stc void"><span>Tahmin yok</span></span>' : '';
     foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
-  return `<div class="mr${m.lv?.state === 'in' ? ' on' : ''}"><div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
+  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}"><div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
