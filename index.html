@@ -140,7 +140,7 @@ button{cursor:pointer}
 </svg></div>
 <div>
 <h1>Banko</h1>
-<p class="lead">Her hafta 10 büyük maç. Arkadaşlarınla tahmin et, sürprizi bil, haftanın birincisi ol.</p>
+<p class="lead">Her hafta 15 büyük maç. Arkadaşlarınla tahmin et, sürprizi bil, haftanın birincisi ol.</p>
 <ul class="how">
 <li><b>1</b><span>E-postanla üye ol, takma adını ve takımını seç.</span></li>
 <li><b>2</b><span>Her maça 1, X ya da 2 bas. Maç başlayana kadar değiştirebilirsin.</span></li>
@@ -215,6 +215,8 @@ button{cursor:pointer}
 .tr b{margin-left:auto;font:800 17px/1 "Barlow Condensed",sans-serif;padding-left:6px}
 .tr.w{font-weight:700;color:#fff}
 .tr.l{color:var(--mut)}
+.mr.on{background:linear-gradient(90deg,rgba(255,77,79,.08),transparent 40%)}
+.mr.on .tr b{color:#ff8a8c}
 .kit{width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .op{display:grid;grid-template-columns:repeat(3,52px);gap:4px}
 .op button{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--surf2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0;transition:transform .08s}
@@ -254,7 +256,7 @@ button{cursor:pointer}
 <div class="pst" id="pst"></div>
 </div></div>
 <div class="wrap pad pg-k">
-<div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost" id="fav">Favorilerle doldur</button><button type="button" class="ghost" id="clr">Temizle</button></div>
+<div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost" id="clr">Temizle</button></div>
 <div class="note" id="note" hidden><span>Tahmin yapmak için önce takma adınla oyuna katıl.</span><button type="button" class="btn" id="tojoin">Katıl</button></div>
 <div id="list"></div>
 </div>
@@ -368,7 +370,7 @@ button{cursor:pointer}
 <section data-p="kurallar" hidden><div class="wrap pad">
 <div class="ph"><h2>Nasıl oynanır</h2></div>
 <div class="prize">
-<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 10 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir.</p></div>
+<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir.</p></div>
 <div class="pods">
 <div class="pd g1"><span>1.</span><b>200</b><small>token</small></div>
 <div class="pd g2"><span>2.</span><b>100</b><small>token</small></div>
@@ -376,7 +378,7 @@ button{cursor:pointer}
 </div>
 </div>
 <div class="rc">
-<div class="rcard"><h3>Kupon</h3><p>Her hafta 10 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
+<div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>

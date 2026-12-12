@@ -36,13 +36,14 @@ const KITS = [
   ['betis', '#00954c', '#f2f2f2', 'stripes'], ['athletic', '#ee2523', '#f2f2f2', 'stripes'], ['valencia', '#f2f2f2', '#f18e00', 'plain'], ['villarreal', '#ffe667', '#005187', 'plain'],
   ['real sociedad', '#0067b1', '#f2f2f2', 'stripes'], ['girona', '#d71920', '#f2f2f2', 'stripes'], ['celta', '#8ac3ee', '#f2f2f2', 'plain'],
   ['bayern', '#dc052d', '#f2f2f2', 'plain'], ['dortmund', '#fde100', '#111111', 'plain'], ['leverkusen', '#e32221', '#111111', 'plain'], ['hoffenheim', '#1c63b7', '#f2f2f2', 'plain'],
-  ['leipzig', '#f2f2f2', '#dd0741', 'plain'], ['frankfurt', '#111111', '#e1000f', 'plain'], ['stuttgart', '#f2f2f2', '#e32219', 'hoops'], ['gladbach', '#f2f2f2', '#00aa47', 'plain'], ['wolfsburg', '#65b32e', '#f2f2f2', 'plain'],
+  ['leipzig', '#f2f2f2', '#dd0741', 'plain'], ['frankfurt', '#111111', '#e1000f', 'plain'], ['stuttgart', '#f2f2f2', '#e32219', 'hoops'], ['gladbach', '#f2f2f2', '#00aa47', 'plain'], ['wolfsburg', '#65b32e', '#f2f2f2', 'plain'], ['werder', '#1d9053', '#f2f2f2', 'plain'], ['bremen', '#1d9053', '#f2f2f2', 'plain'],
   ['milan', '#fb090b', '#111111', 'stripes'], ['napoli', '#12a0d7', '#f2f2f2', 'plain'], ['lazio', '#87d8f7', '#f2f2f2', 'plain'], ['roma', '#8e1f2f', '#f0bc42', 'plain'],
-  ['juventus', '#111111', '#f2f2f2', 'stripes'], ['atalanta', '#1e71b8', '#111111', 'stripes'], ['fiorentina', '#482e92', '#f2f2f2', 'plain'], ['bologna', '#1a2f48', '#a21c26', 'halves'], ['torino', '#8a1e03', '#f2f2f2', 'plain'], ['como', '#1e3a8a', '#f2f2f2', 'plain'],
+  ['juventus', '#111111', '#f2f2f2', 'stripes'], ['atalanta', '#1e71b8', '#111111', 'stripes'], ['fiorentina', '#482e92', '#f2f2f2', 'plain'], ['bologna', '#1a2f48', '#a21c26', 'halves'], ['torino', '#8a1e03', '#f2f2f2', 'plain'], ['como', '#1e3a8a', '#f2f2f2', 'plain'], ['monza', '#e2001a', '#f2f2f2', 'plain'], ['genoa', '#a6192e', '#002d62', 'halves'], ['parma', '#f2f2f2', '#ffd200', 'plain'],
   ['psg', '#004170', '#da291c', 'plain'], ['paris', '#004170', '#da291c', 'plain'], ['marseille', '#f2f2f2', '#2faee0', 'plain'], ['lyon', '#f2f2f2', '#da001a', 'plain'], ['monaco', '#e7001b', '#f2f2f2', 'halves'], ['lille', '#e01e13', '#24216a', 'plain'],
   ['benfica', '#e30613', '#f2f2f2', 'plain'], ['porto', '#1c4a9c', '#f2f2f2', 'stripes'], ['sporting', '#008057', '#f2f2f2', 'hoops'], ['ajax', '#f2f2f2', '#d2122e', 'plain'], ['psv', '#ed1c24', '#f2f2f2', 'stripes'], ['celtic', '#018749', '#f2f2f2', 'hoops'], ['rangers', '#1b458f', '#f2f2f2', 'plain']
 ];
-const kitOf = name => { const n = String(name || '').toLocaleLowerCase('tr'); const t = KITS.find(x => n.includes(x[0])); if (t) return { a: t[1], b: t[2], p: t[3] }; let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return { a: `hsl(${h} 55% 38%)`, b: `hsl(${(h + 40) % 360} 60% 80%)`, p: 'plain' } };
+const lk = x => String(x || '').toLocaleLowerCase('tr').replace(/ı/g, 'i');
+const kitOf = name => { const n = lk(name); const t = KITS.find(x => n.includes(lk(x[0]))); if (t) return { a: t[1], b: t[2], p: t[3] }; let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return { a: `hsl(${h} 55% 38%)`, b: `hsl(${(h + 40) % 360} 60% 80%)`, p: 'plain' } };
 const SHIRT = 'M11 3.5 7 5 2.5 10.5 6.5 14 8.5 12.3V29h15V12.3l2 1.7 4-3.5L25 5l-4-1.5c-1 2-2.8 3-5 3s-4-1-5-3Z';
 let kitN = 0;
 const kit = name => {
@@ -74,7 +75,7 @@ function merge() {
   const o = {};
   for (const [rid, r] of Object.entries(base)) {
     const fx = cfg.fix?.[rid] || {};
-    o[rid] = { ...r, prizes: (cfg.prizes?.[rid]?.some?.(Boolean) ? cfg.prizes[rid] : r.prizes) || [], matches: (r.matches || []).map(m => fx[m.id] ? { ...m, res: fx[m.id].res || null, score: fx[m.id].score ?? m.score, fixed: true } : m) };
+    o[rid] = { ...r, prizes: (cfg.prizes?.[rid]?.some?.(Boolean) ? cfg.prizes[rid] : r.prizes) || [], matches: (r.matches || []).map(m => fx[m.id] ? { ...m, res: fx[m.id].res || null, score: fx[m.id].score ?? m.score, fixed: true } : withLive(m)) };
   }
   rounds = o;
 }
@@ -148,7 +149,7 @@ function renderKupon() {
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
   const locked = !isReg() || !ready;
-  $('#fav').disabled = $('#clr').disabled = locked || !open;
+  $('#clr').disabled = locked || !open;
   const groups = [];
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
   L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span><span>${g.ms.length} maç</span></div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
@@ -162,7 +163,8 @@ function row(m, my, locked) {
   const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
   const hs = sm ? sm[1] : null, as = sm ? sm[2] : null;
   const hc = m.res === '1' ? 'w' : m.res === '2' ? 'l' : '', ac = m.res === '2' ? 'w' : m.res === '1' ? 'l' : '';
-  const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
+  const ll = liveLabel(m.lv);
+  const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
   const btns = OPTS.map(o => {
     const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose');
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${o} ${OL[o]}, oran ${num(m.o?.[o])}"><small>${o}</small><span>${num(m.o?.[o])}</span></button>`
@@ -175,7 +177,7 @@ function row(m, my, locked) {
     const res = pk && m.res ? (pk === m.res ? `<span class="res ok">+${num(m.o?.[m.res])}</span>` : '<span class="res no">0</span>') : '';
     foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
-  return `<div class="mr"><div class="mt" style="--lc:${lc}">${top}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
+  return `<div class="mr${m.lv?.state === 'in' ? ' on' : ''}"><div class="mt" style="--lc:${lc}">${top}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
@@ -284,12 +286,6 @@ $('#list').addEventListener('click', e => {
   if (w[m.id] === b.dataset.o) delete w[m.id]; else w[m.id] = b.dataset.o;
   mine = { ...mine, [view]: w }; queue();
 });
-$('#fav').addEventListener('click', () => {
-  const w = { ...(mine[view] || {}) }; let n = 0;
-  for (const m of rounds[view]?.matches || []) { if (started(m) || w[m.id]) continue; w[m.id] = OPTS.slice().sort((a, b) => (+m.o?.[a] || 99) - (+m.o?.[b] || 99))[0]; n++ }
-  if (!n) { toast('Boş açık maç kalmadı.'); return }
-  mine = { ...mine, [view]: w }; queue(); toast(`${n} maç favoriyle dolduruldu.`);
-});
 $('#clr').addEventListener('click', () => {
   const w = { ...(mine[view] || {}) }; let n = 0;
   for (const m of rounds[view]?.matches || []) { if (!started(m) && w[m.id]) { delete w[m.id]; n++ } }
@@ -380,6 +376,68 @@ $('#savr').addEventListener('click', async () => {
   } catch (e) { ast('Kaydedilemedi (' + (e?.code || 'hata') + ').') }
 });
 
+
+/* ---------- canlı skor (ESPN skor tablosu) ---------- */
+const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf' };
+const STOP = new Set(['fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol']);
+const ALIAS = { 'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus' };
+const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+const toks = t => { const w = norm(t).split(/\s+/).filter(x => x.length >= 3 && !STOP.has(x)); return new Set(w.flatMap(x => ALIAS[x] ? [x, ALIAS[x]] : [x])) };
+const sim = (a, names) => { const A = toks(a); if (!A.size) return 0; let best = 0; for (const n of names) { const B = toks(n); let c = 0; for (const x of A) if (B.has(x) || [...B].some(y => y.startsWith(x) || x.startsWith(y))) c++; best = Math.max(best, c) } return best };
+let live = {};
+function withLive(m) {
+  const l = live[m.id]; if (!l || m.res) return m;
+  const sc = `${l.h}-${l.a}`;
+  if (l.state === 'post' && l.done) return { ...m, res: l.h > l.a ? '1' : l.h < l.a ? '2' : 'X', score: sc, lv: l, prov: true };
+  if (l.state === 'post' && l.off) return { ...m, score: 'Ertelendi', lv: l };
+  if (l.state === 'in') return { ...m, score: sc, lv: l };
+  return m;
+}
+const ymd = iso => new Date(iso).toISOString().slice(0, 10).replace(/-/g, '');
+let liveBusy = false;
+async function pollLive() {
+  if (liveBusy) return; liveBusy = true;
+  try {
+    const now = Date.now(), want = [];
+    for (const [rid, r] of Object.entries(base)) for (const m of r.matches || []) {
+      if (m.res || cfg.fix?.[rid]?.[m.id]) continue;
+      const k = kot(m); if (now < k - 5 * 60000 || now > k + 4 * 3600000) continue;
+      if (ESPN[m.lg]) want.push(m);
+    }
+    if (!want.length) return;
+    const keys = [...new Set(want.map(m => ESPN[m.lg] + '|' + ymd(m.ko)))];
+    const evs = {};
+    await Promise.all(keys.map(async k => {
+      const [lg, d] = k.split('|');
+      try { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`, { cache: 'no-store' }); if (r.ok) evs[k] = (await r.json()).events || [] } catch { }
+    }));
+    let changed = false;
+    for (const m of want) {
+      const list = evs[ESPN[m.lg] + '|' + ymd(m.ko)] || [];
+      let best = null, bs = 0;
+      for (const e of list) {
+        if (Math.abs(new Date(e.date).getTime() - kot(m)) > 30 * 60000) continue;
+        const c = e.competitions?.[0]?.competitors || [];
+        const H = c.find(x => x.homeAway === 'home'), A = c.find(x => x.homeAway === 'away'); if (!H || !A) continue;
+        const nm = t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.name, t.team?.location];
+        const sc = sim(m.home, nm(H)) + sim(m.away, nm(A));
+        if (sc > bs) { bs = sc; best = { e, H, A } }
+      }
+      if (!best) continue;
+      const st = best.e.status || best.e.competitions?.[0]?.status || {}, ty = st.type || {};
+      const l = { state: ty.state, done: !!ty.completed, off: /POSTPONED|CANCELED|SUSPENDED/i.test(ty.name || ''), h: +best.H.score || 0, a: +best.A.score || 0, clock: String(st.displayClock || ''), det: String(ty.shortDetail || ty.detail || '') };
+      const prev = live[m.id]; if (JSON.stringify(prev) !== JSON.stringify(l)) { live[m.id] = l; changed = true }
+    }
+    if (changed) { merge(); render() }
+  } finally { liveBusy = false }
+}
+const liveLabel = l => {
+  if (!l || l.state !== 'in') return '';
+  if (/HT|half/i.test(l.det)) return 'İY';
+  const c = (l.clock.match(/\d+(\+\d+)?/) || [])[0];
+  return c ? c + "'" : 'CANLI';
+};
+
 /* ---------- veri ---------- */
 async function loadRounds() {
   try {
@@ -405,7 +463,7 @@ function stop() { unsubs.forEach(u => u()); unsubs = []; players = {}; picks = {
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
   render();
-  loadRounds(); setInterval(loadRounds, 120000);
+  loadRounds().then(pollLive); setInterval(loadRounds, 120000); setInterval(pollLive, 45000);
   if (!firebaseConfig) { authState = 'out'; render(); return }
   try {
     const [app, a, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
