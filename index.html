@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Banko</title>
+<meta name="description" content="Banko: arkadaşlar arası haftalık futbol tahmin oyunu. Gerçek para yok.">
+<meta name="theme-color" content="#062a19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Banko">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#06110b);--surf:light-dark(#ffffff,#0d1d15);--ink:light-dark(#0f1a14,#e6f1ea);--mut:light-dark(#56675d,#98b0a2);--line:light-dark(#d6e4da,#1d3b2c);--pitch:#0b6b3e;--pitch2:#0e7a47;--deep:#062a19;--acc:#ffd23f;--ok:#12a150;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.pad{padding-block:20px 32px}
+.mut{color:var(--mut)}
+.btn{height:46px;border-radius:12px;border:0;padding:0 20px;font-weight:700;background:var(--acc);color:#1a1400}
+.ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 16px;font-weight:600}
+.av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;font-family:"Barlow Condensed",sans-serif}
+[hidden]{display:none!important}
+@media (min-width:760px){body{padding-bottom:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;letter-spacing:.2px;background:none;border:0;padding:0;color:#fff}
+.who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:4px 14px 4px 4px;color:#fff;font-weight:600;height:40px}
+.who.plain{padding:0 14px}
+.tabs{background:var(--surf);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px}
+.tabs button{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border:0;background:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--pitch)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:759px){
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .tabs .wrap{padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
+ .tabs button{flex-direction:column;justify-content:center;gap:2px;height:64px;padding:0;font-size:13px;border-bottom:0;border-top:3px solid transparent}
+ .tabs button[aria-current=page]{border-top-color:var(--pitch);color:var(--pitch)}
+}
+@media (max-width:759px) and (prefers-color-scheme:dark){.tabs button[aria-current=page]{color:#4fd18b}}
+:root[data-theme=dark] .tabs button[aria-current=page]{color:#4fd18b}
+:root[data-theme=light] .tabs button[aria-current=page]{color:var(--pitch)}
+</style>
+<header class="top"><div class="wrap">
+<button class="logo" id="home" type="button"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z" fill="#0b1a12"/><path d="M16 2.5v6.5M21 12.6l6.3-2M19.1 18.5l3.8 5.3M12.9 18.5l-3.8 5.3M11 12.6l-6.3-2" stroke="#0b1a12" stroke-width="1.6" fill="none"/></svg>Banko</button>
+<button class="who plain" id="who" type="button">Bağlanıyor…</button>
+</div></header>
+<nav class="tabs" id="tabs" aria-label="Bölümler"><div class="wrap">
+<button type="button" data-t="kupon"><svg viewBox="0 0 24 24"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Kupon</button>
+<button type="button" data-t="siralama"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>Sıralama</button>
+<button type="button" data-t="haftalar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Haftalar</button>
+<button type="button" data-t="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>Profil</button>
+<button type="button" data-t="kurallar"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Kurallar</button>
+<button type="button" data-t="yonetim" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Yönetim</button>
+</div></nav>
+
+<style>
+.wel{background:var(--deep);color:#fff;min-height:calc(100vh - 58px)}
+.wel .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(20px,4vw,48px)}
+.art{border-radius:20px;overflow:hidden;aspect-ratio:3/2;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.art svg{display:block;width:100%;height:100%}
+.wel h1{font-size:clamp(44px,7vw,64px);font-weight:800}
+.lead{font-size:18px;margin:10px 0 18px;color:#cfe6d8;max-width:30em}
+.how{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+.how li{display:flex;gap:12px;align-items:center}
+.how b{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#1a1400;display:grid;place-items:center;flex:none;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.jc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;display:grid;gap:14px}
+.jc label{display:grid;gap:6px;font-weight:600;font-size:15px;color:#cfe6d8}
+.jc input,.jc select{height:48px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#0f1a14;width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw label{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:block}
+.sw input:checked+label{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+.sw input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.link{background:none;border:0;color:#cfe6d8;text-decoration:underline;padding:10px 0;font-weight:600;justify-self:start}
+.fine{font-size:14px;color:#9fc3ad;margin:4px 0 0}
+.wm{min-height:22px;color:var(--acc);font-weight:600;margin:0}
+.aseg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:12px;padding:3px;margin-bottom:12px}
+.aseg button{height:42px;border:0;background:none;border-radius:9px;padding:0 18px;font-weight:700;color:#cfe6d8}
+.aseg button[aria-pressed=true]{background:#fff;color:#062a19}
+.or{margin:0;text-align:center;color:#9fc3ad;font-size:14px;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;border-top:1px solid rgba(255,255,255,.18)}
+.gbtn{height:46px;border-radius:12px;border:0;background:#fff;color:#1f1f1f;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+@media(max-width:800px){.wel .wrap{grid-template-columns:minmax(0,1fr)}.art{aspect-ratio:16/9}}
+</style>
+<section id="welcome" class="wel" hidden><div class="wrap">
+<div class="art"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gece ışıkları yanan stadyumda çizgili yeşil saha ve top">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020b06"/><stop offset="1" stop-color="#0b3b24"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="ballg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd8d3"/></linearGradient>
+<pattern id="crowd" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" fill-opacity=".18"/><circle cx="6.5" cy="6" r="1.6" fill="#ffd23f" fill-opacity=".22"/></pattern>
+<clipPath id="pc"><polygon points="20,400 580,400 480,212 120,212"/></clipPath>
+</defs>
+<rect width="600" height="400" fill="url(#sky)"/>
+<polygon points="70,40 100,40 330,300 -60,300" fill="url(#beam)"/>
+<polygon points="500,40 530,40 660,300 270,300" fill="url(#beam)"/>
+<rect x="82" y="40" width="4" height="120" fill="#0d2a1c"/><rect x="512" y="40" width="4" height="120" fill="#0d2a1c"/>
+<rect x="64" y="28" width="40" height="16" rx="3" fill="#fffbe6"/><rect x="494" y="28" width="40" height="16" rx="3" fill="#fffbe6"/>
+<path d="M0 150 Q300 110 600 150 V215 H0Z" fill="#0a2418"/>
+<path d="M0 150 Q300 110 600 150 V215 H0Z" fill="url(#crowd)"/>
+<rect x="0" y="206" width="600" height="8" fill="#e30a17"/>
+<g clip-path="url(#pc)">
+<rect y="212" width="600" height="188" fill="#0e7a47"/>
+<rect y="212" width="600" height="20" fill="#0c6c3f"/><rect y="254" width="600" height="28" fill="#0c6c3f"/><rect y="312" width="600" height="38" fill="#0c6c3f"/>
+<line x1="0" y1="282" x2="600" y2="282" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
+<ellipse cx="300" cy="282" rx="78" ry="22" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
+<polygon points="175,400 425,400 405,352 195,352" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
+<polygon points="250,212 350,212 356,228 244,228" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"/>
+</g>
+<polygon points="20,400 580,400 480,212 120,212" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
+<path d="M276 212V196H324V212" fill="none" stroke="#fff" stroke-width="2.5"/>
+<ellipse cx="338" cy="384" rx="26" ry="6" fill="#000" fill-opacity=".35"/>
+<circle cx="332" cy="362" r="22" fill="url(#ballg)"/>
+<path d="M332 352l9 6.5-3.4 10.5h-11.2L323 358.5z" fill="#0b1a12"/>
+<path d="M332 340.5v11.5M341 358.5l11-3.5M337.6 369l6.6 9M326.4 369l-6.6 9M323 358.5l-11-3.5" stroke="#0b1a12" stroke-width="2" fill="none"/>
+</svg></div>
+<div>
+<h1>Banko</h1>
+<p class="lead">Her hafta 10 büyük maç. Arkadaşlarınla tahmin et, sürprizi bil, haftanın birincisi ol.</p>
+<ul class="how">
+<li><b>1</b><span>E-postanla üye ol, takma adını ve takımını seç.</span></li>
+<li><b>2</b><span>Her maça 1, X ya da 2 bas. Maç başlayana kadar değiştirebilirsin.</span></li>
+<li><b>3</b><span>Bildiğin her maç oranı kadar puan getirir. Haftanın ilk 3'ü ödülü alır.</span></li>
+</ul>
+<p id="nocfg" class="lead" hidden>Site kuruluyor. Biraz sonra tekrar dene.</p>
+<div id="authBox" hidden>
+<div class="aseg" role="tablist"><button type="button" data-a="up" aria-pressed="true">Üye ol</button><button type="button" data-a="in" aria-pressed="false">Giriş yap</button></div>
+<form class="jc" id="auth">
+<button type="button" class="gbtn" id="gbtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>Google ile devam et</button>
+<p class="or">ya da e-postayla</p>
+<label>E-posta<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+<label>Şifre<input id="pass" type="password" autocomplete="new-password" minlength="6" required placeholder="En az 6 karakter"></label>
+<button class="btn" id="abtn">Üye ol</button>
+
+<button type="button" class="link" id="forgot" hidden>Şifremi unuttum</button>
+<p class="wm" id="amsg" aria-live="polite"></p>
+</form>
+</div>
+<div id="profBox" hidden>
+<form class="jc" id="join">
+<p style="margin:0;font-weight:700;font-size:18px">Son adım: profilini oluştur</p>
+<label>Takma adın<input id="nick" maxlength="20" autocomplete="nickname" placeholder="Örneğin Kral Kaleci"></label>
+<label>Tuttuğun takım<select id="team"></select></label>
+<div><span class="fine" style="display:block;margin:0 0 8px;color:#cfe6d8;font-weight:600">Profil rengin</span><div class="sw" id="sw" role="radiogroup" aria-label="Profil rengi"></div></div>
+<button class="btn">Oyuna katıl</button>
+<p class="wm" id="welmsg" aria-live="polite"></p>
+</form>
+<button type="button" class="link" data-out>Farklı hesapla gir</button>
+</div>
+<button type="button" class="link" id="peek">Önce kuponu bir göreyim</button>
+<p class="fine">Gerçek para yok. Puanlar sadece arkadaşlar arasındaki sıralama için.</p>
+</div>
+</div></section>
+
+<main id="main">
+
+<style>
+.wk{background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--pitch2) 64px 128px);color:#fff;position:relative;overflow:hidden}
+.wk::after{content:"";position:absolute;right:-80px;top:50%;width:240px;height:240px;border:3px solid rgba(255,255,255,.25);border-radius:50%;transform:translateY(-50%)}
+.wk .wrap{position:relative;z-index:1;padding-block:22px}
+.wkg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end}
+.wk h2{font-size:clamp(38px,6vw,52px);font-weight:800}
+.wk p{margin:4px 0 0;color:#d9f0e2;font-weight:600}
+.cd{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 16px;text-align:right}
+.cd small{display:block;color:#d9f0e2;font-size:14px}
+.cd b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1;color:var(--acc)}
+.prog{height:10px;background:rgba(0,0,0,.3);border-radius:99px;margin-top:18px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
+.pst{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-weight:600;color:#eaf7ef}
+.pst b{color:var(--acc);font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 10px}
+.tools .sp{flex:1}
+.note{background:color-mix(in srgb,var(--acc) 30%,var(--surf));border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dayh{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;margin:18px 0 8px;text-transform:none}
+.dayh:first-child{margin-top:0}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+.m{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
+.mh{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.lg{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.lg::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lc)}
+.st{margin-left:auto;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.st.live{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.st.done{background:var(--bg);color:var(--mut)}
+.mm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.t{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2}
+.t.r{justify-content:flex-end;text-align:right}
+.cr{width:38px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px 12px 50% 50%/12px 12px 60% 60%;background:linear-gradient(135deg,var(--a) 0 52%,var(--b) 52%);color:#fff;font:800 14px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.18)}
+.vs{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;min-width:52px;text-align:center;color:var(--mut)}
+.vs.sc{color:var(--ink);background:var(--bg);border-radius:10px;padding:2px 8px}
+.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.op button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0}
+.op small{font-size:13px;color:var(--mut);font-weight:600}
+.op span{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700}
+.op button.sel{background:var(--acc);border-color:var(--acc);color:#1a1400}
+.op button.sel small{color:#5a4a00}
+.op button.win{box-shadow:inset 0 0 0 2px var(--ok)}
+.op button.sel.win{background:var(--ok);border-color:var(--ok);color:#fff}
+.op button.sel.lose{background:var(--bad);border-color:var(--bad);color:#fff}
+.op button.sel.win small,.op button.sel.lose small{color:#fff}
+.op button:disabled{cursor:default}
+.op button:disabled:not(.sel):not(.win){opacity:.7}
+.pop{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--bg)}
+.bar i:nth-child(1){background:var(--pitch)}.bar i:nth-child(2){background:#9aa8a0}.bar i:nth-child(3){background:#1982c4}
+.pl{display:flex;flex-wrap:wrap;gap:4px 14px}
+.res{font-weight:700;color:var(--ink)}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.empty{background:var(--surf);border:1px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mut)}
+</style>
+<section data-p="kupon">
+<div class="wk"><div class="wrap">
+<div class="wkg"><div><h2 id="rt">Kupon</h2><p id="rl">Maçlar yükleniyor…</p></div><div class="cd"><small id="cdl">Sıradaki maça</small><b id="cd">—</b></div></div>
+<div class="prog"><i id="pbar"></i></div>
+<div class="pst" id="pst"></div>
+</div></div>
+<div class="wrap pad">
+<div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost" id="fav">Favorilerle doldur</button><button type="button" class="ghost" id="clr">Temizle</button></div>
+<div class="note" id="note" hidden><span>Tahmin yapmak için önce takma adınla oyuna katıl.</span><button type="button" class="btn" id="tojoin">Katıl</button></div>
+<div id="list"></div>
+</div>
+</section>
+
+<style>
+.ph{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ph h2{font-size:clamp(34px,5vw,44px);font-weight:800}
+.seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{height:40px;border:0;background:none;border-radius:9px;padding:0 16px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--pitch);color:#fff}
+.prz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.pz{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.md{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.g1{background:#f5c518;color:#1a1400}.g2{background:#c9d1d6;color:#1a1a1a}.g3{background:#d08a4e;color:#1a0f00}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:18px}
+.pc{display:grid;justify-items:center;gap:6px;text-align:center}
+.pc .nm{font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.pc .pp{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800}
+.blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:start center;padding-top:8px;font:800 30px/1 "Barlow Condensed",sans-serif;color:rgba(0,0,0,.55)}
+.p1 .blk{height:120px;background:#f5c518}.p2 .blk{height:90px;background:#c9d1d6}.p3 .blk{height:66px;background:#d08a4e}
+.lb{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:34px auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.rk{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:20px;text-align:center;color:var(--mut)}
+.nk{font-weight:700;line-height:1.2}
+.nk small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.ok{color:var(--mut);font-size:14px;text-align:right}
+.pt{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;text-align:right;min-width:58px}
+.me-row{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+@media(max-width:480px){.row{grid-template-columns:28px auto minmax(0,1fr) auto}.row .ok{display:none}}
+</style>
+<section data-p="siralama" hidden><div class="wrap pad">
+<div class="ph"><h2>Sıralama</h2><div class="seg"><button type="button" data-s="w" aria-pressed="true">Haftalık</button><button type="button" data-s="a" aria-pressed="false">Genel</button></div></div>
+<div class="tools" id="lbt"><select id="lsel" aria-label="Hafta seç"></select></div>
+<div class="prz" id="prz"></div>
+<div class="pod" id="pod"></div>
+<div class="lb" id="lb"></div>
+</div></section>
+
+<style>
+.wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.wc{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.wc h3{font-size:28px;font-weight:800}
+.wc .tg{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-weight:600}
+.wc .bar{height:8px}
+.wc .bar i{background:var(--pitch)!important}
+.kv{display:flex;justify-content:space-between;gap:10px}
+.kv b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+</style>
+<section data-p="haftalar" hidden><div class="wrap pad">
+<div class="ph"><h2>Haftalar</h2></div>
+<div class="wks" id="wks"></div>
+</div></section>
+
+<style>
+.pf{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px}
+.pf h2{font-size:clamp(34px,5vw,44px);font-weight:800}
+.pf .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.tile b{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:800;line-height:1.1}
+.tile span{display:block;font-size:14px;color:var(--mut)}
+.h3{font-size:26px;font-weight:800;margin:18px 0 10px}
+.wb{display:grid;gap:8px}
+.wbr{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.wbr .bar{height:14px}.wbr .bar i{background:var(--pitch)!important}
+.wbr b{text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.hist{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.hr:last-child{border-bottom:0}
+.pk{min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--bg)}
+.pk.ok{background:var(--ok);color:#fff}.pk.no{background:var(--bad);color:#fff}.pk.sel{background:var(--acc);color:#1a1400}
+.edf{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:14px;align-items:end}
+.edf label{display:grid;gap:6px;font-weight:600;font-size:15px;color:var(--mut)}
+.edf input,.edf select{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+.edf .sw label{border-color:transparent}
+.edf .sw input:checked+label{border-color:var(--surf)}
+</style>
+<section data-p="profil" hidden><div class="wrap pad">
+<div id="pfh"></div>
+<form class="edf" id="edf" hidden>
+<label>Takma ad<input id="enick" maxlength="20"></label>
+<label>Takım<select id="eteam"></select></label>
+<div><span style="display:block;margin-bottom:8px;font-weight:600;color:var(--mut)">Profil rengi</span><div class="sw" id="esw" role="radiogroup" aria-label="Profil rengi"></div></div>
+<div style="display:flex;gap:10px"><button class="btn">Kaydet</button><button type="button" class="ghost" id="ecan">Vazgeç</button></div>
+</form>
+<div id="pfb"></div>
+</div></section>
+
+<style>
+.rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rcard{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rcard h3{font-size:24px;font-weight:800;margin-bottom:6px}
+.rcard p{margin:0}
+.ex{background:var(--deep);color:#fff;border-radius:18px;padding:18px;margin-top:14px;display:grid;gap:10px}
+.ex h3{font-size:26px;font-weight:800}
+.ex .eq{font-family:"Barlow Condensed",sans-serif;font-size:24px;color:var(--acc)}
+</style>
+<section data-p="kurallar" hidden><div class="wrap pad">
+<div class="ph"><h2>Nasıl oynanır</h2></div>
+<div class="rc">
+<div class="rcard"><h3>Kupon</h3><p>Her hafta 10 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
+<div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
+<div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
+<div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>
+<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödülü alır. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
+<div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
+</div>
+<div class="ex"><h3>Örnek</h3><p>Fenerbahçe–Trabzonspor maçında 2'ye bastın, oran 4,24. Trabzonspor kazandı.</p><div class="eq">+4,24 puan</div><p>Aynı maçta 1'e basan arkadaşın Fenerbahçe kazansaydı 1,80 puan alacaktı.</p></div>
+</div></section>
+
+<style>
+.adm .ag,.adm .am{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.adm .am{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0 0}
+.adm legend{font-weight:700;padding:0 6px}
+.adm label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.adm input,.adm select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 10px;width:100%}
+.abar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0}
+.abar select,.abar input{width:auto}
+#ast{min-height:24px;color:var(--mut)}
+</style>
+<section data-p="yonetim" class="adm" hidden><div class="wrap pad">
+<div class="ph"><h2>Yönetim</h2></div>
+<p class="mut">Bunu sadece sen görüyorsun. Maçları ve sonuçları Claude her sabah otomatik günceller, perşembe günleri yeni haftayı açar. Bir sonuç yanlış ya da eksikse buradan düzeltebilirsin; senin düzeltmen her zaman geçerli olur.</p>
+<div class="abar"><label>Hafta<select id="aw"></select></label></div>
+<div class="ag" id="apz"></div>
+<div id="ed"></div>
+<div class="abar"><button type="button" class="btn" id="savr">Kaydet</button></div>
+<p id="ast" aria-live="polite"></p>
+</div></section>
+
+</main>
+
+<style>
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(min-width:760px){#toast{bottom:24px}}
+</style>
+<div id="toast" role="status" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
