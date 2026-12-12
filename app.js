@@ -1,4 +1,6 @@
-import { firebaseConfig, ADMIN_EMAIL } from './firebase-config.js';
+import * as CFG from './firebase-config.js';
+const { firebaseConfig, ADMIN_EMAIL } = CFG;
+const GOOGLE_ON = CFG.GOOGLE_ENABLED !== false;
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -86,6 +88,7 @@ function renderWelcome() {
   $('#abtn').textContent = aMode === 'up' ? 'Üye ol' : 'Giriş yap';
   $('#pass').autocomplete = aMode === 'up' ? 'new-password' : 'current-password';
   $('#forgot').hidden = aMode !== 'in';
+  $('#gbtn').hidden = !GOOGLE_ON; $('.or').hidden = !GOOGLE_ON;
 }
 
 function renderKupon() {

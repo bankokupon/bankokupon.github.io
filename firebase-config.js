@@ -10,3 +10,6 @@ export const firebaseConfig = {
 
 // Yönetim sekmesini görecek kişinin e-posta adresi.
 export const ADMIN_EMAIL = "emreakin2815@gmail.com";
+
+// Google ile giriş Firebase'de açılınca true yapılacak.
+export const GOOGLE_ENABLED = false;
