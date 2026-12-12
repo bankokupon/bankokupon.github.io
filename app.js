@@ -533,7 +533,7 @@ function withLive(m) {
   return m;
 }
 const ymd = iso => new Date(iso).toISOString().slice(0, 10).replace(/-/g, '');
-let liveBusy = false, direct = true, via = 0;
+let liveBusy = false, direct = true, via = 0, directTry = 0;
 const LIVE_REPO = 'bankokupon/bankokupon.github.io';
 const PROX = [u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)];
 async function tryJSON(url, opt = {}) {
@@ -543,20 +543,27 @@ async function tryJSON(url, opt = {}) {
     return r.ok ? await r.json() : null;
   } catch { return null }
 }
-const lf = { t: 0, j: null };
-async function liveFile() {
-  if (Date.now() - lf.t < 60000) return lf.j; lf.t = Date.now();
-  let j = await tryJSON(`https://api.github.com/repos/${LIVE_REPO}/contents/live.json?ref=live&_=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' } });
-  if (!j?.ev) j = await tryJSON(`https://raw.githubusercontent.com/${LIVE_REPO}/live/live.json?_=${Date.now()}`);
-  if (j?.ev) lf.j = j; return lf.j;
+const lf = { t: 0, j: null, p: null };
+function liveFile() {
+  if (lf.p) return lf.p;
+  if (Date.now() - lf.t < 50000) return Promise.resolve(lf.j);
+  lf.p = (async () => {
+    let j = await tryJSON(`https://api.github.com/repos/${LIVE_REPO}/contents/live.json?ref=live&_=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' } });
+    if (!j?.ev) j = await tryJSON(`https://raw.githubusercontent.com/${LIVE_REPO}/live/live.json?_=${Date.now()}`);
+    if (j?.ev) lf.j = j; lf.t = Date.now(); lf.p = null; return lf.j;
+  })();
+  return lf.p;
 }
 async function espn(k) {
   const [lg, d] = k.split('|'), u = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`;
-  if (direct) { const j = await tryJSON(u + '&_=' + Math.floor(Date.now() / 30000)); if (j?.events) { liveSrc = 'espn'; return j.events } direct = false }
-  const f = await liveFile(); if (f?.ev?.[k] && Date.now() - (f.t || 0) < 15 * 60000) { liveSrc = 'github'; return f.ev[k] }
+  const [dj, f] = await Promise.all([direct ? tryJSON(u + '&_=' + Date.now()) : null, liveFile()]);
+  if (!dj?.events) direct = false;
+  const out = [...(dj?.events || []), ...(f?.ev?.[k] && Date.now() - (f.t || 0) < 15 * 60000 ? f.ev[k] : [])];
+  if (out.length) { liveSrc = (dj?.events ? 'espn ' : '') + (f?.ev?.[k] ? 'github' : ''); return out }
   for (let i = 0; i < PROX.length; i++) { const n = (via + i) % PROX.length, j = await tryJSON(PROX[n](u)); if (j?.events) { via = n; liveSrc = 'proxy'; return j.events } }
   liveSrc = 'yok'; return null;
 }
+const stRank = e => { const t = (e.status || e.competitions?.[0]?.status || {}).type || {}; return t.state === 'post' ? 3 : t.state === 'in' ? 2 : 1 };
 let liveSrc = '';
 window.bankoLive = () => ({ src: liveSrc, direct, file: lf.j?.t ? new Date(lf.j.t).toLocaleTimeString('tr-TR') : null, live });
 async function pollLive() {
@@ -585,7 +592,7 @@ async function pollLive() {
         const H = c.find(x => x.homeAway === 'home'), A = c.find(x => x.homeAway === 'away'); if (!H || !A) continue;
         const nm = t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.name, t.team?.location];
         const sc = sim(m.home, nm(H)) + sim(m.away, nm(A));
-        if (sc > bs) { bs = sc; best = { e, H, A } }
+        if (sc > bs || (sc && sc === bs && stRank(e) > stRank(best.e))) { bs = sc; best = { e, H, A } }
       }
       if (!best) continue;
       const st = best.e.status || best.e.competitions?.[0]?.status || {}, ty = st.type || {};
