@@ -12,9 +12,11 @@ const dayOf = iso => { const d = new Date(iso); return isNaN(d) ? 'Tarih yok' : 
 const kot = m => new Date(m.ko).getTime();
 const started = m => !!m.res || Date.now() >= kot(m);
 const clone = o => JSON.parse(JSON.stringify(o ?? {}));
+const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#cg)" stroke="#8a5d06" stroke-width="1"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#a8740c" stroke-width="1.2" opacity=".8"/><path d="M12 7.2l1.45 2.95 3.25.47-2.35 2.3.55 3.23L12 14.62l-2.9 1.53.55-3.23-2.35-2.3 3.25-.47z" fill="#a8740c" opacity=".85"/><ellipse cx="8.6" cy="6.6" rx="3" ry="1.4" fill="#fff" opacity=".45" transform="rotate(-35 8.6 6.6)"/></svg>';
+const fmtP = n => (Math.round(n * 100) % 100 === 0 ? Math.round(n).toLocaleString('tr-TR') : num(n));
 const OPTS = ['1', 'X', '2'], OL = { '1': 'Ev', 'X': 'Beraberlik', '2': 'Deplasman' };
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
-const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Başakşehir', 'Göztepe', 'Samsunspor', 'Diğer'];
+const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Alanyaspor', 'Amed SFK', 'Başakşehir', 'Çaykur Rizespor', 'Çorum FK', 'Erzurumspor FK', 'Eyüpspor', 'Gaziantep FK', 'Gençlerbirliği', 'Göztepe', 'Kasımpaşa', 'Kocaelispor', 'Konyaspor', 'Samsunspor', 'Diğer'];
 const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
 const KITS = [
   ['galatasaray', '#fdb912', '#a90432', 'halves'], ['fenerbah', '#0a1f6b', '#ffed00', 'stripes'], ['beşiktaş', '#111111', '#f2f2f2', 'stripes'], ['trabzon', '#7a1a33', '#6cace4', 'sleeves'],
@@ -22,6 +24,7 @@ const KITS = [
   ['gaziantep', '#d71920', '#111111', 'stripes'], ['kasımpaşa', '#1f4e9c', '#f2f2f2', 'plain'], ['konya', '#0f7a3a', '#f2f2f2', 'plain'], ['antalya', '#e30613', '#f2f2f2', 'plain'],
   ['kocaeli', '#0b8a3a', '#111111', 'stripes'], ['rize', '#0f7a3a', '#1e5aa8', 'stripes'], ['alanya', '#ff7a00', '#0f7a3a', 'plain'], ['kayseri', '#ffd200', '#d71920', 'halves'],
   ['karagümrük', '#d71920', '#111111', 'stripes'], ['gençlerbirliği', '#d71920', '#111111', 'halves'],
+  ['erzurum', '#1a5cad', '#f2f2f2', 'stripes'], ['amed', '#0a7a3a', '#d71920', 'stripes'], ['çorum', '#d71920', '#111111', 'stripes'],
   ['inter', '#0068a8', '#111111', 'stripes'], ['manchester united', '#da291c', '#111111', 'plain'], ['man utd', '#da291c', '#111111', 'plain'], ['manchester city', '#6cabdd', '#1c2c5b', 'plain'], ['man city', '#6cabdd', '#1c2c5b', 'plain'],
   ['chelsea', '#034694', '#f2f2f2', 'plain'], ['arsenal', '#ef0107', '#f2f2f2', 'sleeves'], ['liverpool', '#c8102e', '#f2f2f2', 'plain'], ['tottenham', '#f2f2f2', '#132257', 'plain'],
   ['bournemouth', '#da291c', '#111111', 'stripes'], ['newcastle', '#111111', '#f2f2f2', 'stripes'], ['aston villa', '#670e36', '#95bfe5', 'sleeves'], ['everton', '#003399', '#f2f2f2', 'plain'],
@@ -109,7 +112,7 @@ function weekOpts(sel) { const ids = Object.keys(rounds).sort().reverse(); sel.i
 
 function renderTop() {
   const w = $('#who');
-  if (isReg()) { w.className = 'who'; w.innerHTML = `${avatar(uid, 32)}<span>${esc(nick(uid))}</span>` }
+  if (isReg()) { const tp = stats(uid).pts; w.className = 'who'; w.innerHTML = `${avatar(uid, 32)}<span class="wn">${esc(nick(uid))}</span><span class="pts" aria-label="${fmtP(tp)} puan">${COIN}<b>${fmtP(tp)}</b><small>puan</small></span>` }
   else { w.className = 'who plain'; w.textContent = authState === 'loading' ? 'Bağlanıyor…' : authState === 'in' ? 'Profil oluştur' : 'Giriş yap' }
   $('[data-t=yonetim]').hidden = !owner;
 }
