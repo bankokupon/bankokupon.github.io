@@ -196,6 +196,7 @@ function row(m, my, locked) {
   const hs = sm ? sm[1] : null, as = sm ? sm[2] : null;
   const hc = m.res === '1' ? 'w' : m.res === '2' ? 'l' : '', ac = m.res === '2' ? 'w' : m.res === '1' ? 'l' : '';
   const ll = liveLabel(m.lv);
+  const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
   const btns = OPTS.map(o => {
     const c = []; if (pk === o) c.push('sel'); if (m.res === o) c.push('win'); if (m.res && pk === o && m.res !== o) c.push('lose');
@@ -209,7 +210,7 @@ function row(m, my, locked) {
     const res = pk && m.res ? (pk === m.res ? `<span class="res ok">+${num(m.o?.[m.res])}</span>` : '<span class="res no">0</span>') : '';
     foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
-  return `<div class="mr${m.lv?.state === 'in' ? ' on' : ''}"><div class="mt" style="--lc:${lc}">${top}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
+  return `<div class="mr${m.lv?.state === 'in' ? ' on' : ''}"><div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
@@ -532,7 +533,20 @@ function withLive(m) {
   return m;
 }
 const ymd = iso => new Date(iso).toISOString().slice(0, 10).replace(/-/g, '');
-let liveBusy = false;
+let liveBusy = false, via = 0;
+const ROUTES = [u => u, u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)];
+async function getJSON(u) {
+  for (let i = 0; i < ROUTES.length; i++) {
+    const n = (via + i) % ROUTES.length;
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(ROUTES[n](u), { signal: ac.signal }); clearTimeout(t);
+      if (!r.ok) continue; const j = await r.json(); if (!j || !Array.isArray(j.events)) continue;
+      via = n; return j;
+    } catch { }
+  }
+  return null;
+}
 async function pollLive() {
   if (liveBusy) return; liveBusy = true;
   try {
@@ -547,7 +561,7 @@ async function pollLive() {
     const evs = {};
     await Promise.all(keys.map(async k => {
       const [lg, d] = k.split('|');
-      try { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`, { cache: 'no-store' }); if (r.ok) evs[k] = (await r.json()).events || [] } catch { }
+      const j = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}&_=${Math.floor(Date.now() / 30000)}`); if (j) evs[k] = j.events || [];
     }));
     let changed = false;
     for (const m of want) {
