@@ -87,18 +87,49 @@ const nick = id => pl(id).nick || 'Oyuncu';
 const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
 const avatar = (id, s) => `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const isReg = () => !!(uid && players[uid]);
-const allDone = r => (r?.matches || []).length > 0 && (r.matches || []).every(m => m.res);
+const PERFECT = 500;
+const weekDone = r => (r?.matches || []).length > 0 && r.matches.every(m => m.res || m.score === 'Ertelendi');
+const allDone = weekDone;
+const prizeNum = v => { const x = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return x ? +x[1].replace(',', '.') : 0 };
 const weekRows = rid => { const r = rounds[rid]; return Object.keys(players).map(id => { const s = score(r, pickOf(id, rid)); return { id, pts: s.pts, ok: s.ok, done: s.done } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok) };
-const winnerOf = rid => { if (!allDone(rounds[rid])) return null; const w = weekRows(rid)[0]; return w && w.pts > 0 ? w.id : null };
+function weekAwards(rid) {
+  const r = rounds[rid], out = {}; if (!weekDone(r)) return out;
+  const all = weekRows(rid), rows = all.filter(x => x.pts > 0), pr = r.prizes || [];
+  rows.forEach((x, i) => { out[x.id] = { rank: i + 1, prize: i < 3 ? prizeNum(pr[i]) : 0 } });
+  const n = r.matches.filter(m => m.res).length;
+  if (n) for (const x of all) if (x.ok === n) (out[x.id] ||= { rank: 0, prize: 0 }).perfect = PERFECT;
+  return out;
+}
+const winnerOf = rid => { const a = weekAwards(rid); return Object.keys(a).find(id => a[id].rank === 1) || null };
 function stats(id) {
-  let pts = 0, ok = 0, done = 0, best = null, weeks = 0, wins = 0; const per = [];
+  let pts = 0, ok = 0, done = 0, best = null, weeks = 0, wins = 0, bonus = 0, surprise = 0, perfect = 0, podium = 0, streak = 0, cur = 0, run = 0, maxRun = 0; const per = [];
   for (const rid of Object.keys(rounds).sort()) {
     const r = rounds[rid], p = pickOf(id, rid); let any = false, wp = 0;
-    for (const m of r.matches || []) { const v = p[m.id]; if (v) any = true; if (!m.res || !v) continue; done++; if (v === m.res) { ok++; const o = +m.o?.[v] || 0; wp += o; if (!best || o > best.o) best = { o, m } } }
-    wp = Math.round(wp * 100) / 100; pts += wp; if (any) weeks++; per.push({ rid, pts: wp }); if (winnerOf(rid) === id) wins++;
+    for (const m of (r.matches || []).slice().sort((a, b) => kot(a) - kot(b))) {
+      const v = p[m.id]; if (v) any = true; if (!m.res) continue;
+      if (!v) { cur = 0; continue }
+      done++;
+      if (v === m.res) { ok++; const o = +m.o?.[v] || 0; wp += o; if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
+    }
+    wp = Math.round(wp * 100) / 100; if (any) weeks++;
+    const aw = weekAwards(rid)[id], wb = (aw?.prize || 0) + (aw?.perfect || 0);
+    if (weekDone(r)) { if (aw?.rank === 1) wins++; if (aw?.rank && aw.rank <= 3) { podium++; run++; if (run > maxRun) maxRun = run } else run = 0 }
+    if (aw?.perfect) perfect++;
+    bonus += wb; pts += wp + wb; per.push({ rid, pts: wp, bonus: wb });
   }
-  return { pts: Math.round(pts * 100) / 100, ok, done, best, weeks, wins, per };
+  return { pts: Math.round(pts * 100) / 100, ok, done, best, weeks, wins, per, bonus, surprise, perfect, podium, streak, maxRun };
 }
+const BADGES = [
+  { k: 'first', n: 'İlk Kupon', d: 'İlk tahminini yaptı', c: '#3aa0ff', p: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z', t: s => s.weeks >= 1, g: s => `${Math.min(s.weeks, 1)}/1 hafta` },
+  { k: 'hunter', n: 'Sürpriz Avcısı', d: 'Oranı 4,00 ve üstü bir maçı bildi', c: '#ff5a5f', p: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01', t: s => s.surprise >= 1, g: s => `${s.surprise} sürpriz` },
+  { k: 'streak', n: 'Seri Katil', d: 'Üst üste 5 maçı bildi', c: '#ff7a1a', p: 'M12 21c-4 0-6-3-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-3 2 2 2 4 2 7 0 3-2 6-6 6z', t: s => s.streak >= 5, g: s => `En uzun seri: ${s.streak}` },
+  { k: 'king', n: 'Haftanın Kralı', d: 'Bir haftayı birinci bitirdi', c: '#f5c518', p: 'M4 18h16M5 18 4 8l5 4 3-6 3 6 5-4-1 10', t: s => s.wins >= 1, g: s => `${s.wins} birincilik` },
+  { k: 'podium', n: 'Podyum Ustası', d: '3 hafta üst üste ilk 3', c: '#d08a4e', p: 'M8 3l3 6M16 3l-3 6M12 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10z', t: s => s.maxRun >= 3, g: s => `En uzun podyum serisi: ${s.maxRun}` },
+  { k: 'perfect', n: 'Tam İsabet', d: 'Bir haftanın bütün maçlarını bildi', c: '#22d17a', p: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z', t: s => s.perfect >= 1, g: s => `${s.perfect} tam isabet` },
+  { k: 'loyal', n: 'Sadık Oyuncu', d: '5 hafta oynadı', c: '#b98cff', p: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4', t: s => s.weeks >= 5, g: s => `${Math.min(s.weeks, 5)}/5 hafta` }
+];
+const bdg = (b, sz) => `<span class="bdg" style="--bc:${b.c};width:${sz}px;height:${sz}px" title="${esc(b.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}"/></svg></span>`;
+const coinPts = (v, cls = '') => `<span class="cp ${cls}">${COIN}<b>${fmtP(v)}</b><small>puan</small></span>`;
 const showW = () => skip ? false : (authState !== 'in' || (got.players && !players[uid]));
 
 function cdText() {
@@ -154,6 +185,7 @@ function renderKupon() {
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
   L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span><span>${g.ms.length} maç</span></div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   applySlip();
+  renderRemind();
   tick();
 }
 
@@ -186,20 +218,22 @@ function renderLB() {
   $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === lbMode));
   $('#lbt').hidden = lbMode !== 'w'; weekOpts($('#lsel'));
   let rows;
+  const earned = id => { const s = stats(id); return BADGES.filter(b => b.t(s)) };
   if (lbMode === 'w') {
     rows = weekRows(view).map(x => ({ ...x, sub: `${x.ok}/${x.done} doğru` }));
-    const pr = rounds[view]?.prizes || [];
+    const r = rounds[view], pr = r?.prizes || [];
     $('#prz').hidden = false;
-    const lastM = (rounds[view]?.matches || []).slice().sort((a, b) => kot(b) - kot(a))[0];
-    $('#prz').innerHTML = [0, 1, 2].map(i => `<div class="pz"><span class="md g${i + 1}">${i + 1}</span><span>${esc(pr[i] || 'Ödül yakında')}</span></div>`).join('') + (lastM ? `<p class="pzn">${allDone(rounds[view]) ? 'Hafta tamamlandı, ödüller ilk 3\'e verilir.' : `Ödüller haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince verilir.`}</p>` : '');
+    const lastM = (r?.matches || []).slice().sort((a, b) => kot(b) - kot(a))[0];
+    $('#prz').innerHTML = [0, 1, 2].map(i => { const v = prizeNum(pr[i]); return `<div class="pz"><span class="md g${i + 1}">${i + 1}</span>${v ? coinPts(v) : `<span>${esc(pr[i] || 'Ödül yakında')}</span>`}</div>` }).join('') +
+      (lastM ? `<p class="pzn">${weekDone(r) ? 'Hafta tamamlandı. Ödül puanları ilk 3\'ün toplam puanına eklendi.' : `Ödül puanları, haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince ilk 3'ün toplam puanına eklenir.`} Haftanın bütün maçlarını bilene ayrıca +${PERFECT} puan bonus.</p>` : '');
   } else {
-    rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} haftalık birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
+    rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
     $('#prz').hidden = true;
   }
   const top = rows.filter(x => x.pts > 0).slice(0, 3);
   $('#pod').hidden = !top.length;
-  $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span><span class="pp">${num(x.pts)}</span><div class="blk">${i + 1}</div></div>` }).join('');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}<small>${esc(pl(x.id).team || '')}</small></span><span class="ok">${esc(x.sub)}</span><span class="pt">${num(x.pts)}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}<small>${esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span>${coinPts(x.pts, 'pt')}</button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderWeeks() {
@@ -220,14 +254,17 @@ function renderProfile() {
   const max = Math.max(1, ...s.per.map(x => x.pts));
   const r = rounds[view], ms = (r?.matches || []).slice().sort((a, b) => kot(a) - kot(b)), pk = pickOf(id, view);
   $('#pfb').innerHTML = `<div class="tiles">
-<div class="tile"><small>Toplam puan</small><b>${num(s.pts)}</b></div>
+<div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
+<div class="tile"><small>Ödül ve bonus</small><b>+${fmtP(s.bonus)}</b><span>toplama dahil</span></div>
 <div class="tile"><small>İsabet</small><b>%${s.done ? Math.round(s.ok / s.done * 100) : 0}</b><span>${s.ok}/${s.done} maç</span></div>
 <div class="tile"><small>En büyük sürpriz</small><b>${s.best ? num(s.best.o) : '—'}</b><span>${s.best ? esc(s.best.m.home + ' – ' + s.best.m.away) : 'Henüz yok'}</span></div>
 <div class="tile"><small>Haftalık birincilik</small><b>${s.wins}</b></div>
 <div class="tile"><small>Oynadığı hafta</small><b>${s.weeks}</b></div>
 </div>
+<h3 class="h3">Rozetler</h3>
+<div class="bgs">${BADGES.map(b => { const on = b.t(s); return `<div class="bg${on ? ' on' : ''}">${bdg(b, 44)}<div><b>${esc(b.n)}</b><small>${esc(b.d)}</small><small class="bgp">${on ? 'Kazanıldı' : esc(b.g(s))}</small></div></div>` }).join('')}</div>
 <h3 class="h3">Hafta hafta puan</h3>
-<div class="wb">${s.per.length ? s.per.map(x => `<div class="wbr"><span>${esc(rounds[x.rid]?.title || x.rid)}</span><div class="bar"><i style="width:${x.pts / max * 100}%"></i></div><b>${num(x.pts)}</b></div>`).join('') : '<p class="mut">Henüz hafta yok.</p>'}</div>
+<div class="wb">${s.per.length ? s.per.map(x => `<div class="wbr"><span>${esc(rounds[x.rid]?.title || x.rid)}</span><div class="bar"><i style="width:${x.pts / max * 100}%"></i></div><b>${num(x.pts)}${x.bonus ? ` <small class="bn">+${fmtP(x.bonus)}</small>` : ''}</b></div>`).join('') : '<p class="mut">Henüz hafta yok.</p>'}</div>
 <h3 class="h3">${esc(r?.title || 'Bu hafta')} tahminleri</h3>
 <div class="hist">${ms.map(m => {
     const v = pk[m.id], show = self || started(m); const cls = !v || !show ? '' : m.res ? (v === m.res ? 'ok' : 'no') : 'sel';
@@ -292,6 +329,107 @@ $('#clr').addEventListener('click', () => {
   if (!n) { toast('Temizlenecek açık tahmin yok.'); return }
   mine = { ...mine, [view]: w }; queue(); toast(`${n} açık tahmin temizlendi.`);
 });
+
+
+/* ---------- kuponu paylaş ---------- */
+const myMatches = () => (rounds[view]?.matches || []).slice().sort((a, b) => kot(a) - kot(b));
+const maxPts = () => myMatches().reduce((s, m) => { const v = (mine[view] || {})[m.id]; return s + (v && !(m.res && m.res !== v) ? (+m.o?.[v] || 0) : 0) }, 0);
+function shareText() {
+  const my = mine[view] || {}, r = rounds[view];
+  const lines = myMatches().map(m => `${m.home} – ${m.away}: ${my[m.id] ? `${my[m.id]} (${num(m.o?.[my[m.id]])})` : '-'}`);
+  return `Banko · ${r?.title || ''} kuponum (${nick(uid)})\n\n${lines.join('\n')}\n\nHepsi tutarsa ${num(maxPts())} puan\n${location.origin}${location.pathname}`;
+}
+async function shareImage() {
+  try { await Promise.all([document.fonts.load('800 60px "Barlow Condensed"'), document.fonts.load('600 30px Barlow')]) } catch { }
+  const ms = myMatches(), my = mine[view] || {}, r = rounds[view];
+  const W = 1080, RH = 76, H = 250 + ms.length * RH + 190, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0c4a2c'); bg.addColorStop(.35, '#0a2a1a'); bg.addColorStop(1, '#07110c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.03)'; for (let x = 0; x < W; x += 96) g.fillRect(x, 0, 48, H);
+  const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…' };
+  g.textBaseline = 'alphabetic';
+  g.font = '800 92px "Barlow Condensed", sans-serif'; g.fillStyle = '#fff'; g.fillText('Ban', 60, 130); const bw = g.measureText('Ban').width; g.fillStyle = '#ffd23f'; g.fillText('ko', 60 + bw, 130);
+  g.font = '600 34px Barlow, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(fit(`${r?.title || ''} · ${r?.label || ''} · ${nick(uid)}`, W - 120), 60, 190);
+  let y = 250;
+  ms.forEach((m, i) => {
+    if (i % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(40, y, W - 80, RH) }
+    const [, lc] = lga(m.lg), ka = kitOf(m.home), kb = kitOf(m.away);
+    g.font = '700 28px "Barlow Condensed", sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(new Date(m.ko).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ }), 60, y + 47);
+    g.fillStyle = lc; g.fillRect(200, y + 22, 6, 32);
+    const dot = (x, k) => { g.beginPath(); g.arc(x, y + RH / 2, 13, Math.PI / 2, Math.PI * 1.5); g.fillStyle = k.a; g.fill(); g.beginPath(); g.arc(x, y + RH / 2, 13, -Math.PI / 2, Math.PI / 2); g.fillStyle = k.b; g.fill() };
+    dot(236, ka);
+    g.font = '600 32px Barlow, sans-serif'; g.fillStyle = '#fff';
+    const vs = fit(`${m.home} – ${m.away}`, 500); g.fillText(vs, 262, y + 49);
+    dot(262 + g.measureText(vs).width + 26, kb);
+    const v = my[m.id], bwid = 180, bx = W - 40 - bwid - 10;
+    const fill = !v ? 'rgba(255,255,255,.08)' : m.res ? (m.res === v ? '#22d17a' : '#ff5a5f') : '#22d17a';
+    g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(bx, y + 12, bwid, RH - 24, 14) : g.rect(bx, y + 12, bwid, RH - 24); g.fill();
+    g.fillStyle = !v ? '#93ab9d' : '#04190e'; g.font = '800 34px "Barlow Condensed", sans-serif'; g.textAlign = 'center';
+    g.fillText(v ? `${v}  ·  ${num(m.o?.[v])}` : '—', bx + bwid / 2, y + 50); g.textAlign = 'left';
+    y += RH;
+  });
+  y += 40;
+  g.beginPath(); g.arc(90, y + 50, 34, 0, Math.PI * 2); const cg = g.createLinearGradient(56, y + 16, 124, y + 84); cg.addColorStop(0, '#fff1a8'); cg.addColorStop(.45, '#ffcc33'); cg.addColorStop(1, '#b8800f'); g.fillStyle = cg; g.fill(); g.lineWidth = 3; g.strokeStyle = '#8a5d06'; g.stroke();
+  g.font = '600 30px Barlow, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText('Hepsi tutarsa', 145, y + 38);
+  g.font = '800 54px "Barlow Condensed", sans-serif'; g.fillStyle = '#ffd23f'; g.fillText(`${num(maxPts())} puan`, 145, y + 92);
+  g.font = '700 30px Barlow, sans-serif'; g.fillStyle = '#93ab9d'; g.textAlign = 'right'; g.fillText('bankokupon.github.io', W - 60, y + 38); g.font = '600 24px Barlow, sans-serif'; g.fillText('Sen de katıl, tahminini yap', W - 60, y + 76); g.textAlign = 'left';
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+let shBlob = null, shUrl = null;
+$('#share').addEventListener('click', async () => {
+  if (!isReg()) { toast('Paylaşmak için önce oyuna katıl.'); return }
+  if (!Object.keys(mine[view] || {}).length) { toast('Önce birkaç maça tahmin yap.'); return }
+  shBlob = await shareImage(); if (shUrl) URL.revokeObjectURL(shUrl); shUrl = URL.createObjectURL(shBlob);
+  $('#shimg').src = shUrl; $('#shdl').href = shUrl;
+  $('#shwa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+  const f = new File([shBlob], 'banko-kupon.png', { type: 'image/png' });
+  $('#shgo').hidden = !(navigator.canShare && navigator.canShare({ files: [f] }));
+  $('#shm').hidden = false;
+});
+$('#shgo').addEventListener('click', async () => {
+  try { await navigator.share({ files: [new File([shBlob], 'banko-kupon.png', { type: 'image/png' })], text: `Banko kuponum – ${location.origin}${location.pathname}` }) } catch (e) { if (e?.name !== 'AbortError') toast('Paylaşılamadı, görseli indirip gönderebilirsin.') }
+});
+$('#shcp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareText()); toast('Kupon metni kopyalandı.') } catch { toast('Kopyalanamadı.') } });
+document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) m.hidden = true });
+
+/* ---------- hatırlatma ---------- */
+const soonMissing = (mins) => { const my = mine[view] || {}, now = Date.now(); return myMatches().filter(m => !started(m) && !my[m.id] && kot(m) - now <= mins * 60000) };
+function renderRemind() {
+  const el = $('#rem'); if (!isReg() || !ready) { el.hidden = true; return }
+  const s = soonMissing(180); if (!s.length) { el.hidden = true; return }
+  const m = s[0], left = Math.max(0, Math.round((kot(m) - Date.now()) / 60000));
+  el.hidden = false;
+  el.querySelector('span').textContent = s.length === 1 ? `${m.home} – ${m.away} ${left < 60 ? left + ' dk' : Math.floor(left / 60) + ' sa ' + (left % 60) + ' dk'} sonra başlıyor, tahminin eksik.` : `${s.length} maç 3 saat içinde başlıyor ve tahminin eksik. İlki ${m.home} – ${m.away}, ${hm(m.ko)}.`;
+}
+const lsGet = k => { try { return localStorage.getItem(k) } catch { return null } }, lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
+let swReg = null;
+async function notify(title, body) {
+  try { if (swReg?.showNotification) return await swReg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'banko' }); new Notification(title, { body, icon: 'icon-192.png' }) } catch { }
+}
+function checkNotify() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !isReg() || !ready) return;
+  for (const m of soonMissing(30)) { const k = 'bn_ntf_' + view + '_' + m.id; if (lsGet(k)) continue; lsSet(k, '1'); notify('Banko: tahminin eksik', `${m.home} – ${m.away} ${hm(m.ko)}'da başlıyor. Kuponunu tamamla!`) }
+}
+function renderRemindBox() {
+  const p = 'Notification' in window ? Notification.permission : 'none';
+  $('#ntst').textContent = p === 'granted' ? 'Bildirimler açık.' : p === 'denied' ? 'Bildirimler tarayıcı ayarlarından kapatılmış.' : p === 'none' ? 'Bu tarayıcı bildirim desteklemiyor. iPhone\'da önce siteyi ana ekrana ekle.' : 'Bildirimler kapalı.';
+  $('#ntgo').hidden = p !== 'default';
+}
+$('#remind').addEventListener('click', () => { renderRemindBox(); $('#rmm').hidden = false });
+$('#ntgo').addEventListener('click', async () => { try { await Notification.requestPermission() } catch { } renderRemindBox(); if (Notification.permission === 'granted') { toast('Bildirimler açıldı.'); checkNotify() } });
+$('#ics').addEventListener('click', () => {
+  const r = rounds[view], ms = myMatches().filter(m => !started(m)); if (!ms.length) { toast('Bu haftada başlamamış maç kalmadı.'); return }
+  const days = {}; for (const m of ms) (days[dayOf(m.ko)] ||= []).push(m);
+  const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const escI = t => String(t).replace(/[\\,;]/g, x => '\\' + x).replace(/\n/g, '\\n');
+  const url = location.origin + location.pathname;
+  const ev = Object.values(days).map((list, i) => { const st = kot(list[0]) - 60 * 60000; return ['BEGIN:VEVENT', `UID:banko-${view}-${i}@bankokupon`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(st)}`, `DTEND:${z(st + 30 * 60000)}`, `SUMMARY:${escI('Banko: kuponunu tamamla')}`, `DESCRIPTION:${escI(list.map(m => `${hm(m.ko)} ${m.home} – ${m.away}`).join('\n') + '\n' + url)}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT0M', `DESCRIPTION:${escI('Banko kuponunu tamamla')}`, 'END:VALARM', 'END:VEVENT'].join('\r\n') });
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Banko//TR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `banko-${(r?.title || 'hafta').replace(/\s+/g, '-').toLocaleLowerCase('tr')}.ics`; document.body.appendChild(a); a.click(); a.remove();
+  toast('Takvim dosyası indirildi. Açınca hatırlatıcılar takvimine eklenir.');
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r }).catch(() => { });
+setInterval(() => { renderRemind(); checkNotify() }, 60000);
 
 /* ---------- üyelik ---------- */
 $('.aseg').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { aMode = b.dataset.a; $('#amsg').textContent = ''; renderWelcome() } });

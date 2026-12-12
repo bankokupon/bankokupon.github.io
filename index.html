@@ -196,6 +196,7 @@ button{cursor:pointer}
 .tools select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 10px}
 .tools .ghost{height:40px;font-size:15px;padding:0 12px}
 .tools .sp{flex:1}
+@media(max-width:520px){.tools{flex-wrap:nowrap;gap:6px}.tools select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.tools .ghost{flex:none;padding:0 10px}}
 .note{background:color-mix(in srgb,var(--acc) 16%,var(--surf));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .note .btn{height:40px}
 .day{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
@@ -256,7 +257,8 @@ button{cursor:pointer}
 <div class="pst" id="pst"></div>
 </div></div>
 <div class="wrap pad pg-k">
-<div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost" id="clr">Temizle</button></div>
+<div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost ic" id="remind" aria-label="Hatırlatma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Hatırlat</span></button><button type="button" class="ghost ic" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Paylaş</span></button><button type="button" class="ghost" id="clr">Temizle</button></div>
+<div class="rem" id="rem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span></span></div>
 <div class="note" id="note" hidden><span>Tahmin yapmak için önce takma adınla oyuna katıl.</span><button type="button" class="btn" id="tojoin">Katıl</button></div>
 <div id="list"></div>
 </div>
@@ -370,11 +372,11 @@ button{cursor:pointer}
 <section data-p="kurallar" hidden><div class="wrap pad">
 <div class="ph"><h2>Nasıl oynanır</h2></div>
 <div class="prize">
-<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir.</p></div>
+<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir ve toplam puanına eklenir.</p></div>
 <div class="pods">
-<div class="pd g1"><span>1.</span><b>200</b><small>token</small></div>
-<div class="pd g2"><span>2.</span><b>100</b><small>token</small></div>
-<div class="pd g3"><span>3.</span><b>50</b><small>token</small></div>
+<div class="pd g1"><span>1.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>200</b><small>puan</small></div>
+<div class="pd g2"><span>2.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>100</b><small>puan</small></div>
+<div class="pd g3"><span>3.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>50</b><small>puan</small></div>
 </div>
 </div>
 <div class="rc">
@@ -382,7 +384,10 @@ button{cursor:pointer}
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>
-<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödülü alır. Ödüller, o haftanın son maçı da bitip sonuçlandıktan sonra verilir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
+<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 200, 100, 50 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
+<div class="rcard"><h3>Tam isabet bonusu</h3><p>Haftanın oynanan bütün maçlarını bilirsen ödüllere ek olarak <b>+500 puan</b> bonus alırsın. Ertelenen maç hesaba girmez.</p></div>
+<div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir: İlk Kupon, Sürpriz Avcısı (4,00+ oranlı maçı bilmek), Seri Katil (üst üste 5 doğru), Haftanın Kralı, Podyum Ustası (3 hafta üst üste ilk 3), Tam İsabet, Sadık Oyuncu (5 hafta).</p></div>
+<div class="rcard"><h3>Paylaş ve hatırlat</h3><p>Kupondaki Paylaş düğmesi kuponunu görsel yapar, WhatsApp'a atabilirsin. Hatırlat düğmesiyle bildirim açabilir ya da maç günlerini takvimine ekleyebilirsin.</p></div>
 <div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
 </div>
 <div class="ex"><h3>Örnek</h3><p>Fenerbahçe–Trabzonspor maçında 2'ye bastın, oran 4,24. Trabzonspor kazandı.</p><div class="eq">+4,24 puan</div><p>Aynı maçta 1'e basan arkadaşın Fenerbahçe kazansaydı 1,80 puan alacaktı.</p></div>
@@ -414,6 +419,42 @@ button{cursor:pointer}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @media(min-width:760px){#toast{bottom:24px}}
 </style>
+<style>
+.cp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cp .coin{width:18px;height:18px;flex:none}
+.cp b{font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.cp small{font-size:12px;font-weight:600;color:#e8d9a0}
+.tile .cp.big{display:flex;flex-wrap:wrap;margin-top:2px}.tile .cp.big b{flex:none}.tile .cp.big .coin{width:26px;height:26px}.tile .cp.big b{font-size:32px;line-height:1.1}.tile .cp.big small{display:inline;color:#e8d9a0;font-size:13px;align-self:flex-end;margin-bottom:4px}
+.pz .cp b{font-size:24px}.pz .cp .coin{width:22px;height:22px}
+.pc .cp{justify-content:center}
+.row .cp{justify-content:flex-end;min-width:76px}
+.row .cp small{font-size:11px}
+.pd b{display:inline-flex;align-items:center;gap:4px}.pd b .coin{width:20px;height:20px}
+@media(max-width:480px){.pz{flex-direction:column;gap:6px;padding:10px 6px}.pz .cp{gap:3px}.pz .cp b{font-size:20px}.pz .cp .coin{width:18px;height:18px}.pz .cp small{font-size:11px}}
+.bdg{display:inline-grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--bc) 22%,transparent);border:1.5px solid var(--bc);flex:none;vertical-align:middle}
+.bdg svg{width:62%;height:62%;fill:none;stroke:var(--bc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mb{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:8px}
+.bg{display:flex;gap:12px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 12px;opacity:.5;filter:grayscale(1)}
+.bg.on{opacity:1;filter:none;border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.bg b{display:block;line-height:1.2}.bg small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.bg .bgp{color:var(--acc);font-weight:600;margin-top:2px}.bg:not(.on) .bgp{color:var(--mut)}
+.bn{font-size:13px;color:var(--acc);font-weight:700}
+.ghost.ic{display:inline-flex;align-items:center;gap:6px}
+.ghost.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){.ghost.ic span{display:none}.ghost.ic{padding:0 11px}}
+.rem{display:flex;gap:10px;align-items:center;background:rgba(255,77,79,.12);border:1px solid rgba(255,77,79,.45);color:#ffd6d6;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:600;font-size:14px}
+.rem svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--live);stroke-width:2;stroke-linecap:round}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(100%,440px);max-height:92vh;overflow:auto;display:grid;gap:12px}
+.mbox h3{font-size:26px;font-weight:800;margin:0}
+.mbox img{width:100%;border-radius:12px;border:1px solid var(--line);max-height:52vh;object-fit:contain;background:#07110c}
+.mrow{display:flex;flex-wrap:wrap;gap:8px}.mrow>*{flex:1 1 auto;text-align:center;text-decoration:none;display:inline-grid;place-items:center}
+.wa{background:#25d366!important;color:#04190e!important;border-color:#25d366!important}
+</style>
+<div class="modal" id="shm" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="mbox"><h3 id="shh">Kuponunu paylaş</h3><img id="shimg" alt="Kupon görseli"><div class="mrow"><button type="button" class="btn" id="shgo">Paylaş</button><a class="btn wa" id="shwa" target="_blank" rel="noopener">WhatsApp</a></div><div class="mrow"><a class="ghost" id="shdl" download="banko-kupon.png">Görseli indir</a><button type="button" class="ghost" id="shcp">Metni kopyala</button><button type="button" class="ghost" data-close>Kapat</button></div><p class="mut" style="margin:0;font-size:13px">WhatsApp düğmesi kuponu yazı olarak gönderir. Görsel için Paylaş'a bas ya da görseli indirip gönder.</p></div></div>
+<div class="modal" id="rmm" hidden role="dialog" aria-modal="true" aria-labelledby="rmh"><div class="mbox"><h3 id="rmh">Hatırlatma</h3><p style="margin:0">Kuponun eksikken maç 3 saat içinde başlayacaksa kuponun üstünde uyarı görürsün.</p><div class="rcard" style="padding:12px"><b>Bildirim</b><p class="mut" id="ntst" style="margin:4px 0 8px"></p><button type="button" class="btn" id="ntgo">Bildirimleri aç</button><p class="mut" style="margin:8px 0 0;font-size:13px">Site açıkken, tahmin etmediğin bir maça 30 dakika kala bildirim gelir.</p></div><div class="rcard" style="padding:12px"><b>Takvime ekle</b><p class="mut" style="margin:4px 0 8px">Her maç gününün ilk maçından 1 saat önce telefonun takviminden hatırlatma gelir. Site kapalıyken de çalışır.</p><button type="button" class="btn" id="ics">Takvime ekle</button></div><button type="button" class="ghost" data-close>Kapat</button></div></div>
 <div id="toast" role="status" hidden></div>
 
 <script type="module" src="app.js"></script>
