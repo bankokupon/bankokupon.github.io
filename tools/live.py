@@ -34,6 +34,53 @@ def slim(e):
                                                'team': {k: (t.get('team') or {}).get(k) for k in ('displayName', 'shortDisplayName', 'name', 'location')}}
                                               for t in c.get('competitors', [])]}]}
 
+STOP = {'fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol'}
+ALIAS = {'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus'}
+import re, unicodedata
+def norm(t):
+    t = str(t or '').replace('I', 'ı').lower().replace('ı', 'i').replace('i̇', 'i')
+    t = ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9 ]', ' ', t)
+def toks(t):
+    out = set()
+    for x in norm(t).split():
+        if len(x) >= 3 and x not in STOP:
+            out.add(x)
+            if x in ALIAS: out.add(ALIAS[x])
+    return out
+def sim(a, names):
+    A = toks(a); best = 0
+    for n in names:
+        B = toks(n); c = sum(1 for x in A if x in B or any(y.startswith(x) or x.startswith(y) for y in B)); best = max(best, c)
+    return best
+FINAL = {'STATUS_FULL_TIME', 'STATUS_FINAL'}
+def final_of(m, events):
+    """Maçın ESPN'deki bitmiş (90 dk) sonucunu bulur: (ev, deplasman) ya da None."""
+    best, bs = None, 0
+    for e in events:
+        try:
+            if abs(datetime.fromisoformat(e['date'].replace('Z', '+00:00')) - ko(m)) > timedelta(minutes=30): continue
+        except Exception:
+            continue
+        c = e['competitions'][0]['competitors']
+        H = next((x for x in c if x.get('homeAway') == 'home'), None); A = next((x for x in c if x.get('homeAway') == 'away'), None)
+        if not H or not A: continue
+        nm = lambda t: [v for v in (t.get('team') or {}).values() if v]
+        sc = sim(m['home'], nm(H)) + sim(m['away'], nm(A))
+        if sc > bs: bs, best = sc, (e, H, A)
+    if not best or bs < 2: return None
+    e, H, A = best; ty = e['status']['type']
+    if ty.get('state') == 'post' and ty.get('completed') and ty.get('name') in FINAL:
+        return int(H.get('score') or 0), int(A.get('score') or 0)
+    return None
+
+def old_fin():
+    try:
+        sh('git', 'fetch', '-q', 'origin', 'live')
+        return json.loads(sh('git', 'show', 'FETCH_HEAD:live.json')).get('fin', {})
+    except Exception:
+        return {}
+
 def push(data):
     os.makedirs(WORK, exist_ok=True)
     if not os.path.isdir(WORK + '/.git'):
@@ -48,7 +95,9 @@ def push(data):
     commit = sh('git', 'commit-tree', tree, '-m', 'canlı skor', cwd=WORK).strip()
     sh('git', 'push', '-fq', f'https://x-access-token:{TOKEN}@github.com/{REPO}.git', f'{commit}:refs/heads/live', cwd=WORK)
 
-last, last_push, rs, rs_at = None, 0, {}, 0
+last, last_push, rs, rs_at, fin, swept = None, 0, {}, 0, old_fin(), 0
+cutoff = (datetime.now(timezone.utc) - timedelta(days=10)).strftime('h%Y-%m-%d')
+fin = {k: v for k, v in fin.items() if k >= cutoff}
 while time.time() - START < RUN:
     now = datetime.now(timezone.utc)
     if time.time() - rs_at > 600:
@@ -56,28 +105,42 @@ while time.time() - START < RUN:
             rs, rs_at = rounds(), time.time()
         except Exception as e:
             print('rounds.json okunamadı:', e)
-    ms = [m for r in rs.values() for m in r.get('matches', []) if m.get('ko') and ESPN.get(m.get('lg'))]
+    ms = [dict(m, rid=rid) for rid, r in rs.items() for m in r.get('matches', []) if m.get('ko') and ESPN.get(m.get('lg'))]
     active = [m for m in ms if not m.get('res') and ko(m) - timedelta(minutes=10) <= now <= ko(m) + timedelta(hours=3, minutes=30)]
     upcoming = [m for m in ms if not m.get('res') and now < ko(m) <= now + timedelta(seconds=RUN - (time.time() - START))]
-    if not active and not upcoming:
+    # bitmiş ama sonucu henüz yazılmamış maçlar (son 3 gün): yarım saatte bir bak
+    late = [m for m in ms if not m.get('res') and m.get('score') != 'Ertelendi' and ko(m) + timedelta(hours=1, minutes=45) <= now <= ko(m) + timedelta(days=3)
+            and m['id'] not in fin.get(m['rid'], {}) and m not in active]
+    sweep = late and time.time() - swept > 1800
+    if not active and not upcoming and not sweep:
         print('Takip edilecek maç kalmadı, çıkılıyor.')
         break
     ev = {}
-    for key in sorted({ESPN[m['lg']] + '|' + ko(m).astimezone(timezone.utc).strftime('%Y%m%d') for m in active}):
+    look = active + (late if sweep else [])
+    if sweep: swept = time.time()
+    keyof = lambda m: ESPN[m['lg']] + '|' + ko(m).astimezone(timezone.utc).strftime('%Y%m%d')
+    for key in sorted({keyof(m) for m in look}):
         lg, d = key.split('|')
         try:
             ev[key] = [slim(e) for e in get(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/scoreboard?dates={d}').get('events', [])]
         except Exception as e:
             print('ESPN hatası', key, e)
-    if active:
-        body = json.dumps(ev, sort_keys=True)
+    for m in look:
+        r = final_of(m, ev.get(keyof(m), []))
+        if r: fin.setdefault(m['rid'], {})[m['id']] = {'h': r[0], 'a': r[1]}
+    live_ev = {k: v for k, v in ev.items() if any(keyof(m) == k for m in active)}
+    if active or sweep:
+        body = json.dumps([live_ev, fin], sort_keys=True)
         if body != last or time.time() - last_push > 300:
             try:
-                push({'t': int(time.time() * 1000), 'ev': ev})
+                push({'t': int(time.time() * 1000), 'ev': live_ev, 'fin': fin})
                 last, last_push = body, time.time()
-                print(now.strftime('%H:%M:%S'), 'yazıldı:', ', '.join(ev) or '-')
+                print(now.strftime('%H:%M:%S'), 'yazıldı:', ', '.join(live_ev) or '-', '| biten:', sum(len(v) for v in fin.values()))
             except Exception as e:
                 print('push hatası:', getattr(e, 'stderr', e))
+    if active:
         time.sleep(40)
-    else:
+    elif upcoming:
         time.sleep(120)
+    else:
+        break

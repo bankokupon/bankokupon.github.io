@@ -563,9 +563,9 @@ async function tryJSON(url, opt = {}) {
   } catch { return null }
 }
 const lf = { t: 0, j: null, p: null };
-function liveFile() {
+function liveFile(maxAge = 50000) {
   if (lf.p) return lf.p;
-  if (Date.now() - lf.t < 50000) return Promise.resolve(lf.j);
+  if (Date.now() - lf.t < maxAge) return Promise.resolve(lf.j);
   lf.p = (async () => {
     let j = await tryJSON(`https://api.github.com/repos/${LIVE_REPO}/contents/live.json?ref=live&_=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' } });
     if (!j?.ev) j = await tryJSON(`https://raw.githubusercontent.com/${LIVE_REPO}/live/live.json?_=${Date.now()}`);
@@ -588,21 +588,30 @@ window.bankoLive = () => ({ src: liveSrc, direct, file: lf.j?.t ? new Date(lf.j.
 async function pollLive() {
   if (liveBusy) return; liveBusy = true;
   try {
-    const now = Date.now(), want = [];
+    const now = Date.now(), want = [], old = [];
     for (const [rid, r] of Object.entries(base)) for (const m of r.matches || []) {
-      if (m.res || cfg.fix?.[rid]?.[m.id]) continue;
-      const k = kot(m); if (now < k - 5 * 60000 || now > k + 4 * 3600000) continue;
-      if (ESPN[m.lg]) want.push(m);
+      if (m.res || m.score === 'Ertelendi' || cfg.fix?.[rid]?.[m.id] || !ESPN[m.lg]) continue;
+      const k = kot(m); if (now < k - 5 * 60000 || now > k + 3 * 86400000) continue;
+      (now > k + 4 * 3600000 ? old : want).push({ m, rid });
     }
-    if (!want.length) return;
-    const keys = [...new Set(want.map(m => ESPN[m.lg] + '|' + ymd(m.ko)))];
+    if (!want.length && !old.length) return;
+    let changed = false;
+    // biten maçların sonucu: sunucunun yazdığı dosyadan
+    const fl = await liveFile(want.length ? 50000 : 240000);
+    for (const { m, rid } of [...want, ...old]) {
+      const f = fl?.fin?.[rid]?.[m.id]; if (!f) continue;
+      const l = { state: 'post', done: true, off: false, h: +f.h || 0, a: +f.a || 0, clock: '', det: 'MS' };
+      if (JSON.stringify(live[m.id]) !== JSON.stringify(l)) { live[m.id] = l; changed = true }
+    }
+    const fins = new Set([...want, ...old].filter(x => fl?.fin?.[x.rid]?.[x.m.id]).map(x => x.m.id));
+    const keys = [...new Set(want.filter(x => !fins.has(x.m.id)).map(({ m }) => ESPN[m.lg] + '|' + ymd(m.ko)))];
     const evs = {};
     await Promise.all(keys.map(async k => {
       const [lg, d] = k.split('|');
       const e = await espn(k); if (e) evs[k] = e;
     }));
-    let changed = false;
-    for (const m of want) {
+    for (const { m } of want) {
+      if (fins.has(m.id)) continue;
       const list = evs[ESPN[m.lg] + '|' + ymd(m.ko)] || [];
       let best = null, bs = 0;
       for (const e of list) {
@@ -615,7 +624,7 @@ async function pollLive() {
       }
       if (!best) continue;
       const st = best.e.status || best.e.competitions?.[0]?.status || {}, ty = st.type || {};
-      const l = { state: ty.state, done: !!ty.completed, off: /POSTPONED|CANCELED|SUSPENDED/i.test(ty.name || ''), h: +best.H.score || 0, a: +best.A.score || 0, clock: String(st.displayClock || ''), det: String(ty.shortDetail || ty.detail || '') };
+      const l = { state: ty.state, done: !!ty.completed && !/AET|PEN|EXTRA/i.test(ty.name || ''), off: /POSTPONED|CANCELED|SUSPENDED/i.test(ty.name || ''), h: +best.H.score || 0, a: +best.A.score || 0, clock: String(st.displayClock || ''), det: String(ty.shortDetail || ty.detail || '') };
       const prev = live[m.id]; if (JSON.stringify(prev) !== JSON.stringify(l)) { live[m.id] = l; changed = true }
     }
     if (changed) { merge(); render() }
