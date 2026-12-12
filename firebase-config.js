@@ -1,6 +1,12 @@
 // Firebase projesinin ayarları (gizli değildir, her web sitesinde açıkça durur).
-// Firebase konsolundaki "Project settings > Your apps" kısmından gelen bilgiler buraya yazılacak.
-export const firebaseConfig = null;
+export const firebaseConfig = {
+  apiKey: "AIzaSyAjqNf0FJBmJVGeo27IDv7FgsEsnmJX_1o",
+  authDomain: "bankokupon-6a729.firebaseapp.com",
+  projectId: "bankokupon-6a729",
+  storageBucket: "bankokupon-6a729.firebasestorage.app",
+  messagingSenderId: "243001889641",
+  appId: "1:243001889641:web:455fec3effcec39fa663f8"
+};
 
 // Yönetim sekmesini görecek kişinin e-posta adresi.
-export const ADMIN_EMAIL = "";
+export const ADMIN_EMAIL = "emreakin2815@gmail.com";

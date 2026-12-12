@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.email == 'ADMIN_EMAIL_BURAYA'; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'emreakin2815@gmail.com'; }
 
     // Oyuncu profilleri: giriş yapan herkes görür, herkes sadece kendi profilini yazar.
     match /players/{uid} {
