@@ -231,6 +231,8 @@ body.noscroll{overflow:hidden}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.sgrid div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 6px}.sgrid b{display:block;font:800 36px/1 "Barlow Condensed",sans-serif;color:#ffd23f}.sgrid span{color:#b7d6c4;font-size:13px}
 .s-share .sshot{width:min(62vw,250px);aspect-ratio:9/16;object-fit:cover;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);background:rgba(255,255,255,.05)}
 .sbtn .ghost{color:#eef6f1}
+.ghost.danger{color:#ff8a8d;border-color:rgba(255,90,95,.45)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .upd{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:#ffd23f;color:#1a1400;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.45);width:max-content;max-width:94vw}
 .upd button{height:38px;padding:0 14px;border-radius:10px;border:0;background:#1a1400;color:#ffd23f;font-weight:800}
 .sbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sbtn .btn,.sbtn .ghost{min-width:140px;height:48px;display:inline-grid;place-items:center;text-decoration:none}
@@ -628,6 +630,8 @@ body.noscroll{overflow:hidden}
 <div id="ed"></div>
 <div class="abar"><button type="button" class="btn" id="savr">Kaydet</button></div>
 <p id="ast" aria-live="polite"></p>
+<h3 class="h3">Çıkarılan oyuncular</h3>
+<div id="ahid"></div>
 </div></section>
 
 </main>
@@ -676,6 +680,6 @@ body.noscroll{overflow:hidden}
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Haftanın hikâyesi"><div class="stb" id="stb"></div><button type="button" class="stx" data-stx aria-label="Kapat">×</button><button type="button" class="stp" data-stp aria-label="Önceki"></button><button type="button" class="stn" data-stn aria-label="Sonraki"></button><div class="stv" id="stv"></div></div>
 
-<script type="module" src="app.js?v=20261215-2"></script>
+<script type="module" src="app.js?v=20261215-3"></script>
 </body>
 </html>

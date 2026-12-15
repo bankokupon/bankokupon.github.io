@@ -62,7 +62,12 @@ const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var.
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
 let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, authState = 'loading';
-let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {};
+let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {}, rawPl = {}, hidNicks = [];
+const normNick = s => String(s || '').trim().toLocaleLowerCase('tr');
+function applyHidden() {
+  const ids = new Set(cfg.hidden || []), nk = new Set(hidNicks.map(normNick));
+  players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || nk.has(normNick(p?.nick)))));
+}
 const got = { rounds: false, players: false, picks: false };
 let view = null, picked = false, mine = {}, ready = false, saving = false, again = false, tmr = null;
 let form = {}, pw = null, tab = 'kupon', lbMode = 'w', prof = null, skip = false, aMode = 'up', edId = null, unsubs = [];
@@ -329,7 +334,7 @@ function renderProfile() {
   const s = stats(id), p = pl(id), self = id === uid;
   $('#lnk').hidden = !(self && user?.isAnonymous);
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
-  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>`}</div>${lvBar(id)}`;
+  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>${owner ? `<button type="button" class="ghost danger" data-hide="${esc(id)}">Siteden çıkar</button>` : ''}`}</div>${lvBar(id)}`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
   $('#pfb').innerHTML = `<div class="tiles">
 <div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
@@ -613,6 +618,7 @@ $('#edf').addEventListener('submit', async e => {
 
 /* ---------- yönetim: ödüller ve sonuç düzeltme ---------- */
 function drawEd() {
+  drawHidden();
   if (!owner) return;
   const ids = Object.keys(rounds).sort().reverse();
   if (!edId || !rounds[edId]) edId = curId();
@@ -646,6 +652,22 @@ $('#savr').addEventListener('click', async () => {
   } catch (e) { ast('Kaydedilemedi (' + (e?.code || 'hata') + ').') }
 });
 
+
+/* ---------- oyuncu çıkarma (yönetici) ---------- */
+document.addEventListener('click', async e => {
+  const h = e.target.closest('[data-hide]'), u = e.target.closest('[data-unhide]');
+  if (!owner || (!h && !u)) return;
+  const id = (h || u).dataset[h ? 'hide' : 'unhide'];
+  if (h && !confirm(`${nick(id)} sıralamadan, kürsüden ve bütün listelerden çıkarılsın mı? Tahminleri silinmez; istersen Yönetim'den geri alırsın.`)) return;
+  try {
+    await fb.fs.setDoc(fb.fs.doc(fs, 'config', 'main'), { hidden: h ? fb.fs.arrayUnion(id) : fb.fs.arrayRemove(id) }, { merge: true });
+    toast(h ? 'Oyuncu siteden çıkarıldı.' : 'Oyuncu geri alındı.'); if (h) { prof = uid; render() }
+  } catch (err) { toast('Olmadı (' + (err?.code || 'hata') + ').') }
+});
+function drawHidden() {
+  const ids = (cfg.hidden || []).filter(id => rawPl[id]), el = $('#ahid'); if (!el) return;
+  el.innerHTML = ids.length ? ids.map(id => `<div class="hrow"><b>${esc(rawPl[id]?.nick || id)}</b><button type="button" class="ghost" data-unhide="${esc(id)}">Geri al</button></div>`).join('') : '<p class="mut">Çıkarılan oyuncu yok. Bir oyuncuyu çıkarmak için profilini aç, "Siteden çıkar"a bas.</p>';
+}
 
 /* ---------- canlı skor (ESPN skor tablosu) ---------- */
 const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf' };
@@ -759,6 +781,7 @@ async function loadRounds() {
   try {
     const r = await fetch('data/rounds.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
     if (!r.ok) throw 0;
+    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { hidNicks = (await h.json()).nicks || []; applyHidden() } } catch { }
     const j = await r.json(); base = j.rounds || {}; current = j.current || null; got.rounds = true;
     merge(); if (!picked || !rounds[view]) view = curId(); render(); if (tab === 'yonetim') drawEd();
   } catch { if (!got.rounds) $('#rl').textContent = 'Maçlar yüklenemedi, birazdan tekrar denenecek.' }
@@ -766,16 +789,16 @@ async function loadRounds() {
 
 function listen() {
   const f = fb.fs, fail = () => toast('Veriye ulaşılamadı. Sayfayı yenilemeyi dene.');
-  unsubs.push(f.onSnapshot(f.collection(fs, 'players'), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); players = o; if (!s.metadata.fromCache) got.players = true; render() }, fail));
+  unsubs.push(f.onSnapshot(f.collection(fs, 'players'), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); rawPl = o; applyHidden(); if (!s.metadata.fromCache) got.players = true; render() }, fail));
   unsubs.push(f.onSnapshot(f.collection(fs, 'picks'), s => {
     const o = {}; s.forEach(d => { o[d.id] = d.data() }); picks = o;
     if (!s.metadata.fromCache) { got.picks = true; if (!tmr && !saving) mine = clone(picks[uid]?.r); ready = true }
     render();
   }, fail));
   unsubs.push(f.onSnapshot(f.collection(fs, 'reacts'), onReacts, () => { }));
-  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; merge(); render(); if (tab === 'yonetim') drawEd() }, () => { }));
+  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
 }
-function stop() { unsubs.forEach(u => u()); unsubs = []; players = {}; picks = {}; cfg = {}; mine = {}; ready = false; got.players = got.picks = false; merge() }
+function stop() { unsubs.forEach(u => u()); unsubs = []; players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; ready = false; got.players = got.picks = false; merge() }
 
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
