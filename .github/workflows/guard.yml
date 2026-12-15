@@ -1,0 +1,34 @@
+name: Oran kilidi
+on:
+  push:
+    branches: [main]
+    paths: ['data/rounds.json']
+permissions:
+  contents: write
+concurrency:
+  group: oran-kilidi
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[oran-serbest]') && github.event.before != '0000000000000000000000000000000000000000' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Eski oranları geri yükle
+        run: |
+          git fetch -q --depth=1 origin ${{ github.event.before }}
+          git show ${{ github.event.before }}:data/rounds.json > /tmp/old.json
+          set +e
+          python3 tools/guard.py /tmp/old.json data/rounds.json
+          rc=$?
+          set -e
+          if [ "$rc" = "3" ]; then
+            git config user.name bankokupon
+            git config user.email 368252398+bankokupon@users.noreply.github.com
+            git commit -qam "Oran kilidi: var olan maçların değişen oranları geri alındı"
+            git push -q origin HEAD:main
+          elif [ "$rc" != "0" ]; then
+            exit "$rc"
+          fi
