@@ -65,7 +65,7 @@ let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, a
 let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {};
 const got = { rounds: false, players: false, picks: false };
 let view = null, picked = false, mine = {}, ready = false, saving = false, again = false, tmr = null;
-let tab = 'kupon', lbMode = 'w', prof = null, skip = false, aMode = 'up', edId = null, unsubs = [];
+let pw = null, tab = 'kupon', lbMode = 'w', prof = null, skip = false, aMode = 'up', edId = null, unsubs = [];
 
 let toastT;
 const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true }, 3800) };
@@ -236,6 +236,21 @@ function row(m, my, locked) {
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
 
+function formOf(id) {
+  const out = [];
+  for (const rid of Object.keys(rounds).sort().reverse()) {
+    const p = pickOf(id, rid);
+    for (const m of (rounds[rid].matches || []).filter(m => m.res && p[m.id]).sort((a, b) => kot(b) - kot(a))) { out.push(p[m.id] === m.res ? 'w' : 'l'); if (out.length === 5) return out.reverse() }
+  }
+  return out.reverse();
+}
+const formHtml = f => f.length ? `<span class="fm" aria-label="Son ${f.length} tahmin: ${f.filter(x => x === 'w').length} doğru">${f.map(x => `<i class="${x}"></i>`).join('')}</span>` : '';
+function prevRanks() {
+  const done = Object.keys(rounds).sort().filter(hasRes); if (done.length < 2) return null;
+  const last = done[done.length - 1], o = {};
+  Object.keys(players).map(id => { const s = stats(id), x = s.per.find(q => q.rid === last); return { id, pts: s.pts - (x ? x.pts + x.bonus : 0) } }).sort((a, b) => b.pts - a.pts).forEach((x, i) => { o[x.id] = i + 1 });
+  return o;
+}
 function renderLB() {
   $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === lbMode));
   $('#lbt').hidden = lbMode !== 'w'; weekOpts($('#lsel'));
@@ -249,13 +264,15 @@ function renderLB() {
     $('#prz').innerHTML = [0, 1, 2].map(i => { const v = prizeNum(pr[i]); return `<div class="pz"><span class="md g${i + 1}">${i + 1}</span>${v ? coinPts(v) : `<span>${esc(pr[i] || 'Ödül yakında')}</span>`}</div>` }).join('') +
       (lastM ? `<p class="pzn">${weekDone(r) ? 'Hafta tamamlandı. Ödül puanları ilk 3\'ün toplam puanına eklendi.' : `Ödül puanları, haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince ilk 3'ün toplam puanına eklenir.`}</p>` : '');
   } else {
+    const pr0 = prevRanks();
     rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
+    if (pr0) rows.forEach((x, i) => { x.mv = pr0[x.id] ? pr0[x.id] - (i + 1) : 0 });
     $('#prz').hidden = true;
   }
   const top = rows.filter(x => x.pts > 0).slice(0, 3);
   $('#pod').hidden = !top.length;
   $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}<small>${esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span>${coinPts(x.pts, 'pt')}</button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span>${coinPts(x.pts, 'pt')}</button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderWeeks() {
@@ -275,7 +292,6 @@ function renderProfile() {
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
   $('#pfh').innerHTML = `<div class="pf">${avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>`}</div>`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
-  const r = rounds[view], ms = (r?.matches || []).slice().sort((a, b) => kot(a) - kot(b)), pk = pickOf(id, view);
   $('#pfb').innerHTML = `<div class="tiles">
 <div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
 <div class="tile"><small>Ödül ve bonus</small><b>+${fmtP(s.bonus)}</b><span>toplama dahil</span></div>
@@ -288,11 +304,44 @@ function renderProfile() {
 <div class="bgs">${BADGES.map(b => { const on = b.t(s); return `<div class="bg${on ? ' on' : ''}">${bdg(b, 44)}<div><b>${esc(b.n)}</b><small>${esc(b.d)}</small><small class="bgp">${on ? 'Kazanıldı' : esc(b.g(s))}</small></div></div>` }).join('')}</div>
 <h3 class="h3">Hafta hafta puan</h3>
 <div class="wb">${s.per.length ? s.per.map(x => `<div class="wbr"><span>${esc(rounds[x.rid]?.title || x.rid)}</span><div class="bar"><i style="width:${x.pts / max * 100}%"></i></div><b>${num(x.pts)}${x.bonus ? ` <small class="bn">+${fmtP(x.bonus)}</small>` : ''}</b></div>`).join('') : '<p class="mut">Henüz hafta yok.</p>'}</div>
-<h3 class="h3">${esc(r?.title || 'Bu hafta')} tahminleri</h3>
-<div class="hist">${ms.map(m => {
-    const v = pk[m.id], show = self || started(m); const cls = !v || !show ? '' : m.res ? (v === m.res ? 'ok' : 'no') : 'sel';
-    return `<div class="hr"><span><b>${esc(m.home)} – ${esc(m.away)}</b><br><span class="mut">${esc(m.score || hm(m.ko))}${m.res ? ' · sonuç ' + esc(m.res) : ''}</span></span><span class="mut">${show && v && m.res === v ? '+' + num(pv(m, v)) : ''}</span><span class="pk ${cls}">${show ? (v ? esc(v) : '–') : '?'}</span></div>`
-  }).join('') || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>`;
+<h3 class="h3">Hafta hafta tahminler</h3>
+${weekHistory(id, self)}`;
+}
+
+/* ---------- profil: hafta hafta tahmin geçmişi + karşılaştırma ---------- */
+const hasRes = rid => (rounds[rid]?.matches || []).some(m => m.res);
+function defWeek() { const ids = Object.keys(rounds).sort().reverse(); return ids.find(hasRes) || curId() }
+function weekRank(rid, id) { const rows = weekRows(rid); const i = rows.findIndex(x => x.id === id); return i < 0 || !rows[i].done ? null : i + 1 }
+function pickCell(m, v, show, mine) {
+  if (!show) return `<span class="pc2 lock" title="Maç başlayınca görünür">🔒</span>`;
+  if (!v) return `<span class="pc2 none">–</span>`;
+  if (m.score === 'Ertelendi') return `<span class="pc2 none">${esc(v)}</span>`;
+  if (!m.res) return `<span class="pc2 wait${mine ? ' me' : ''}">${esc(v)}</span>`;
+  return m.res === v ? `<span class="pc2 ok">${esc(v)}<small>+${num(pv(m, v))}</small></span>` : `<span class="pc2 no">${esc(v)}<small>0</small></span>`;
+}
+function weekHistory(id, self) {
+  const ids = Object.keys(rounds).sort().reverse(); if (!ids.length) return '<p class="mut">Henüz hafta yok.</p>';
+  const rid = pw && rounds[pw] ? pw : defWeek(), r = rounds[rid];
+  const ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b)), pk = pickOf(id, rid);
+  const h2h = !self && isReg(), my = h2h ? pickOf(uid, rid) : null;
+  const sc = score(r, pk), rk = weekRank(rid, id), aw = weekAwards(rid)[id];
+  const lost = ms.filter(m => m.res && pk[m.id] && pk[m.id] !== m.res).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
+  const chips = `<div class="wkc" role="tablist">${ids.map(x => `<button type="button" data-pw="${esc(x)}" aria-pressed="${x === rid}">${esc(rounds[x].title || x)}<small>${esc(rounds[x].label || '')}</small></button>`).join('')}</div>`;
+  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.ok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
+  let vs = '';
+  if (h2h) {
+    const me = score(r, my), oth = sc.pts, mp = me.pts;
+    const both = ms.filter(m => started(m) && my[m.id] && pk[m.id]), same = both.filter(m => my[m.id] === pk[m.id]).length;
+    const lead = mp === oth ? 'Berabere gidiyorsunuz' : mp > oth ? `Sen ${num(mp - oth)} puan öndesin` : `${esc(nick(id))} ${num(oth - mp)} puan önde`;
+    vs = `<div class="vs"><div class="vsp">${avatar(uid, 34)}<span>Sen</span><b>${num(mp)}</b></div><div class="vsp r"><b>${num(oth)}</b><span>${esc(nick(id))}</span>${avatar(id, 34)}</div><div class="vsm"><span>${lead}</span><small>${both.length ? `Başlamış maçlarda aynı tahmin: ${same}/${both.length}` : 'Maçlar başlayınca tahminler karşılaştırılır'}</small></div></div>`;
+  }
+  const head = `<div class="hh${h2h ? ' two' : ''}"><span>Maç</span>${h2h ? `<span>${esc(nick(id).slice(0, 8))}</span><span>Sen</span>` : '<span>Tahmin</span>'}</div>`;
+  const rows = ms.map(m => {
+    const show = self || started(m), [ab, lc] = lga(m.lg);
+    const st = m.res ? `<b class="fs">${esc(m.score || '')}</b> · sonuç ${esc(m.res)}` : m.score === 'Ertelendi' ? 'Ertelendi' : `${esc(dayOf(m.ko).split(' ').slice(0, 2).join(' '))} ${esc(hm(m.ko))}`;
+    return `<div class="hr2${h2h ? ' two' : ''}${m.bbb ? ' isbbb' : ''}"><span class="mi"><b>${m.bbb ? '🔥 ' : ''}${esc(m.home)} – ${esc(m.away)}</b><span class="mut"><i class="lgd" style="--lc:${lc}">${esc(ab)}</i>${st}${m.bbb ? ' · ×1,5' : ''}</span></span>${pickCell(m, pk[m.id], show, self)}${h2h ? pickCell(m, my[m.id], true, true) : ''}</div>`;
+  }).join('');
+  return chips + vs + sum + `<div class="hist">${head}${rows || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>` + (!self ? '<p class="mut fine2">Arkadaşının tahminleri maç başlayınca görünür; başlamamış maçlarda 🔒 çıkar.</p>' : '');
 }
 
 function applyTab() {
@@ -317,6 +366,7 @@ $('#tojoin').addEventListener('click', () => { skip = false; render() });
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-out]')) { if (user?.isAnonymous && isReg() && !confirm('Misafir hesabından çıkarsan bu hesaba bir daha giremezsin; puanların ve tahminlerin kaybolur. Önce profilinden hesabını kaydetmeni öneririz. Yine de çıkılsın mı?')) return; try { await fb.auth.signOut(auth) } catch { } skip = false; return }
   if (e.target.closest('[data-join]')) { skip = false; render(); return }
+  const pwb = e.target.closest('[data-pw]'); if (pwb) { pw = pwb.dataset.pw; renderProfile(); return }
   if (e.target.closest('[data-me]')) { prof = uid; render(); return }
   const u = e.target.closest('[data-u]'); if (u) { prof = u.dataset.u; render(); go('profil'); return }
   const w = e.target.closest('[data-w]'); if (w) { view = w.dataset.w; picked = true; render(); go('kupon') }

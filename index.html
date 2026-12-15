@@ -378,6 +378,38 @@ button{cursor:pointer}
 .wbr{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center}
 .wbr .bar{height:14px}.wbr .bar i{background:var(--pitch)!important}
 .wbr b{text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.wkc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.wkc button{flex:none;display:grid;gap:2px;text-align:left;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-weight:800}
+.wkc button small{font-weight:600;color:var(--mut);font-size:12px}
+.wkc button[aria-pressed=true]{background:var(--pitch);border-color:var(--pitch2);color:#fff}.wkc button[aria-pressed=true] small{color:#d6f5e4}
+.wsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin:0 0 10px}
+.wsum>div{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.wsum small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.wsum b{font:800 26px/1.1 "Barlow Condensed",sans-serif}.wsum b.w{color:var(--ok)}.wsum b.l{color:var(--bad)}
+.wsum .bn{display:block;color:var(--acc);font-size:12px;font-weight:700}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center;background:linear-gradient(90deg,rgba(34,209,122,.12),rgba(255,210,63,.10));border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.vsp{display:flex;align-items:center;gap:8px;font-weight:700}.vsp b{font:800 26px/1 "Barlow Condensed",sans-serif}
+.vsp span:not(.av){max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsm{grid-column:1/-1;grid-row:2;text-align:center;min-width:0;border-top:1px solid rgba(255,255,255,.08);padding-top:6px}
+.vs::after{content:'VS';grid-column:2;grid-row:1;align-self:center;font:800 14px/1 "Barlow Condensed",sans-serif;color:var(--mut)}
+.vsp.r{justify-content:flex-end}.vsm span{display:block;font-weight:800}.vsm small{display:block;color:var(--mut);font-size:12px}
+.hh{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.hh.two,.hr2.two{grid-template-columns:minmax(0,1fr) 54px 54px}
+.hh span:not(:first-child){text-align:center;overflow:hidden;white-space:nowrap}
+.hr2{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.hr2:last-child{border-bottom:0}
+.hr2.isbbb{box-shadow:inset 3px 0 0 var(--acc)}
+.mi{min-width:0}.mi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .mut{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
+.mi .fs{color:var(--ink)}
+.lgd{font-style:normal;font:800 11px/1 "Barlow Condensed",sans-serif;color:var(--lc);border:1px solid var(--lc);border-radius:5px;padding:2px 4px}
+.pc2{justify-self:center;min-width:46px;height:40px;border-radius:10px;display:grid;place-items:center;align-content:center;font-weight:800;background:var(--bg);border:1px solid var(--line);line-height:1}
+.pc2 small{font-size:11px;font-weight:700;margin-top:2px}
+.pc2.ok{background:var(--ok);border-color:var(--ok);color:#03200f}.pc2.no{background:rgba(255,90,95,.16);border-color:rgba(255,90,95,.55);color:#ff8a8d}
+.pc2.wait{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.5);color:var(--acc)}.pc2.lock{color:var(--mut);font-size:15px}.pc2.none{color:var(--mut)}
+.fine2{font-size:13px;margin:8px 2px 0}
+.fm{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}.fm i{width:8px;height:8px;border-radius:50%;background:var(--bad)}.fm i.w{background:var(--ok)}
+.rk{display:grid;justify-items:center;line-height:1.1}.mv{font-style:normal;font-size:10px;font-weight:800}.mv.up{color:var(--ok)}.mv.dn{color:var(--bad)}
 .hist{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
 .hr:last-child{border-bottom:0}
@@ -440,7 +472,7 @@ button{cursor:pointer}
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
-<div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>
+<div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
 <div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 20, 10, 5 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
 <div class="rcard"><h3>Tam isabet</h3><p>Haftanın oynanan bütün maçlarını bilirsen profiline <b>Tam İsabet</b> rozeti eklenir. Ayrıca ek puan yok; haftanın ödül puanları yalnızca ilk 3'e verilir (20, 10, 5). Ertelenen maç hesaba girmez.</p></div>
 <div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir: İlk Kupon, Sürpriz Avcısı (4,00+ oranlı maçı bilmek), Seri Katil (üst üste 5 doğru), Haftanın Kralı, Podyum Ustası (3 hafta üst üste ilk 3), Tam İsabet, Sadık Oyuncu (5 hafta).</p></div>
