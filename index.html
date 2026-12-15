@@ -92,6 +92,14 @@ button{cursor:pointer}
 .jc label{display:grid;gap:6px;font-weight:600;font-size:15px;color:#cfe6d8}
 .jc input,.jc select{height:48px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#0f1a14;width:100%}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
+img.av{display:block;object-fit:cover;background:#1b2f24}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;max-width:520px}
+.pics input{position:absolute;opacity:0;pointer-events:none}
+.pics label{aspect-ratio:1;border-radius:50%;cursor:pointer;border:3px solid transparent;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08);transition:transform .12s}
+.pics label img{width:100%;height:100%;display:block}
+.pics label span{font:800 20px/1 "Barlow Condensed",sans-serif;color:#cfe6d8}
+.pics input:checked+label{border-color:var(--acc);transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,210,63,.3)}
+.pics input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
 .sw input{position:absolute;opacity:0;pointer-events:none}
 .sw label{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:block}
 .sw input:checked+label{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
@@ -215,7 +223,8 @@ button{cursor:pointer}
 <p style="margin:0;font-weight:700;font-size:18px">Son adım: profilini oluştur</p>
 <label>Takma adın<input id="nick" maxlength="20" autocomplete="nickname" placeholder="Örneğin Kral Kaleci"></label>
 <label>Tuttuğun takım<select id="team"></select></label>
-<div><span class="fine" style="display:block;margin:0 0 8px;color:#cfe6d8;font-weight:600">Profil rengin</span><div class="sw" id="sw" role="radiogroup" aria-label="Profil rengi"></div></div>
+<div><span class="fine" style="display:block;margin:0 0 8px;color:#cfe6d8;font-weight:600">Profil resmin</span><div class="pics" id="pics" role="radiogroup" aria-label="Profil resmi"></div></div>
+<div><span class="fine" style="display:block;margin:0 0 8px;color:#cfe6d8;font-weight:600">Profil rengin <small style="font-weight:500">(resim seçmezsen baş harfin bu renkte görünür)</small></span><div class="sw" id="sw" role="radiogroup" aria-label="Profil rengi"></div></div>
 <button class="btn">Oyuna katıl</button>
 <p class="wm" id="welmsg" aria-live="polite"></p>
 </form>
@@ -476,6 +485,7 @@ button{cursor:pointer}
 <form class="edf" id="edf" hidden>
 <label>Takma ad<input id="enick" maxlength="20"></label>
 <label>Takım<select id="eteam"></select></label>
+<div style="grid-column:1/-1"><span style="display:block;margin-bottom:8px;font-weight:600;color:var(--mut)">Profil resmi</span><div class="pics" id="epics" role="radiogroup" aria-label="Profil resmi"></div></div>
 <div><span style="display:block;margin-bottom:8px;font-weight:600;color:var(--mut)">Profil rengi</span><div class="sw" id="esw" role="radiogroup" aria-label="Profil rengi"></div></div>
 <div style="display:flex;gap:10px"><button class="btn">Kaydet</button><button type="button" class="ghost" id="ecan">Vazgeç</button></div>
 </form>
@@ -523,6 +533,7 @@ button{cursor:pointer}
 <div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
 </div>
 <div class="ex"><h3>Örnek</h3><p>Fenerbahçe–Trabzonspor maçında 2'ye bastın, oran 4,24. Trabzonspor kazandı.</p><div class="eq">+4,24 puan</div><p>Aynı maçta 1'e basan arkadaşın Fenerbahçe kazansaydı 1,80 puan alacaktı.</p></div>
+<p class="mut" style="font-size:13px;margin:14px 2px 0">Profil resimleri: Avataaars, Pablo Stanley (kişisel ve ticari kullanıma serbest).</p>
 </div></section>
 
 <style>

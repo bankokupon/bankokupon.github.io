@@ -86,7 +86,9 @@ const score = (r, p) => { let pts = 0, ok = 0, done = 0; for (const m of r?.matc
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
 const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
-const avatar = (id, s) => `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
+const AVS = Array.from({ length: 15 }, (_, i) => 'a' + String(i + 1).padStart(2, '0'));
+const avOf = id => AVS.includes(pl(id).pic) ? pl(id).pic : '';
+const avatar = (id, s) => avOf(id) ? `<img class="av avi" src="av/${avOf(id)}.svg" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px">` : `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const isReg = () => !!(uid && players[uid]);
 const PERFECT = true; // tam isabet: sadece rozet, ek puan yok
 const weekDone = r => (r?.matches || []).length > 0 && r.matches.every(m => m.res || m.score === 'Ertelendi');
@@ -413,7 +415,8 @@ $('#rsel').addEventListener('change', pickWeek); $('#lsel').addEventListener('ch
 
 function fillSel(sel, val) { sel.innerHTML = FAV.map(t => `<option${t === val ? ' selected' : ''}>${t}</option>`).join('') }
 function fillSw(box, name, val) { box.innerHTML = AV.map((c, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${c}"${c === val ? ' checked' : ''}><label for="${name}${i}" style="background:${c}" aria-label="Renk ${i + 1}"></label>`).join('') }
-fillSel($('#team'), 'Galatasaray'); fillSw($('#sw'), 'av', AV[0]);
+function fillPics(box, name, val) { box.innerHTML = ['', ...AVS].map((a, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${a}"${a === (val || '') ? ' checked' : ''}><label for="${name}${i}" aria-label="${a ? 'Resim ' + i : 'Resimsiz, baş harf'}">${a ? `<img src="av/${a}.svg" alt="" width="52" height="52" loading="lazy">` : '<span>Aa</span>'}</label>`).join('') }
+fillSel($('#team'), 'Galatasaray'); fillSw($('#sw'), 'av', AV[0]); fillPics($('#pics'), 'pa', 'a01');
 
 /* ---------- tahmin kaydı ---------- */
 async function save() {
@@ -580,29 +583,29 @@ $('#forgot').addEventListener('click', async () => {
 });
 
 const nickTaken = v => Object.entries(players).some(([id, p]) => id !== uid && String(p.nick || '').toLocaleLowerCase('tr') === v.toLocaleLowerCase('tr'));
-async function saveProfile(v, team, color, msg) {
+async function saveProfile(v, team, color, msg, pic) {
   v = v.trim().replace(/\s+/g, ' ');
   if (v.length < 2) { msg('Takma ad en az 2 harf olmalı.'); return false }
   if (nickTaken(v)) { msg('Bu takma ad alınmış, başka bir tane dene.'); return false }
   if (!uid) { msg('Önce giriş yap.'); return false }
   try {
-    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], joined: players[uid]?.joined || fb.fs.serverTimestamp() });
+    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : '', joined: players[uid]?.joined || fb.fs.serverTimestamp() });
     return true;
   } catch (err) { msg(err?.code === 'permission-denied' ? 'Kayıt izni yok. Çıkış yapıp tekrar gir.' : 'Kayıt olmadı, tekrar dene.'); return false }
 }
 $('#join').addEventListener('submit', async e => {
   e.preventDefault(); const m = t => { $('#welmsg').textContent = t };
   const n = $('#nick').value.trim();
-  if (await saveProfile(n, $('#team').value, document.querySelector('input[name=av]:checked')?.value, m)) { tab = 'kupon'; toast(`Hoş geldin ${n}! Şimdi kupondaki maçları seç.`) }
+  if (await saveProfile(n, $('#team').value, document.querySelector('input[name=av]:checked')?.value, m, document.querySelector('input[name=pa]:checked')?.value)) { tab = 'kupon'; toast(`Hoş geldin ${n}! Şimdi kupondaki maçları seç.`) }
 });
 document.addEventListener('click', e => {
   if (!e.target.closest('#eopen')) return;
-  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillSw($('#esw'), 'eav', col(uid)); $('#edf').hidden = false; $('#enick').focus();
+  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillSw($('#esw'), 'eav', col(uid)); fillPics($('#epics'), 'epa', avOf(uid)); $('#edf').hidden = false; $('#enick').focus();
 });
 $('#ecan').addEventListener('click', () => { $('#edf').hidden = true });
 $('#edf').addEventListener('submit', async e => {
   e.preventDefault();
-  if (await saveProfile($('#enick').value, $('#eteam').value, document.querySelector('input[name=eav]:checked')?.value, toast)) { $('#edf').hidden = true; toast('Profilin güncellendi.') }
+  if (await saveProfile($('#enick').value, $('#eteam').value, document.querySelector('input[name=eav]:checked')?.value, toast, document.querySelector('input[name=epa]:checked')?.value)) { $('#edf').hidden = true; toast('Profilin güncellendi.') }
 });
 
 /* ---------- yönetim: ödüller ve sonuç düzeltme ---------- */
