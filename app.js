@@ -998,6 +998,27 @@ async function storyImage(rid) {
 }
 window.bankoDemo = { goal: showGoal, confetti, story: openStory };
 
+
+/* ===================== sürüm kontrolü: eski kod önbellekte kalmasın ===================== */
+const VER = new URL(import.meta.url).searchParams.get('v') || '';
+let newVer = null;
+async function checkVersion() {
+  if (newVer || !VER) return;
+  try {
+    const t = await (await fetch(`index.html?_=${Date.now()}`, { cache: 'no-store' })).text();
+    const v = (t.match(/app\.js\?v=([\w.-]+)/) || [])[1];
+    if (v && v !== VER) {
+      newVer = v;
+      if (document.visibilityState === 'hidden') return;
+      const b = document.createElement('div'); b.className = 'upd'; b.setAttribute('role', 'status');
+      b.innerHTML = '<span>Sitenin yeni sürümü hazır.</span><button type="button">Yenile</button>';
+      b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
+    }
+  } catch { }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (newVer && !$('.upd')) location.reload(); else checkVersion() });
+setInterval(checkVersion, 5 * 60000); setTimeout(checkVersion, 4000);
+
 boot();
 setInterval(tick, 1000);
 setInterval(() => { if (rounds[view] && !document.activeElement?.closest?.('form,#ed,#apz')) render() }, 30000);
