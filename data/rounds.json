@@ -1,226 +1,226 @@
 {
- "current": "h2026-12-12",
- "rounds": {
-  "h2026-12-12": {
-   "title": "Hafta 1",
-   "label": "12–14 Aralık",
-   "prizes": [
-    "200 puan",
-    "100 puan",
-    "50 puan"
-   ],
-   "matches": [
-    {
-     "id": "m02",
-     "lg": "Premier Lig",
-     "home": "Manchester City",
-     "away": "Chelsea",
-     "ko": "2026-12-12T20:30:00+03:00",
-     "o": {
-      "1": 1.55,
-      "X": 4.6,
-      "2": 5
-     },
-     "res": "X",
-     "score": "3-3"
-    },
-    {
-     "id": "m03",
-     "lg": "La Liga",
-     "home": "Málaga",
-     "away": "Barcelona",
-     "ko": "2026-12-12T20:30:00+03:00",
-     "o": {
-      "1": 15,
-      "X": 10,
-      "2": 1.13
-     },
-     "res": "2",
-     "score": "0-6"
-    },
-    {
-     "id": "m04",
-     "lg": "Serie A",
-     "home": "Lazio",
-     "away": "Roma",
-     "ko": "2026-12-13T14:30:00+03:00",
-     "o": {
-      "1": 3.5,
-      "X": 3.85,
-      "2": 1.95
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m12",
-     "lg": "La Liga",
-     "home": "Atlético Madrid",
-     "away": "Valencia",
-     "ko": "2026-12-13T16:00:00+03:00",
-     "o": {
-      "1": 1.3,
-      "X": 5.0,
-      "2": 9.0
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m05",
-     "lg": "Premier Lig",
-     "home": "Arsenal",
-     "away": "Bournemouth",
-     "ko": "2026-12-13T17:00:00+03:00",
-     "o": {
-      "1": 1.5,
-      "X": 4.1,
-      "2": 6
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m11",
-     "lg": "Serie A",
-     "home": "Inter",
-     "away": "Torino",
-     "ko": "2026-12-13T17:00:00+03:00",
-     "o": {
-      "1": 1.22,
-      "X": 6.0,
-      "2": 10.0
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m06",
-     "lg": "Süper Lig",
-     "home": "Fenerbahçe",
-     "away": "Trabzonspor",
-     "ko": "2026-12-13T19:00:00+03:00",
-     "o": {
-      "1": 1.8,
-      "X": 4.3,
-      "2": 4.24
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m07",
-     "lg": "Bundesliga",
-     "home": "Hoffenheim",
-     "away": "Bayern Münih",
-     "ko": "2026-12-13T19:30:00+03:00",
-     "o": {
-      "1": 5,
-      "X": 4.5,
-      "2": 1.53
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m13",
-     "lg": "Bundesliga",
-     "home": "Werder Bremen",
-     "away": "Bayer Leverkusen",
-     "ko": "2026-12-13T21:30:00+03:00",
-     "o": {
-      "1": 3.4,
-      "X": 3.9,
-      "2": 1.95
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m14",
-     "lg": "Premier Lig",
-     "home": "Crystal Palace",
-     "away": "Manchester United",
-     "ko": "2026-12-13T22:00:00+03:00",
-     "o": {
-      "1": 3.2,
-      "X": 3.6,
-      "2": 2.05
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m08",
-     "lg": "Serie A",
-     "home": "Napoli",
-     "away": "Milan",
-     "ko": "2026-12-13T22:45:00+03:00",
-     "o": {
-      "1": 2.3,
-      "X": 3.25,
-      "2": 2.9
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m15",
-     "lg": "Ligue 1",
-     "home": "Lyon",
-     "away": "Marseille",
-     "ko": "2026-12-13T22:45:00+03:00",
-     "o": {
-      "1": 2.05,
-      "X": 3.5,
-      "2": 3.2
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m09",
-     "lg": "La Liga",
-     "home": "Real Madrid",
-     "away": "Osasuna",
-     "ko": "2026-12-13T23:00:00+03:00",
-     "o": {
-      "1": 1.14,
-      "X": 7.5,
-      "2": 15
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m10",
-     "lg": "Süper Lig",
-     "home": "Gaziantep FK",
-     "away": "Beşiktaş",
-     "ko": "2026-12-14T20:00:00+03:00",
-     "o": {
-      "1": 6.1,
-      "X": 4.85,
-      "2": 1.51
-     },
-     "res": null,
-     "score": ""
-    },
-    {
-     "id": "m16",
-     "lg": "Serie A",
-     "home": "Juventus",
-     "away": "Monza",
-     "ko": "2026-12-14T22:45:00+03:00",
-     "o": {
-      "1": 1.41,
-      "X": 4.77,
-      "2": 6.94
-     },
-     "res": null,
-     "score": ""
+  "current": "h2026-12-18",
+  "rounds": {
+    "h2026-12-18": {
+      "title": "Hafta 1",
+      "label": "18–21 Aralık",
+      "prizes": [
+        "",
+        "",
+        ""
+      ],
+      "matches": [
+        {
+          "id": "m01",
+          "lg": "Süper Lig",
+          "home": "Kasımpaşa",
+          "away": "Fenerbahçe",
+          "ko": "2026-12-18T20:00:00+03:00",
+          "o": {
+            "1": 5.75,
+            "X": 4.75,
+            "2": 1.5
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m02",
+          "lg": "Bundesliga",
+          "home": "Bayern Münih",
+          "away": "Werder Bremen",
+          "ko": "2026-12-18T22:30:00+03:00",
+          "o": {
+            "1": 1.35,
+            "X": 5.75,
+            "2": 6.5
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m03",
+          "lg": "Serie A",
+          "home": "Lecce",
+          "away": "Inter",
+          "ko": "2026-12-18T22:45:00+03:00",
+          "o": {
+            "1": 7.5,
+            "X": 5.5,
+            "2": 1.28
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m04",
+          "lg": "Süper Lig",
+          "home": "Galatasaray",
+          "away": "Alanyaspor",
+          "ko": "2026-12-19T19:00:00+03:00",
+          "o": {
+            "1": 1.2,
+            "X": 6.75,
+            "2": 10.38
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m05",
+          "lg": "Premier Lig",
+          "home": "Liverpool",
+          "away": "Tottenham",
+          "ko": "2026-12-19T20:30:00+03:00",
+          "o": {
+            "1": 1.72,
+            "X": 3.9,
+            "2": 4.2
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m06",
+          "lg": "Bundesliga",
+          "home": "RB Leipzig",
+          "away": "Borussia Dortmund",
+          "ko": "2026-12-19T20:30:00+03:00",
+          "o": {
+            "1": 2.15,
+            "X": 4.0,
+            "2": 2.7
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m07",
+          "lg": "Serie A",
+          "home": "Roma",
+          "away": "Juventus",
+          "ko": "2026-12-19T22:45:00+03:00",
+          "o": {
+            "1": 1.91,
+            "X": 3.25,
+            "2": 3.65
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m08",
+          "lg": "La Liga",
+          "home": "Barcelona",
+          "away": "Real Sociedad",
+          "ko": "2026-12-19T23:00:00+03:00",
+          "o": {
+            "1": 1.13,
+            "X": 10.0,
+            "2": 13.0
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m09",
+          "lg": "La Liga",
+          "home": "Celta Vigo",
+          "away": "Atlético Madrid",
+          "ko": "2026-12-20T18:15:00+03:00",
+          "o": {
+            "1": 3.95,
+            "X": 3.45,
+            "2": 1.87
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m10",
+          "lg": "Süper Lig",
+          "home": "Beşiktaş",
+          "away": "Çaykur Rizespor",
+          "ko": "2026-12-20T19:00:00+03:00",
+          "o": {
+            "1": 1.33,
+            "X": 4.8,
+            "2": 7.0
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m11",
+          "lg": "Premier Lig",
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "ko": "2026-12-20T19:30:00+03:00",
+          "o": {
+            "1": 1.45,
+            "X": 4.9,
+            "2": 7.0
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m12",
+          "lg": "Serie A",
+          "home": "Atalanta",
+          "away": "Napoli",
+          "ko": "2026-12-20T22:45:00+03:00",
+          "o": {
+            "1": 2.62,
+            "X": 3.8,
+            "2": 2.25
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m13",
+          "lg": "La Liga",
+          "home": "Deportivo",
+          "away": "Real Madrid",
+          "ko": "2026-12-20T23:00:00+03:00",
+          "o": {
+            "1": 8.0,
+            "X": 6.0,
+            "2": 1.25
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m14",
+          "lg": "Süper Lig",
+          "home": "Trabzonspor",
+          "away": "Kocaelispor",
+          "ko": "2026-12-21T20:00:00+03:00",
+          "o": {
+            "1": 1.4,
+            "X": 4.75,
+            "2": 6.0
+          },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m15",
+          "lg": "Premier Lig",
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "ko": "2026-12-21T23:00:00+03:00",
+          "o": {
+            "1": 1.95,
+            "X": 3.75,
+            "2": 3.5
+          },
+          "res": null,
+          "score": ""
+        }
+      ]
     }
-   ]
   }
- }
 }
