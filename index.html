@@ -251,6 +251,11 @@ button{cursor:pointer}
 .stc.up i,.stc.down i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:stp 1.4s ease-in-out infinite}
 .stc.void{background:var(--surf2);color:var(--mut);border:1px solid var(--line)}
 @keyframes stp{50%{opacity:.25}}
+.mr.isbbb{background:linear-gradient(180deg,rgba(255,210,63,.10),rgba(255,210,63,.02) 60%,transparent);box-shadow:inset 4px 0 0 var(--acc)}
+.bbb{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:-2px 0 2px;padding:5px 10px;border-radius:10px;background:linear-gradient(90deg,#ffd23f,#ff9f43);color:#2a1700;font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 2px 12px rgba(255,180,60,.3)}
+.bbb b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbb .bbi{font-size:15px}
+.bbb .bbx{flex:none;background:#2a1700;color:#ffd23f;border-radius:99px;padding:3px 8px;font-size:13px;letter-spacing:.3px}
 .mr.st-won{background:linear-gradient(90deg,rgba(34,209,122,.17),rgba(34,209,122,.04) 55%,transparent);box-shadow:inset 4px 0 0 var(--ok)}
 .mr.st-won .tr.w{color:#eafff3}
 .mr.st-lost{background:linear-gradient(90deg,rgba(255,90,95,.10),transparent 55%);box-shadow:inset 4px 0 0 var(--bad)}
@@ -405,20 +410,21 @@ button{cursor:pointer}
 <section data-p="kurallar" hidden><div class="wrap pad">
 <div class="ph"><h2>Nasıl oynanır</h2></div>
 <div class="prize">
-<div class="pt1"><h3>1. hafta ödülleri</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir ve toplam puanına eklenir.</p></div>
+<div class="pt1"><h3>Haftalık ödüller</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir ve toplam puanına eklenir.</p></div>
 <div class="pods">
-<div class="pd g1"><span>1.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>200</b><small>puan</small></div>
-<div class="pd g2"><span>2.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>100</b><small>puan</small></div>
-<div class="pd g3"><span>3.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>50</b><small>puan</small></div>
+<div class="pd g1"><span>1.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>20</b><small>puan</small></div>
+<div class="pd g2"><span>2.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>10</b><small>puan</small></div>
+<div class="pd g3"><span>3.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>5</b><small>puan</small></div>
 </div>
 </div>
 <div class="rc">
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
+<div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır.</p></div>
-<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 200, 100, 50 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
-<div class="rcard"><h3>Tam isabet bonusu</h3><p>Haftanın oynanan bütün maçlarını bilirsen ödüllere ek olarak <b>+500 puan</b> bonus alırsın. Ertelenen maç hesaba girmez.</p></div>
+<div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 20, 10, 5 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
+<div class="rcard"><h3>Tam isabet</h3><p>Haftanın oynanan bütün maçlarını bilirsen profiline <b>Tam İsabet</b> rozeti eklenir. Ayrıca ek puan yok; haftanın ödül puanları yalnızca ilk 3'e verilir (20, 10, 5). Ertelenen maç hesaba girmez.</p></div>
 <div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir: İlk Kupon, Sürpriz Avcısı (4,00+ oranlı maçı bilmek), Seri Katil (üst üste 5 doğru), Haftanın Kralı, Podyum Ustası (3 hafta üst üste ilk 3), Tam İsabet, Sadık Oyuncu (5 hafta).</p></div>
 <div class="rcard"><h3>Paylaş ve hatırlat</h3><p>Kupondaki Paylaş düğmesi kuponunu görsel yapar, WhatsApp'a atabilirsin. Hatırlat düğmesiyle bildirim açabilir ya da maç günlerini takvimine ekleyebilirsin.</p></div>
 <div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
@@ -427,6 +433,7 @@ button{cursor:pointer}
 </div></section>
 
 <style>
+.rcard.bbr{border-color:rgba(255,210,63,.55);background:linear-gradient(180deg,rgba(255,210,63,.10),transparent)}
 .adm .ag,.adm .am{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .adm .am{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0 0}
 .adm legend{font-weight:700;padding:0 6px}

@@ -92,7 +92,8 @@
             "2": 2.7
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "bbb": true
         },
         {
           "id": "m07",

@@ -81,13 +81,14 @@ function merge() {
 }
 const curId = () => { const ids = Object.keys(rounds).sort(); return current && rounds[current] ? current : (ids[ids.length - 1] || null) };
 const pickOf = (id, rid) => id === uid ? (mine[rid] || {}) : (picks[id]?.r?.[rid] || {});
-const score = (r, p) => { let pts = 0, ok = 0, done = 0; for (const m of r?.matches || []) { if (!m.res) continue; done++; if (p && p[m.id] === m.res) { ok++; pts += +(m.o?.[m.res]) || 0 } } return { pts: Math.round(pts * 100) / 100, ok, done } };
+const BBB = 1.5, mult = m => m?.bbb ? BBB : 1, pv = (m, v) => Math.round((+m?.o?.[v] || 0) * mult(m) * 100) / 100;
+const score = (r, p) => { let pts = 0, ok = 0, done = 0; for (const m of r?.matches || []) { if (!m.res) continue; done++; if (p && p[m.id] === m.res) { ok++; pts += pv(m, m.res) } } return { pts: Math.round(pts * 100) / 100, ok, done } };
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
 const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
 const avatar = (id, s) => `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const isReg = () => !!(uid && players[uid]);
-const PERFECT = 500;
+const PERFECT = true; // tam isabet: sadece rozet, ek puan yok
 const weekDone = r => (r?.matches || []).length > 0 && r.matches.every(m => m.res || m.score === 'Ertelendi');
 const allDone = weekDone;
 const prizeNum = v => { const x = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return x ? +x[1].replace(',', '.') : 0 };
@@ -109,10 +110,10 @@ function stats(id) {
       const v = p[m.id]; if (v) any = true; if (!m.res) continue;
       if (!v) { cur = 0; continue }
       done++;
-      if (v === m.res) { ok++; const o = +m.o?.[v] || 0; wp += o; if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
+      if (v === m.res) { ok++; const o = +m.o?.[v] || 0; wp += pv(m, v); if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
     }
     wp = Math.round(wp * 100) / 100; if (any) weeks++;
-    const aw = weekAwards(rid)[id], wb = (aw?.prize || 0) + (aw?.perfect || 0);
+    const aw = weekAwards(rid)[id], wb = aw?.prize || 0;
     if (weekDone(r)) { if (aw?.rank === 1) wins++; if (aw?.rank && aw.rank <= 3) { podium++; run++; if (run > maxRun) maxRun = run } else run = 0 }
     if (aw?.perfect) perfect++;
     bonus += wb; pts += wp + wb; per.push({ rid, pts: wp, bonus: wb });
@@ -171,7 +172,7 @@ function renderKupon() {
   $('#rt').textContent = weekTitle(r);
   const ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b));
   const my = mine[view] || {}, n = ms.filter(m => my[m.id]).length, open = ms.filter(m => !started(m)).length;
-  const maxp = ms.reduce((s, m) => s + (my[m.id] && !(m.res && m.res !== my[m.id]) ? (+m.o?.[my[m.id]] || 0) : 0), 0);
+  const maxp = ms.reduce((s, m) => s + (my[m.id] && !(m.res && m.res !== my[m.id]) ? pv(m, my[m.id]) : 0), 0);
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
@@ -221,15 +222,16 @@ function row(m, my, locked) {
     const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
     const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) c[pickOf(id, view)[m.id]]++;
     const pc = o => who.length ? Math.round(c[o] / who.length * 100) : 0;
-    const res = ps === 'won' ? `<span class="stc won">${ICK}<span>Kazandı</span><b>+${num(m.o?.[m.res])}</b>${COIN}</span>`
+    const res = ps === 'won' ? `<span class="stc won">${ICK}<span>Kazandı</span><b>+${num(pv(m, m.res))}</b>${COIN}</span>`
       : ps === 'lost' ? `<span class="stc lost">${IX}<span>Kaybetti</span></span>`
-      : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(m.o?.[pk])}</b></span>`
+      : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(pv(m, pk))}</b></span>`
       : ps === 'down' ? `<span class="stc down"><i></i><span>Tutmuyor</span></span>`
       : ps === 'void' ? '<span class="stc void"><span>Ertelendi</span></span>'
       : ps === 'none' ? '<span class="stc void"><span>Tahmin yok</span></span>' : '';
     foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
-  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}"><div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
+  const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5 puan</span></div>` : '';
+  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}">${bb}<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
@@ -245,7 +247,7 @@ function renderLB() {
     $('#prz').hidden = false;
     const lastM = (r?.matches || []).slice().sort((a, b) => kot(b) - kot(a))[0];
     $('#prz').innerHTML = [0, 1, 2].map(i => { const v = prizeNum(pr[i]); return `<div class="pz"><span class="md g${i + 1}">${i + 1}</span>${v ? coinPts(v) : `<span>${esc(pr[i] || 'Ödül yakında')}</span>`}</div>` }).join('') +
-      (lastM ? `<p class="pzn">${weekDone(r) ? 'Hafta tamamlandı. Ödül puanları ilk 3\'ün toplam puanına eklendi.' : `Ödül puanları, haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince ilk 3'ün toplam puanına eklenir.`} Haftanın bütün maçlarını bilene ayrıca +${PERFECT} puan bonus.</p>` : '');
+      (lastM ? `<p class="pzn">${weekDone(r) ? 'Hafta tamamlandı. Ödül puanları ilk 3\'ün toplam puanına eklendi.' : `Ödül puanları, haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince ilk 3'ün toplam puanına eklenir.`}</p>` : '');
   } else {
     rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
     $('#prz').hidden = true;
@@ -288,7 +290,7 @@ function renderProfile() {
 <h3 class="h3">${esc(r?.title || 'Bu hafta')} tahminleri</h3>
 <div class="hist">${ms.map(m => {
     const v = pk[m.id], show = self || started(m); const cls = !v || !show ? '' : m.res ? (v === m.res ? 'ok' : 'no') : 'sel';
-    return `<div class="hr"><span><b>${esc(m.home)} – ${esc(m.away)}</b><br><span class="mut">${esc(m.score || hm(m.ko))}${m.res ? ' · sonuç ' + esc(m.res) : ''}</span></span><span class="mut">${show && v && m.res === v ? '+' + num(m.o?.[v]) : ''}</span><span class="pk ${cls}">${show ? (v ? esc(v) : '–') : '?'}</span></div>`
+    return `<div class="hr"><span><b>${esc(m.home)} – ${esc(m.away)}</b><br><span class="mut">${esc(m.score || hm(m.ko))}${m.res ? ' · sonuç ' + esc(m.res) : ''}</span></span><span class="mut">${show && v && m.res === v ? '+' + num(pv(m, v)) : ''}</span><span class="pk ${cls}">${show ? (v ? esc(v) : '–') : '?'}</span></div>`
   }).join('') || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>`;
 }
 
@@ -353,10 +355,10 @@ $('#clr').addEventListener('click', () => {
 
 /* ---------- kuponu paylaş ---------- */
 const myMatches = () => (rounds[view]?.matches || []).slice().sort((a, b) => kot(a) - kot(b));
-const maxPts = () => myMatches().reduce((s, m) => { const v = (mine[view] || {})[m.id]; return s + (v && !(m.res && m.res !== v) ? (+m.o?.[v] || 0) : 0) }, 0);
+const maxPts = () => myMatches().reduce((s, m) => { const v = (mine[view] || {})[m.id]; return s + (v && !(m.res && m.res !== v) ? pv(m, v) : 0) }, 0);
 function shareText() {
   const my = mine[view] || {}, r = rounds[view];
-  const lines = myMatches().map(m => `${m.home} – ${m.away}: ${my[m.id] ? `${my[m.id]} (${num(m.o?.[my[m.id]])})` : '-'}`);
+  const lines = myMatches().map(m => `${m.bbb ? '🔥 ' : ''}${m.home} – ${m.away}: ${my[m.id] ? `${my[m.id]} (${num(m.o?.[my[m.id]])}${m.bbb ? ' ×1,5' : ''})` : '-'}`);
   return `Banko · ${r?.title || ''} kuponum (${nick(uid)})\n\n${lines.join('\n')}\n\nHepsi tutarsa ${num(maxPts())} puan\n${location.origin}${location.pathname}`;
 }
 async function shareImage() {
