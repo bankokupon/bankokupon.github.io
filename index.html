@@ -159,17 +159,10 @@ button{cursor:pointer}
 @keyframes stamp{from{opacity:0;transform:scale(2.8) rotate(-14deg)}to{opacity:.9;transform:scale(1) rotate(-14deg)}}
 @keyframes thud{40%{transform:translateY(4px) scale(.995)}}
 @media(max-width:800px){.wel .wrap{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:14px}.tkw{order:0;padding:4px 0 0;position:static}.wtx{order:1}.tkt{width:min(84%,318px);padding:12px 14px 20px}.tkh b{font-size:24px}.tkh span{font-size:14px}.tkr{grid-template-columns:34px minmax(0,1fr) 30px 40px;padding:6px 0}.tkr .tkn{font-size:17px}.tkr .tkp{width:28px;height:26px;font-size:17px}.tkr .tko{font-size:17px}.tks b{font-size:28px}.tkb{height:22px}.tkst{font-size:40px;bottom:82px}.wh{font-size:clamp(44px,13vw,60px)}}
-/* ---- joker, takım formu ---- */
-.mt .jk{margin:5px auto 0;width:30px;height:24px;border-radius:8px;border:1px dashed rgba(255,255,255,.22);background:none;font-size:13px;line-height:1;padding:0;opacity:.5;filter:grayscale(.6)}
-.mt .jk:hover{opacity:.9;filter:none}
-.mt .jk.on{opacity:1;filter:none;width:34px;height:32px;border:1px solid #b18cff;background:rgba(177,140,255,.2);display:grid;place-items:center;align-content:center;gap:1px}
-.mt .jk.on small{font:800 10px/1 "Barlow Condensed",sans-serif;color:#dccdff}
-.mt .jk:disabled{cursor:default}
-.mr.isjk{box-shadow:inset 4px 0 0 #b18cff;background:linear-gradient(90deg,rgba(177,140,255,.10),transparent 50%)}
+/* ---- takım formu ---- */
 .tr .tf{display:inline-flex;gap:1.5px;flex:none;margin-left:2px;font-style:normal;opacity:.9}
 .tf u{display:block;width:4px;height:9px;border-radius:1.5px;background:#6f857a;text-decoration:none}
 .tf .fG{background:var(--ok)}.tf .fM{background:var(--bad)}
-.pc2{position:relative}.pc2 .jkb{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:13px}
 /* ---- şeref kürsüsü ---- */
 .hof{position:relative;background:radial-gradient(80% 120% at 100% 0,rgba(255,210,63,.16),transparent 60%),var(--surf);border:1px solid rgba(255,210,63,.4);border-radius:18px;padding:16px;margin-bottom:6px}
 .hof h3{font:800 30px/1 "Barlow Condensed",sans-serif;margin:0 0 12px;color:#ffe58a}
@@ -520,7 +513,6 @@ button{cursor:pointer}
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
-<div class="rcard jkr"><h3>🃏 Joker</h3><p>Her hafta bir maçına jokerini koyabilirsin: kupondaki maçın saatinin altındaki 🃏 düğmesine bas. O maçı bilirsen puanın <b>2 ile çarpılır</b>. Joker 🔥 maçına konmaz. Jokerli maç başlayana kadar jokeri başka maça taşıyabilirsin; başlayınca kilitlenir. Arkadaşların jokerini, o maç başlayınca görür.</p></div>
 <div class="rcard"><h3>Takım formu</h3><p>Kupondaki takım adlarının yanındaki küçük çubuklar, takımın kendi ligindeki son 5 maçıdır (soldan sağa, eskiden yeniye). Yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
@@ -534,7 +526,6 @@ button{cursor:pointer}
 </div></section>
 
 <style>
-.rcard.jkr{border-color:rgba(177,140,255,.55);background:linear-gradient(180deg,rgba(177,140,255,.10),transparent)}
 .rcard.bbr{border-color:rgba(255,210,63,.55);background:linear-gradient(180deg,rgba(255,210,63,.10),transparent)}
 .adm .ag,.adm .am{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .adm .am{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0 0}
