@@ -131,7 +131,8 @@ const BADGES = [
 ];
 const bdg = (b, sz) => `<span class="bdg" style="--bc:${b.c};width:${sz}px;height:${sz}px" title="${esc(b.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}"/></svg></span>`;
 const coinPts = (v, cls = '') => `<span class="cp ${cls}">${COIN}<b>${fmtP(v)}</b><small>puan</small></span>`;
-const showW = () => skip ? false : (authState !== 'in' || (got.players && !players[uid]));
+const wasIn = () => { try { return localStorage.getItem('bk_in') === '1' } catch { return false } };
+const showW = () => skip ? false : authState === 'loading' ? !wasIn() : (authState !== 'in' || (got.players && !players[uid]));
 
 function cdText() {
   const r = rounds[view]; const nx = (r?.matches || []).filter(m => !started(m)).sort((a, b) => kot(a) - kot(b))[0];
@@ -785,6 +786,7 @@ async function boot() {
     stop();
     user = u; uid = u?.uid || null; owner = !!(u?.email && ADMIN_EMAIL && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     authState = u ? 'in' : 'out';
+    try { u ? localStorage.setItem('bk_in', '1') : localStorage.removeItem('bk_in') } catch { }
     if (u) { listen(); if (!$('#nick').value && u.displayName) $('#nick').value = u.displayName.split(' ')[0].slice(0, 20) }
     render();
   });
