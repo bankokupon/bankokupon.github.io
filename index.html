@@ -112,47 +112,97 @@ button{cursor:pointer}
 .lnk .lnkt b{color:var(--acc)}
 .gbtn{height:46px;border-radius:12px;border:0;background:#fff;color:#1f1f1f;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 @media(max-width:800px){.wel .wrap{grid-template-columns:minmax(0,1fr)}.art{aspect-ratio:16/9}}
+/* ---- giriş ekranı: kupon fişi ---- */
+.wel{position:relative;overflow:hidden;background:
+ radial-gradient(60% 45% at 8% -6%,rgba(255,244,200,.22),transparent 70%),
+ radial-gradient(60% 45% at 92% -6%,rgba(255,244,200,.18),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 64px,transparent 64px 128px),
+ linear-gradient(180deg,#04110a 0%,#062014 55%,#0a3a22 100%)}
+.wel .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+.wtx{order:1}.tkw{order:2;display:grid;place-items:center;padding:clamp(8px,3vw,30px) 0;align-self:start;position:sticky;top:90px}
+.wh{font:800 clamp(46px,8.5vw,84px)/.92 "Barlow Condensed",sans-serif;letter-spacing:-.5px;margin:0;text-wrap:balance;color:#fff}
+.wel .lead{font-size:clamp(17px,2.2vw,19px);line-height:1.5;margin:16px 0 14px;max-width:32em}
+.wcd{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:7px 12px;border-radius:99px;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.35);color:#ffe58a;font-weight:700;font-size:15px}
+.wcd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,210,63,.2)}
+.wcta{display:grid;gap:10px;max-width:420px;margin-bottom:18px}
+.btn.big{height:58px;font-size:20px;border-radius:14px;box-shadow:0 10px 30px rgba(255,210,63,.25)}
+.ghost2{height:50px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#eef6f1;font-weight:700;font-size:16px}
+.ghost2:hover{background:rgba(255,255,255,.1)}
+.gstn{margin:2px 0 0}
+#gmsg:empty{display:none}
+.tkt{--paper:#f2f6ef;--ink:#10241a;position:relative;width:min(100%,360px);background:var(--paper);color:var(--ink);padding:18px 18px 26px;border-radius:6px 6px 0 0;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.6) inset;font-family:"Barlow Condensed",sans-serif;
+ -webkit-mask:radial-gradient(7px at 50% 100%,#0000 98%,#000) 50% 100%/14px 100% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat;mask:radial-gradient(7px at 50% 100%,#0000 98%,#000) 50% 100%/14px 100% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat}
+.tkt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(16,36,26,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.tkh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed rgba(16,36,26,.35);padding-bottom:10px;margin-bottom:6px}
+.tkh b{font-size:30px;font-weight:800;letter-spacing:1px}
+.tkh span{font-size:16px;font-weight:700;opacity:.7}
+.tkr{display:grid;grid-template-columns:40px minmax(0,1fr) 34px 46px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(16,36,26,.22)}
+.tkr .tkm{font-size:15px;font-weight:700;opacity:.65;line-height:1}.tkm small{display:block;font-size:12px;opacity:.85}
+.tkr .tkn{font:700 19px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkr .tkn em{font-style:normal}
+.tkr .tkp{width:32px;height:30px;border:2px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-size:20px;font-weight:800}
+.tkr .tko{text-align:right;font-size:19px;font-weight:800}
+.tkx{padding:8px 0 2px;font-size:16px;font-weight:700;opacity:.6}
+.tks{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px}
+.tks span{font-size:17px;font-weight:700}
+.tks b{font-size:34px;font-weight:800;line-height:1}
+.tkb{height:30px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px);opacity:.85}
+.tkst{position:absolute;right:-4px;bottom:104px;padding:4px 14px 2px;border:5px double #d4283c;color:#d4283c;border-radius:10px;font:800 50px/1 "Barlow Condensed",sans-serif;letter-spacing:2px;transform:rotate(-14deg);opacity:.9;mix-blend-mode:multiply;text-shadow:0 0 1px #d4283c}
+@media (prefers-reduced-motion:no-preference){
+ .tkt{animation:slipin .7s cubic-bezier(.2,.8,.2,1) both}
+ .tkr .tkp{animation:pick .28s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.6s + var(--i) * .14s)}
+ .tkst{animation:stamp .34s cubic-bezier(.3,1.7,.5,1) 1.35s both}
+ .tkw{animation:thud .22s ease-out 1.55s}
+}
+@keyframes slipin{from{opacity:0;transform:translateY(40px) rotate(-10deg)}to{opacity:1;transform:rotate(-3deg)}}
+@keyframes pick{from{opacity:0;transform:scale(1.9)}to{opacity:1;transform:scale(1)}}
+@keyframes stamp{from{opacity:0;transform:scale(2.8) rotate(-14deg)}to{opacity:.9;transform:scale(1) rotate(-14deg)}}
+@keyframes thud{40%{transform:translateY(4px) scale(.995)}}
+@media(max-width:800px){.wel .wrap{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:14px}.tkw{order:0;padding:4px 0 0;position:static}.wtx{order:1}.tkt{width:min(84%,318px);padding:12px 14px 20px}.tkh b{font-size:24px}.tkh span{font-size:14px}.tkr{grid-template-columns:34px minmax(0,1fr) 30px 40px;padding:6px 0}.tkr .tkn{font-size:17px}.tkr .tkp{width:28px;height:26px;font-size:17px}.tkr .tko{font-size:17px}.tks b{font-size:28px}.tkb{height:22px}.tkst{font-size:40px;bottom:82px}.wh{font-size:clamp(44px,13vw,60px)}}
+/* ---- joker, takım formu ---- */
+.mt .jk{margin:5px auto 0;width:30px;height:24px;border-radius:8px;border:1px dashed rgba(255,255,255,.22);background:none;font-size:13px;line-height:1;padding:0;opacity:.5;filter:grayscale(.6)}
+.mt .jk:hover{opacity:.9;filter:none}
+.mt .jk.on{opacity:1;filter:none;width:34px;height:32px;border:1px solid #b18cff;background:rgba(177,140,255,.2);display:grid;place-items:center;align-content:center;gap:1px}
+.mt .jk.on small{font:800 10px/1 "Barlow Condensed",sans-serif;color:#dccdff}
+.mt .jk:disabled{cursor:default}
+.mr.isjk{box-shadow:inset 4px 0 0 #b18cff;background:linear-gradient(90deg,rgba(177,140,255,.10),transparent 50%)}
+.tr .tf{display:inline-flex;gap:1.5px;flex:none;margin-left:2px;font-style:normal;opacity:.9}
+.tf u{display:block;width:4px;height:9px;border-radius:1.5px;background:#6f857a;text-decoration:none}
+.tf .fG{background:var(--ok)}.tf .fM{background:var(--bad)}
+.pc2{position:relative}.pc2 .jkb{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:13px}
+/* ---- şeref kürsüsü ---- */
+.hof{position:relative;background:radial-gradient(80% 120% at 100% 0,rgba(255,210,63,.16),transparent 60%),var(--surf);border:1px solid rgba(255,210,63,.4);border-radius:18px;padding:16px;margin-bottom:6px}
+.hof h3{font:800 30px/1 "Barlow Condensed",sans-serif;margin:0 0 12px;color:#ffe58a}
+.empty-hof p{margin:0;color:var(--mut)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:6px;margin-bottom:12px}
+.rec{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0;display:grid;gap:4px;align-content:start}
+.rec small{color:var(--mut);font-weight:600;font-size:12.5px;line-height:1.2}
+.rec .rw{display:flex;align-items:center;gap:8px;min-width:0}.rec .rw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec strong{font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.rec .rw .av{flex:none}.rec .rw b{font-size:15px}
+.rec .rs{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hofl{display:grid;gap:6px}
+.hw{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hwt{font:800 19px/1.05 "Barlow Condensed",sans-serif}.hwt small{display:block;font:600 12px Barlow,sans-serif;color:var(--mut)}
+.hwp{display:flex;flex-wrap:wrap;gap:6px}
+.hm{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.hm i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 "Barlow Condensed",sans-serif;font-style:normal;color:#1a1400;background:#ffd23f}
+.hm.m2 i{background:#d7dde0}.hm.m3 i{background:#d99559}
+.hm small{color:var(--mut);font-weight:600}
+
 </style>
 <section id="welcome" class="wel" hidden><div class="wrap">
-<div class="art"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gece ışıkları yanan stadyumda çizgili yeşil saha ve top">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020b06"/><stop offset="1" stop-color="#0b3b24"/></linearGradient>
-<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="ballg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd8d3"/></linearGradient>
-<pattern id="crowd" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" fill-opacity=".18"/><circle cx="6.5" cy="6" r="1.6" fill="#ffd23f" fill-opacity=".22"/></pattern>
-<clipPath id="pc"><polygon points="20,400 580,400 480,212 120,212"/></clipPath>
-</defs>
-<rect width="600" height="400" fill="url(#sky)"/>
-<polygon points="70,40 100,40 330,300 -60,300" fill="url(#beam)"/>
-<polygon points="500,40 530,40 660,300 270,300" fill="url(#beam)"/>
-<rect x="82" y="40" width="4" height="120" fill="#0d2a1c"/><rect x="512" y="40" width="4" height="120" fill="#0d2a1c"/>
-<rect x="64" y="28" width="40" height="16" rx="3" fill="#fffbe6"/><rect x="494" y="28" width="40" height="16" rx="3" fill="#fffbe6"/>
-<path d="M0 150 Q300 110 600 150 V215 H0Z" fill="#0a2418"/>
-<path d="M0 150 Q300 110 600 150 V215 H0Z" fill="url(#crowd)"/>
-<rect x="0" y="206" width="600" height="8" fill="#e30a17"/>
-<g clip-path="url(#pc)">
-<rect y="212" width="600" height="188" fill="#0e7a47"/>
-<rect y="212" width="600" height="20" fill="#0c6c3f"/><rect y="254" width="600" height="28" fill="#0c6c3f"/><rect y="312" width="600" height="38" fill="#0c6c3f"/>
-<line x1="0" y1="282" x2="600" y2="282" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
-<ellipse cx="300" cy="282" rx="78" ry="22" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
-<polygon points="175,400 425,400 405,352 195,352" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
-<polygon points="250,212 350,212 356,228 244,228" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"/>
-</g>
-<polygon points="20,400 580,400 480,212 120,212" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".85"/>
-<path d="M276 212V196H324V212" fill="none" stroke="#fff" stroke-width="2.5"/>
-<ellipse cx="338" cy="384" rx="26" ry="6" fill="#000" fill-opacity=".35"/>
-<circle cx="332" cy="362" r="22" fill="url(#ballg)"/>
-<path d="M332 352l9 6.5-3.4 10.5h-11.2L323 358.5z" fill="#0b1a12"/>
-<path d="M332 340.5v11.5M341 358.5l11-3.5M337.6 369l6.6 9M326.4 369l-6.6 9M323 358.5l-11-3.5" stroke="#0b1a12" stroke-width="2" fill="none"/>
-</svg></div>
-<div>
-<h1>Banko</h1>
-<p class="lead">Her hafta 15 büyük maç. Arkadaşlarınla tahmin et, sürprizi bil, haftanın birincisi ol.</p>
-<ul class="how">
-<li><b>1</b><span>E-postanla üye ol ya da misafir olarak gir, takma adını ve takımını seç.</span></li>
-<li><b>2</b><span>Her maça 1, X ya da 2 bas. Maç başlayana kadar değiştirebilirsin.</span></li>
-<li><b>3</b><span>Bildiğin her maç oranı kadar puan getirir. Haftanın ilk 3'ü ödülü alır.</span></li>
-</ul>
+<div class="tkw" aria-hidden="true"><div class="tkt" id="wslip"></div></div>
+<div class="wtx">
+<h1 class="wh">Kuponunu doldur, arkadaşlarını geç.</h1>
+<p class="lead">Her hafta 15 büyük maç. Her maça 1, X ya da 2 bas; bildiğin maç oranı kadar puan getirir. Haftanın ilk üçü ödül alır.</p>
+<p class="wcd" id="wcd" hidden></p>
+<div class="wcta" id="wcta" hidden>
+<button type="button" class="btn big" id="guest">Hemen oyna</button>
+<button type="button" class="ghost2" id="tomail">E-postayla üye ol ya da giriş yap</button>
+<p class="wm" id="gmsg" aria-live="polite"></p>
+<p class="fine gstn">Hemen oyna, üyelik istemeyen misafir girişidir. Puanlarını kalıcı yapmak istersen sonra profilinden e-postana ya da Google'a bağlarsın.</p>
+</div>
 <p id="nocfg" class="lead" hidden>Site kuruluyor. Biraz sonra tekrar dene.</p>
 <div id="authBox" hidden>
 <div class="aseg" role="tablist"><button type="button" data-a="up" aria-pressed="true">Üye ol</button><button type="button" data-a="in" aria-pressed="false">Giriş yap</button></div>
@@ -166,9 +216,6 @@ button{cursor:pointer}
 <button type="button" class="link" id="forgot" hidden>Şifremi unuttum</button>
 <p class="wm" id="amsg" aria-live="polite"></p>
 </form>
-<p class="or">ya da</p>
-<button type="button" class="gst" id="guest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Misafir olarak oyna</button>
-<p class="fine gstn">Üyelik gerekmez. Tarayıcı verilerini silersen misafir hesabın kaybolur; istediğin zaman profilinden e-postana ya da Google'a bağlayıp kalıcı yapabilirsin.</p>
 </div>
 <div id="profBox" hidden>
 <form class="jc" id="join">
@@ -361,6 +408,8 @@ button{cursor:pointer}
 </style>
 <section data-p="haftalar" hidden><div class="wrap pad">
 <div class="ph"><h2>Haftalar</h2></div>
+<div id="hof"></div>
+<h3 class="h3">Bütün haftalar</h3>
 <div class="wks" id="wks"></div>
 </div></section>
 
@@ -471,6 +520,8 @@ button{cursor:pointer}
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
+<div class="rcard jkr"><h3>🃏 Joker</h3><p>Her hafta bir maçına jokerini koyabilirsin: kupondaki maçın saatinin altındaki 🃏 düğmesine bas. O maçı bilirsen puanın <b>2 ile çarpılır</b>. Joker 🔥 maçına konmaz. Jokerli maç başlayana kadar jokeri başka maça taşıyabilirsin; başlayınca kilitlenir. Arkadaşların jokerini, o maç başlayınca görür.</p></div>
+<div class="rcard"><h3>Takım formu</h3><p>Kupondaki takım adlarının yanındaki küçük çubuklar, takımın kendi ligindeki son 5 maçıdır (soldan sağa, eskiden yeniye). Yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
 <div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 20, 10, 5 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
@@ -483,6 +534,7 @@ button{cursor:pointer}
 </div></section>
 
 <style>
+.rcard.jkr{border-color:rgba(177,140,255,.55);background:linear-gradient(180deg,rgba(177,140,255,.10),transparent)}
 .rcard.bbr{border-color:rgba(255,210,63,.55);background:linear-gradient(180deg,rgba(255,210,63,.10),transparent)}
 .adm .ag,.adm .am{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .adm .am{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0 0}

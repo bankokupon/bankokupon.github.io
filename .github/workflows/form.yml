@@ -1,0 +1,26 @@
+name: Takım formu
+on:
+  schedule:
+    - cron: '20 4 * * *'
+    - cron: '50 21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/rounds.json', 'tools/form.py', '.github/workflows/form.yml']
+permissions:
+  contents: write
+concurrency:
+  group: takim-formu
+  cancel-in-progress: true
+jobs:
+  form:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Son 5 maç formunu yaz
+        run: python3 tools/form.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
