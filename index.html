@@ -103,6 +103,13 @@ button{cursor:pointer}
 .aseg button{height:42px;border:0;background:none;border-radius:9px;padding:0 18px;font-weight:700;color:#cfe6d8}
 .aseg button[aria-pressed=true]{background:#fff;color:#062a19}
 .or{margin:0;text-align:center;color:#9fc3ad;font-size:14px;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;border-top:1px solid rgba(255,255,255,.18)}
+.gst{height:46px;width:100%;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#eef6f1;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.gst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gstn{margin:8px 0 0}
+#authBox>.or{margin-top:12px}
+.lnk{border-color:rgba(255,210,63,.5)}
+.lnk .lnkt{grid-column:1/-1;margin:0;color:var(--ink);line-height:1.45}
+.lnk .lnkt b{color:var(--acc)}
 .gbtn{height:46px;border-radius:12px;border:0;background:#fff;color:#1f1f1f;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 @media(max-width:800px){.wel .wrap{grid-template-columns:minmax(0,1fr)}.art{aspect-ratio:16/9}}
 </style>
@@ -142,7 +149,7 @@ button{cursor:pointer}
 <h1>Banko</h1>
 <p class="lead">Her hafta 15 büyük maç. Arkadaşlarınla tahmin et, sürprizi bil, haftanın birincisi ol.</p>
 <ul class="how">
-<li><b>1</b><span>E-postanla üye ol, takma adını ve takımını seç.</span></li>
+<li><b>1</b><span>E-postanla üye ol ya da misafir olarak gir, takma adını ve takımını seç.</span></li>
 <li><b>2</b><span>Her maça 1, X ya da 2 bas. Maç başlayana kadar değiştirebilirsin.</span></li>
 <li><b>3</b><span>Bildiğin her maç oranı kadar puan getirir. Haftanın ilk 3'ü ödülü alır.</span></li>
 </ul>
@@ -159,6 +166,9 @@ button{cursor:pointer}
 <button type="button" class="link" id="forgot" hidden>Şifremi unuttum</button>
 <p class="wm" id="amsg" aria-live="polite"></p>
 </form>
+<p class="or">ya da</p>
+<button type="button" class="gst" id="guest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Misafir olarak oyna</button>
+<p class="fine gstn">Üyelik gerekmez. Tarayıcı verilerini silersen misafir hesabın kaybolur; istediğin zaman profilinden e-postana ya da Google'a bağlayıp kalıcı yapabilirsin.</p>
 </div>
 <div id="profBox" hidden>
 <form class="jc" id="join">
@@ -381,6 +391,14 @@ button{cursor:pointer}
 </style>
 <section data-p="profil" hidden><div class="wrap pad">
 <div id="pfh"></div>
+<form class="edf lnk" id="lnk" hidden>
+<p class="lnkt"><b>Misafir hesabı.</b> Puanların ve tahminlerin şu an sadece bu tarayıcıya bağlı. Kaybolmasın diye hesabını kaydet; her şey olduğu gibi kalır.</p>
+<label>E-posta<input id="lem" type="email" autocomplete="email" inputmode="email" required></label>
+<label>Şifre<input id="lpw" type="password" autocomplete="new-password" minlength="6" required placeholder="En az 6 karakter"></label>
+<button class="btn">Hesabımı kaydet</button>
+<button type="button" class="ghost" id="lgo">Google hesabıma bağla</button>
+<p class="wm" id="lmsg" aria-live="polite" style="grid-column:1/-1;margin:0"></p>
+</form>
 <form class="edf" id="edf" hidden>
 <label>Takma ad<input id="enick" maxlength="20"></label>
 <label>Takım<select id="eteam"></select></label>

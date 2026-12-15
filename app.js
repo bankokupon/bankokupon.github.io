@@ -58,7 +58,7 @@ const kit = name => {
 };
 const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'] };
 const lga = lg => LGA[lg] || [String(lg || '').slice(0, 2).toLocaleUpperCase('tr'), '#93ab9d'];
-const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.' };
+const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.', 'auth/admin-restricted-operation': 'Misafir girişi Firebase\'de henüz açılmamış. Kuruluma haber ver.' };
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
 let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, authState = 'loading';
@@ -269,8 +269,9 @@ function renderWeeks() {
 
 function renderProfile() {
   const id = prof && players[prof] ? prof : (isReg() ? uid : null);
-  if (!id) { $('#pfh').innerHTML = `<div class="empty">Profilin oyuna katılınca burada oluşur.<br><br><button type="button" class="btn" data-join>${authState === 'in' ? 'Profilini oluştur' : 'Üye ol / Giriş yap'}</button></div>`; $('#pfb').innerHTML = ''; $('#edf').hidden = true; return }
+  if (!id) { $('#pfh').innerHTML = `<div class="empty">Profilin oyuna katılınca burada oluşur.<br><br><button type="button" class="btn" data-join>${authState === 'in' ? 'Profilini oluştur' : 'Üye ol / Giriş yap'}</button></div>`; $('#pfb').innerHTML = ''; $('#edf').hidden = true; $('#lnk').hidden = true; return }
   const s = stats(id), p = pl(id), self = id === uid;
+  $('#lnk').hidden = !(self && user?.isAnonymous);
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
   $('#pfh').innerHTML = `<div class="pf">${avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>`}</div>`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
@@ -314,7 +315,7 @@ $('#who').addEventListener('click', () => { if (isReg()) { prof = uid; render();
 $('#peek').addEventListener('click', () => { skip = true; render(); go('kupon') });
 $('#tojoin').addEventListener('click', () => { skip = false; render() });
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-out]')) { try { await fb.auth.signOut(auth) } catch { } skip = false; return }
+  if (e.target.closest('[data-out]')) { if (user?.isAnonymous && isReg() && !confirm('Misafir hesabından çıkarsan bu hesaba bir daha giremezsin; puanların ve tahminlerin kaybolur. Önce profilinden hesabını kaydetmeni öneririz. Yine de çıkılsın mı?')) return; try { await fb.auth.signOut(auth) } catch { } skip = false; return }
   if (e.target.closest('[data-join]')) { skip = false; render(); return }
   if (e.target.closest('[data-me]')) { prof = uid; render(); return }
   const u = e.target.closest('[data-u]'); if (u) { prof = u.dataset.u; render(); go('profil'); return }
@@ -469,6 +470,22 @@ $('#gbtn').addEventListener('click', async () => {
   if (!fb) return; const p = new fb.auth.GoogleAuthProvider();
   try { await fb.auth.signInWithPopup(auth, p) }
   catch (err) { if (err?.code === 'auth/popup-blocked') { try { await fb.auth.signInWithRedirect(auth, p) } catch (e2) { $('#amsg').textContent = aerr(e2) } } else $('#amsg').textContent = aerr(err) }
+});
+$('#guest').addEventListener('click', async () => {
+  if (!fb) return; const msg = $('#amsg'); msg.textContent = 'Misafir girişi yapılıyor…';
+  try { await fb.auth.signInAnonymously(auth); msg.textContent = '' } catch (err) { msg.textContent = aerr(err) }
+});
+const LINKERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten bir hesap var. Başka bir e-posta dene.', 'auth/credential-already-in-use': 'Bu Google hesabı zaten başka bir Banko hesabına bağlı.', 'auth/provider-already-linked': 'Hesabın zaten kayıtlı.' };
+async function linked() { try { await user.reload() } catch { } user = auth.currentUser; toast('Hesabın kaydedildi. Artık her cihazdan girebilirsin.'); render() }
+$('#lnk').addEventListener('submit', async e => {
+  e.preventDefault(); if (!fb || !user?.isAnonymous) return; const msg = $('#lmsg'); msg.textContent = 'Kaydediliyor…';
+  try { await fb.auth.linkWithCredential(user, fb.auth.EmailAuthProvider.credential($('#lem').value.trim(), $('#lpw').value)); msg.textContent = ''; await linked() }
+  catch (err) { msg.textContent = LINKERR[err?.code] || aerr(err) }
+});
+$('#lgo').addEventListener('click', async () => {
+  if (!fb || !user?.isAnonymous) return; const msg = $('#lmsg'); msg.textContent = '';
+  try { await fb.auth.linkWithPopup(user, new fb.auth.GoogleAuthProvider()); await linked() }
+  catch (err) { msg.textContent = LINKERR[err?.code] || aerr(err) }
 });
 $('#forgot').addEventListener('click', async () => {
   const em = $('#email').value.trim(); if (!em) { $('#amsg').textContent = 'Önce e-posta adresini yaz.'; return }
