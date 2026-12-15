@@ -88,7 +88,8 @@ const nick = id => pl(id).nick || 'Oyuncu';
 const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
 const AVS = Array.from({ length: 15 }, (_, i) => 'a' + String(i + 1).padStart(2, '0'));
 const AVSVG = {};
-const avOf = id => AVS.includes(pl(id).pic) ? pl(id).pic : '';
+const autoAv = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVS[h % AVS.length] };
+const avOf = id => { const p = pl(id).pic; return AVS.includes(p) ? p : p === 'none' || !players[id] ? '' : autoAv(id) };
 const avatar = (id, s) => avOf(id) && AVSVG[avOf(id)] ? `<span class="av avs" style="width:${s}px;height:${s}px;${kitColor(pl(id).team) ? '--kit:' + kitColor(pl(id).team) : ''}" aria-hidden="true">${AVSVG[avOf(id)]}</span>` : avOf(id) ? `<img class="av avi" src="av/${avOf(id)}.svg" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px">` : `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const isReg = () => !!(uid && players[uid]);
 const PERFECT = true; // tam isabet: sadece rozet, ek puan yok
@@ -328,7 +329,7 @@ function renderProfile() {
   const s = stats(id), p = pl(id), self = id === uid;
   $('#lnk').hidden = !(self && user?.isAnonymous);
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
-  $('#pfh').innerHTML = `<div class="pf">${avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>`}</div>${lvBar(id)}`;
+  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>`}</div>${lvBar(id)}`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
   $('#pfb').innerHTML = `<div class="tiles">
 <div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
@@ -416,7 +417,7 @@ $('#rsel').addEventListener('change', pickWeek); $('#lsel').addEventListener('ch
 
 function fillSel(sel, val) { sel.innerHTML = FAV.map(t => `<option${t === val ? ' selected' : ''}>${t}</option>`).join('') }
 function fillSw(box, name, val) { box.innerHTML = AV.map((c, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${c}"${c === val ? ' checked' : ''}><label for="${name}${i}" style="background:${c}" aria-label="Renk ${i + 1}"></label>`).join('') }
-function fillPics(box, name, val) { box.innerHTML = ['', ...AVS].map((a, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${a}"${a === (val || '') ? ' checked' : ''}><label for="${name}${i}" aria-label="${a ? 'Resim ' + i : 'Resimsiz, baş harf'}">${a ? (AVSVG[a] ? AVSVG[a] : `<img src="av/${a}.svg" alt="" width="52" height="52" loading="lazy">`) : '<span>Aa</span>'}</label>`).join('') }
+function fillPics(box, name, val) { box.innerHTML = ['none', ...AVS].map((a, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${a}"${a === (val || 'none') ? ' checked' : ''}><label for="${name}${i}" aria-label="${a !== 'none' ? 'Resim ' + i : 'Resimsiz, baş harf'}">${a !== 'none' ? (AVSVG[a] ? AVSVG[a] : `<img src="av/${a}.svg" alt="" width="52" height="52" loading="lazy">`) : '<span>Aa</span>'}</label>`).join('') }
 fillSel($('#team'), 'Galatasaray'); fillSw($('#sw'), 'av', AV[0]); fillPics($('#pics'), 'pa', 'a01');
 
 /* ---------- tahmin kaydı ---------- */
@@ -590,7 +591,7 @@ async function saveProfile(v, team, color, msg, pic) {
   if (nickTaken(v)) { msg('Bu takma ad alınmış, başka bir tane dene.'); return false }
   if (!uid) { msg('Önce giriş yap.'); return false }
   try {
-    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : '', joined: players[uid]?.joined || fb.fs.serverTimestamp() });
+    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : 'none', joined: players[uid]?.joined || fb.fs.serverTimestamp() });
     return true;
   } catch (err) { msg(err?.code === 'permission-denied' ? 'Kayıt izni yok. Çıkış yapıp tekrar gir.' : 'Kayıt olmadı, tekrar dene.'); return false }
 }
@@ -600,8 +601,9 @@ $('#join').addEventListener('submit', async e => {
   if (await saveProfile(n, $('#team').value, document.querySelector('input[name=av]:checked')?.value, m, document.querySelector('input[name=pa]:checked')?.value)) { tab = 'kupon'; toast(`Hoş geldin ${n}! Şimdi kupondaki maçları seç.`) }
 });
 document.addEventListener('click', e => {
-  if (!e.target.closest('#eopen')) return;
-  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillSw($('#esw'), 'eav', col(uid)); fillPics($('#epics'), 'epa', avOf(uid)); paintPics($('#epics'), p.team); $('#edf').hidden = false; $('#enick').focus();
+  if (!e.target.closest('#eopen, [data-pic]')) return;
+  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillSw($('#esw'), 'eav', col(uid)); fillPics($('#epics'), 'epa', avOf(uid)); paintPics($('#epics'), p.team); $('#edf').hidden = false;
+  if (e.target.closest('[data-pic]')) $('#epics').scrollIntoView({ behavior: 'smooth', block: 'center' }); else $('#enick').focus();
 });
 $('#ecan').addEventListener('click', () => { $('#edf').hidden = true });
 $('#edf').addEventListener('submit', async e => {
