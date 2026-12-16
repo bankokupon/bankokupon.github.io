@@ -108,7 +108,20 @@ function merge() {
 const curId = () => { const ids = Object.keys(rounds).sort(); return current && rounds[current] ? current : (ids[ids.length - 1] || null) };
 const pickOf = (id, rid) => id === uid ? (mine[rid] || {}) : (picks[id]?.r?.[rid] || {});
 const BBB = 1.5, mult = m => m?.bbb ? BBB : 1, pv = (m, v) => Math.round((+m?.o?.[v] || 0) * mult(m) * 100) / 100;
-const score = (r, p) => { let pts = 0, ok = 0, done = 0; for (const m of r?.matches || []) { if (!m.res) continue; done++; if (p && hit(m, p[m.id])) { ok++; pts += pv(m, p[m.id]) } } return { pts: Math.round(pts * 100) / 100, ok, done } };
+// BARAJ: haftanın normal maçlarında (bonus hariç) 7 ve altı doğru → o hafta normal maçlardan 0 puan.
+// Bonus hafta içi maçı baraja girmez, puanı her durumda ayrı sayılır. Ertelenen maç hesaba girmez.
+// Baraj, 8'e ulaşmak artık imkânsız olunca (ya da hafta bitince) uygulanır; o zamana kadar puan geçici görünür.
+const BARAJ = 8;
+const score = (r, p) => {
+  let reg = 0, bon = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0;
+  for (const m of r?.matches || []) {
+    if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !started(m))) left++ }
+    if (!m.res) continue; done++;
+    if (p && hit(m, p[m.id])) { ok++; if (m.bonus) bon += pv(m, p[m.id]); else { rok++; reg += pv(m, p[m.id]) } }
+  }
+  const burned = cnt >= BARAJ && rok + left < BARAJ;
+  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, burned, safe: rok >= BARAJ, lost: burned ? Math.round(reg * 100) / 100 : 0 };
+};
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
 const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
@@ -142,7 +155,7 @@ function stats(id) {
       done++;
       if (hit(m, v)) { ok++; const o = +m.o?.[v] || 0; wp += pv(m, v); if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
     }
-    wp = Math.round(wp * 100) / 100; if (any) weeks++;
+    wp = score(r, p).pts; if (any) weeks++;
     const aw = weekAwards(rid)[id], wb = aw?.prize || 0;
     if (weekDone(r)) { if (aw?.rank === 1) wins++; if (aw?.rank && aw.rank <= 3) { podium++; run++; if (run > maxRun) maxRun = run } else run = 0 }
     if (aw?.perfect) perfect++;
@@ -225,7 +238,7 @@ function renderKupon() {
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.done ? `<span class="hsum"><b class="w">${sc.ok} kazandı</b><b class="l">${sc.done - sc.ok} kaybetti</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} kazandı</b><b class="l">${sc.done - sc.ok} kaybetti</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -403,7 +416,7 @@ function weekHistory(id, self) {
   const sc = score(r, pk), rk = weekRank(rid, id), aw = weekAwards(rid)[id];
   const lost = ms.filter(m => hit(m, pk[m.id]) === false).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
   const chips = `<div class="wkc" role="tablist">${ids.map(x => `<button type="button" data-pw="${esc(x)}" aria-pressed="${x === rid}">${esc(rounds[x].title || x)}<small>${esc(rounds[x].label || '')}</small></button>`).join('')}</div>`;
-  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.ok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
+  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.rok}/${BARAJ})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.ok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
   let vs = '';
   if (h2h) {
     const me = score(r, my), oth = sc.pts, mp = me.pts;

@@ -398,6 +398,8 @@ body.noscroll{overflow:hidden}
 .bnb .bni{font-size:16px;animation:stp 1s ease-in-out infinite}
 .bnb .bnx{flex:none;background:#06240f;color:#3ddc84;border-radius:99px;padding:3px 8px;font-size:12.5px;letter-spacing:0}
 .csx{grid-column:1/-1;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.brj{padding:2px 8px;border-radius:99px;background:var(--surf2);border:1px solid var(--line);font-size:12.5px}.brj.ok{color:#5ff0a4;border-color:rgba(34,209,122,.5)}.brj.no{color:#ff7b7f;border-color:rgba(255,90,95,.5)}
+.bn.brn{background:rgba(255,90,95,.15);color:#ff7b7f}
 .csh{font:800 14px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.3px;color:#ffd23f;margin:0 0 6px}
 .csh small{margin-left:6px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:600}
 .csg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
@@ -617,6 +619,7 @@ body.noscroll{overflow:hidden}
 <div class="rc">
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
+<div class="rcard"><h3>Baraj: en az 8 doğru</h3><p>Haftanın 15 maçından <b>7 ya da daha azını</b> bilirsen o hafta bu maçlardan <b>0 puan</b> alırsın. Puan almak için en az 8 maç bilmen gerek. Kuponda kaç doğrun olduğu "Baraj 5/8" diye görünür; 8'e ulaşman imkânsız hale gelince puanın sıfırlanır. Ertelenen maç sayılmaz. ⚡ Bonus hafta içi maçı baraja girmez; onu bilirsen puanı her durumda ayrıca eklenir.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
 <div class="rcard"><h3>Seviyeler</h3><p>Oynadıkça XP toplarsın: her doğru tahmin 10, oynadığın her hafta 20, her ilk 3 40, her birincilik 100, oranı 4,00 ve üstü her sürpriz 15, tam isabet 200 XP. Seviyeler: Çaylak, Amatör (100), Kuponcu (250), Usta Tahminci (500), Banko Ustası (900), Efsane (1500).</p></div>
 <div class="rcard"><h3>Tepkiler</h3><p>Maç başlayınca arkadaşının profilinde onun tahminine 😂 🔥 🤡 👏 😱 💀 bırakabilirsin. Her tahmine bir tepki; aynısına tekrar basınca geri alırsın. Sana tepki gelince haberin olur.</p></div>
@@ -703,6 +706,6 @@ body.noscroll{overflow:hidden}
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Haftanın hikâyesi"><div class="stb" id="stb"></div><button type="button" class="stx" data-stx aria-label="Kapat">×</button><button type="button" class="stp" data-stp aria-label="Önceki"></button><button type="button" class="stn" data-stn aria-label="Sonraki"></button><div class="stv" id="stv"></div></div>
 
-<script type="module" src="app.js?v=20261216-5"></script>
+<script type="module" src="app.js?v=20261216-6"></script>
 </body>
 </html>
