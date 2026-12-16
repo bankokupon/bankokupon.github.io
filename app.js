@@ -79,11 +79,15 @@ const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var.
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
 let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, authState = 'loading';
-let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {}, rawPl = {}, hidNicks = [], hidUids = [];
+let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {}, rawPl = {}, hidNicks = [], hidUids = [], hidKeep = [], hidBefore = 0;
 const normNick = s => String(s || '').trim().toLocaleLowerCase('tr');
 function applyHidden() {
   const ids = new Set([...(cfg.hidden || []), ...hidUids]), nk = new Set(hidNicks.map(normNick));
-  players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || nk.has(normNick(p?.nick)))));
+  // hidden.json "before" + "keep": o tarihten önce katılıp "keep" listesinde olmayanlar gizlenir (silinen misafir üyeler)
+  const fold = s => normNick(s).replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), keep = new Set(hidKeep.map(fold));
+  const jm = p => p?.joined?.toMillis ? p.joined.toMillis() : typeof p?.joined === 'number' ? p.joined : 0;
+  const old = p => hidBefore && !keep.has(fold(p?.nick)) && !(jm(p) > hidBefore);
+  players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || nk.has(normNick(p?.nick)) || old(p))));
 }
 const got = { rounds: false, players: false, picks: false };
 let view = null, picked = false, mine = {}, ready = false, saving = false, again = false, tmr = null;
@@ -811,7 +815,7 @@ async function loadRounds() {
   try {
     const r = await fetch('data/rounds.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
     if (!r.ok) throw 0;
-    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { const hj = await h.json(); hidNicks = hj.nicks || []; hidUids = hj.uids || []; applyHidden() } } catch { }
+    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { const hj = await h.json(); hidNicks = hj.nicks || []; hidUids = hj.uids || []; hidKeep = hj.keep || []; hidBefore = Date.parse(hj.before || '') || 0; applyHidden() } } catch { }
     const j = await r.json(); base = j.rounds || {}; current = j.current || null; got.rounds = true;
     merge(); if (!picked || !rounds[view]) view = curId(); render(); if (tab === 'yonetim') drawEd();
   } catch { if (!got.rounds) $('#rl').textContent = 'Maçlar yüklenemedi, birazdan tekrar denenecek.' }
