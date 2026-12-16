@@ -31,6 +31,7 @@ def slim(e):
     ty = st.get('type') or {}
     return {'date': e.get('date'), 'status': {'displayClock': st.get('displayClock', ''), 'type': {k: ty.get(k) for k in ('state', 'completed', 'name', 'shortDetail', 'detail')}},
             'competitions': [{'competitors': [{'homeAway': t.get('homeAway'), 'score': t.get('score'),
+                                               'linescores': [{'value': x.get('value')} for x in (t.get('linescores') or [])[:1]],
                                                'team': {k: (t.get('team') or {}).get(k) for k in ('displayName', 'shortDisplayName', 'name', 'location')}}
                                               for t in c.get('competitors', [])]}]}
 
@@ -71,7 +72,13 @@ def final_of(m, events):
     if not best or bs < 2: return None
     e, H, A = best; ty = e['status']['type']
     if ty.get('state') == 'post' and ty.get('completed') and ty.get('name') in FINAL:
-        return int(H.get('score') or 0), int(A.get('score') or 0)
+        ht = None
+        try:
+            hl, al = H.get('linescores') or [], A.get('linescores') or []
+            if hl and al: ht = f"{int(float(hl[0]['value']))}-{int(float(al[0]['value']))}"
+        except Exception:
+            ht = None
+        return int(H.get('score') or 0), int(A.get('score') or 0), ht
     return None
 
 def old_fin():
@@ -127,7 +134,7 @@ while time.time() - START < RUN:
             print('ESPN hatası', key, e)
     for m in look:
         r = final_of(m, ev.get(keyof(m), []))
-        if r: fin.setdefault(m['rid'], {})[m['id']] = {'h': r[0], 'a': r[1]}
+        if r: fin.setdefault(m['rid'], {})[m['id']] = dict({'h': r[0], 'a': r[1]}, **({'ht': r[2]} if r[2] else {}))
     live_ev = {k: v for k, v in ev.items() if any(keyof(m) == k for m in active)}
     if active or sweep:
         body = json.dumps([live_ev, fin], sort_keys=True)

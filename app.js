@@ -18,14 +18,20 @@ const OPTS = ['1', 'X', '2'], OL = { '1': 'Ev', 'X': 'Beraberlik', '2': 'Deplasm
 // Bonus maç: 1-X-2'ye ek olarak alt/üst seçenekleri (her kullanıcı tek seçim yapar)
 const XOPTS = ['Ü2.5', 'Ü3.5', 'Ü4.5', 'A2.5', 'A3.5', 'A4.5'];
 // kesin skor (ev-deplasman); 'Diğer' = listede olmayan her skor
+// ilk yarı sonucu ve İY/MS (maçın "ht" alanındaki ilk yarı skorundan)
+const HTO = ['İY1', 'İYX', 'İY2'], HF = ['1/1', '1/X', '1/2', 'X/1', 'X/X', 'X/2', '2/1', '2/X', '2/2'];
+const isHT = v => HTO.includes(v), isHF = v => HF.includes(v);
+const r3 = (h, a) => h > a ? '1' : h < a ? '2' : 'X';
+const sc2 = s => { const g = /^(\d+)\s*-\s*(\d+)$/.exec(s || ''); return g ? [+g[1], +g[2]] : null };
+const htOf = m => { const g = sc2(m?.ht); return g ? r3(...g) : null };
 const CSH = ['1-0', '2-0', '2-1', '3-0', '3-1', '3-2'], CSD = ['0-0', '1-1', '2-2', '3-3'], CSA = ['0-1', '0-2', '1-2', '0-3', '1-3', '2-3'], CS = [...CSH, ...CSD, ...CSA, 'Diğer'];
-const optsOf = m => m?.bonus ? [...OPTS, ...XOPTS, ...CS].filter(o => OPTS.includes(o) || m.o?.[o]) : OPTS;
+const optsOf = m => m?.bonus ? [...OPTS, ...HTO, ...HF, ...XOPTS, ...CS].filter(o => OPTS.includes(o) || m.o?.[o]) : OPTS;
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
-const optName = o => o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
+const optName = o => isHT(o) ? `İlk yarı ${o.slice(2)}` : isHF(o) ? `İY/MS ${o}` : o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
 // tahmin tuttu mu: true / false, sonuç yoksa null
-const hit = (m, v) => { if (!v || !m?.res) return null; if (!isOU(v) && !isCS(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
+const hit = (m, v) => { if (!v || !m?.res) return null; if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
 const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Alanyaspor', 'Amed SFK', 'Başakşehir', 'Çaykur Rizespor', 'Çorum FK', 'Erzurumspor FK', 'Eyüpspor', 'Gaziantep FK', 'Gençlerbirliği', 'Göztepe', 'Kasımpaşa', 'Kocaelispor', 'Konyaspor', 'Samsunspor', 'Diğer'];
 const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
@@ -236,6 +242,7 @@ function pickState(m, pk) {
   if (m.res) return hit(m, pk) ? 'won' : 'lost';
   if (m.score === 'Ertelendi') return 'void';
   const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
+  if (m.lv?.state === 'in' && sm && (isHT(pk) || isHF(pk))) { const h = htOf(m); if (!h) return ''; return (isHT(pk) ? pk.slice(2) === h : pk === h + '/' + r3(+sm[1], +sm[2])) ? 'up' : 'down' }
   if (m.lv?.state === 'in' && sm && isCS(pk)) return csHit(pk, +sm[1], +sm[2]) ? 'up' : 'down';
   if (m.lv?.state === 'in' && sm && isOU(pk)) return ouHit(pk, +sm[1] + +sm[2]) ? 'up' : 'down';
   if (m.lv?.state === 'in' && sm) { const cur = +sm[1] > +sm[2] ? '1' : +sm[1] < +sm[2] ? '2' : 'X'; return pk === cur ? 'up' : 'down' }
@@ -257,10 +264,12 @@ function row(m, my, locked) {
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
   const btn = o => {
-    const h = hit(m, o), c = []; if (isOU(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
-    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : o}</small><span>${num(m.o?.[o])}</span></button>`
+    const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
+    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : m.bonus && OPTS.includes(o) ? 'MS ' + o : o}</small><span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m), btns = opts.filter(o => !isCS(o)).map(btn).join('');
+  const opts = optsOf(m), btns = opts.filter(o => !isCS(o) && !isHT(o) && !isHF(o)).map(btn).join('');
+  const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(btn).join('')}</div></div>` : '' };
+  const htb = sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / Maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(btn).join('')}</div>` : '' };
   const csb = opts.some(isCS) ? `<div class="csx"><div class="csh">Skor tahmini <small>${esc(m.home)} – ${esc(m.away)}</small></div><div class="csg">${csCol(esc(m.home), CSH)}${csCol('Beraberlik', [...CSD, 'Diğer'])}${csCol(esc(m.away), CSA)}</div></div>` : '';
   let foot = '';
@@ -274,11 +283,11 @@ function row(m, my, locked) {
       : ps === 'down' ? `<span class="stc down"><i></i><span>Tutmuyor</span></span>`
       : ps === 'void' ? '<span class="stc void"><span>Ertelendi</span></span>'
       : ps === 'none' ? '<span class="stc void"><span>Tahmin yok</span></span>' : '';
-    foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}${[...XOPTS, ...CS].filter(o => c[o]).map(o => ` · ${isOU(o) ? o[0] + ' ' + o.slice(1).replace('.', ',') : o} %${pc(o)}`).join('')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
+    foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}${[...HTO, ...HF, ...XOPTS, ...CS].filter(o => c[o]).map(o => ` · ${isOU(o) ? o[0] + ' ' + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : o} %${pc(o)}`).join('')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
   const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi maçı</b><span class="bnx">Tek seçim</span></div>` : '';
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
-  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${csb}${foot}</div>`;
+  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
@@ -696,7 +705,9 @@ const toks = t => { const w = norm(t).split(/\s+/).filter(x => x.length >= 3 && 
 const sim = (a, names) => { const A = toks(a); if (!A.size) return 0; let best = 0; for (const n of names) { const B = toks(n); let c = 0; for (const x of A) if (B.has(x) || [...B].some(y => y.startsWith(x) || x.startsWith(y))) c++; best = Math.max(best, c) } return best };
 let live = {};
 function withLive(m) {
-  const l = live[m.id]; if (!l || m.res) return m;
+  const l = live[m.id]; if (!l) return m;
+  if (m.res) return l.ht && !m.ht ? { ...m, ht: l.ht } : m;
+  if (l.ht && !m.ht) m = { ...m, ht: l.ht };
   const sc = `${l.h}-${l.a}`;
   if (l.state === 'post' && l.done) return { ...m, res: l.h > l.a ? '1' : l.h < l.a ? '2' : 'X', score: sc, lv: l, prov: true };
   if (l.state === 'post' && l.off) return { ...m, score: 'Ertelendi', lv: l };
@@ -746,7 +757,7 @@ async function pollLive() {
   try {
     const now = Date.now(), want = [], old = [], goals = [];
     for (const [rid, r] of Object.entries(base)) for (const m of r.matches || []) {
-      if (m.res || m.score === 'Ertelendi' || cfg.fix?.[rid]?.[m.id] || !ESPN[m.lg]) continue;
+      if ((m.res && !(m.bonus && !m.ht)) || m.score === 'Ertelendi' || cfg.fix?.[rid]?.[m.id] || !ESPN[m.lg]) continue;
       const k = kot(m); if (now < k - 5 * 60000 || now > k + 3 * 86400000) continue;
       (now > k + 4 * 3600000 ? old : want).push({ m, rid });
     }
@@ -756,7 +767,7 @@ async function pollLive() {
     const fl = await liveFile(want.length ? 50000 : 240000);
     for (const { m, rid } of [...want, ...old]) {
       const f = fl?.fin?.[rid]?.[m.id]; if (!f) continue;
-      const l = { state: 'post', done: true, off: false, h: +f.h || 0, a: +f.a || 0, clock: '', det: 'MS' };
+      const l = { state: 'post', done: true, off: false, h: +f.h || 0, a: +f.a || 0, clock: '', det: 'MS', ...(f.ht ? { ht: f.ht } : {}) };
       if (JSON.stringify(live[m.id]) !== JSON.stringify(l)) { live[m.id] = l; changed = true }
     }
     const fins = new Set([...want, ...old].filter(x => fl?.fin?.[x.rid]?.[x.m.id]).map(x => x.m.id));
@@ -781,6 +792,7 @@ async function pollLive() {
       if (!best) continue;
       const st = best.e.status || best.e.competitions?.[0]?.status || {}, ty = st.type || {};
       const l = { state: ty.state, done: !!ty.completed && !/AET|PEN|EXTRA/i.test(ty.name || ''), off: /POSTPONED|CANCELED|SUSPENDED/i.test(ty.name || ''), h: +best.H.score || 0, a: +best.A.score || 0, clock: String(st.displayClock || ''), det: String(ty.shortDetail || ty.detail || '') };
+      { const hl = best.H.linescores, al = best.A.linescores, d = l.det; if (hl?.length && al?.length && (hl.length > 1 || l.state === 'post' || /HT|half/i.test(d))) l.ht = `${+hl[0].value || 0}-${+al[0].value || 0}` }
       const prev = live[m.id]; if (JSON.stringify(prev) !== JSON.stringify(l)) { if (prev?.state === 'in' && l.state === 'in' && (l.h > prev.h || l.a > prev.a)) goals.push({ rid, id: m.id, side: l.h > prev.h ? 'h' : 'a' }); live[m.id] = l; changed = true }
     }
     if (changed) { merge(); render() }
