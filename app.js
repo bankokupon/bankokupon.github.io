@@ -79,10 +79,10 @@ const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var.
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
 let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, authState = 'loading';
-let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {}, rawPl = {}, hidNicks = [];
+let base = {}, current = null, cfg = {}, rounds = {}, players = {}, picks = {}, rawPl = {}, hidNicks = [], hidUids = [];
 const normNick = s => String(s || '').trim().toLocaleLowerCase('tr');
 function applyHidden() {
-  const ids = new Set(cfg.hidden || []), nk = new Set(hidNicks.map(normNick));
+  const ids = new Set([...(cfg.hidden || []), ...hidUids]), nk = new Set(hidNicks.map(normNick));
   players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || nk.has(normNick(p?.nick)))));
 }
 const got = { rounds: false, players: false, picks: false };
@@ -811,7 +811,7 @@ async function loadRounds() {
   try {
     const r = await fetch('data/rounds.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
     if (!r.ok) throw 0;
-    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { hidNicks = (await h.json()).nicks || []; applyHidden() } } catch { }
+    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { const hj = await h.json(); hidNicks = hj.nicks || []; hidUids = hj.uids || []; applyHidden() } } catch { }
     const j = await r.json(); base = j.rounds || {}; current = j.current || null; got.rounds = true;
     merge(); if (!picked || !rounds[view]) view = curId(); render(); if (tab === 'yonetim') drawEd();
   } catch { if (!got.rounds) $('#rl').textContent = 'Maçlar yüklenemedi, birazdan tekrar denenecek.' }
@@ -843,7 +843,14 @@ async function boot() {
     fs = f.getFirestore(fa);
   } catch { authState = 'out'; toast('Bağlantı kurulamadı. Sayfayı yenilemeyi dene.'); render(); return }
   fb.auth.getRedirectResult(auth).catch(err => { $('#amsg').textContent = aerr(err) });
-  fb.auth.onAuthStateChanged(auth, u => {
+  fb.auth.onAuthStateChanged(auth, async u => {
+    // misafir üyelik kapatıldı: açık kalmış misafir oturumunun verisini ve hesabını sil, çıkış yap
+    if (u?.isAnonymous) {
+      for (const c of ['players', 'picks', 'reacts']) { try { await fb.fs.deleteDoc(fb.fs.doc(fs, c, u.uid)) } catch { } }
+      try { await u.delete() } catch { try { await fb.auth.signOut(auth) } catch { } }
+      toast('Misafir girişi kapatıldı. E-postayla ya da Google ile üye olabilirsin.');
+      return;
+    }
     stop();
     user = u; uid = u?.uid || null; owner = !!(u?.email && ADMIN_EMAIL && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     authState = u ? 'in' : 'out';
