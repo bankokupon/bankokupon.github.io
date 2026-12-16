@@ -387,6 +387,20 @@ body.noscroll{overflow:hidden}
 .bbb b{flex:1;min-width:0}
 .bbb .bbi{font-size:15px}
 .bbb .bbx{flex:none;background:#2a1700;color:#ffd23f;border-radius:99px;padding:3px 7px;font-size:13px;letter-spacing:0}
+/* bonus hafta içi maçı: kenarları yanıp dönen kart + alt/üst seçenekleri */
+@property --bang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.mr.isbonus{position:relative;isolation:isolate;margin:10px 8px;border-top:0;border-radius:16px;padding:10px 12px 12px;background:radial-gradient(120% 90% at 0 0,rgba(61,220,132,.16),transparent 60%),radial-gradient(120% 90% at 100% 100%,rgba(255,210,63,.14),transparent 60%),var(--surf2);animation:bglow 1.6s ease-in-out infinite}
+.mr.isbonus::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(from var(--bang),#ffd23f,#ff4d55,#b98cff,#3aa0ff,#3ddc84,#ffd23f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;animation:bspin 2.4s linear infinite;z-index:1}
+.mr.isbonus .op{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.mr.isbonus .op button{width:auto}
+.op button.ou small{font-size:11px;letter-spacing:.2px;text-transform:uppercase}
+.bnb{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0 0 4px;padding:6px 10px;border-radius:10px;background:linear-gradient(100deg,#3ddc84,#ffd23f 45%,#ff9f43 55%,#3ddc84);background-size:250% 100%;color:#06240f;font:800 14px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.3px;text-transform:uppercase;box-shadow:0 2px 14px rgba(61,220,132,.35);animation:bshine 3s linear infinite}
+.bnb b{flex:1;min-width:0}
+.bnb .bni{font-size:16px;animation:stp 1s ease-in-out infinite}
+.bnb .bnx{flex:none;background:#06240f;color:#3ddc84;border-radius:99px;padding:3px 8px;font-size:12.5px;letter-spacing:0}
+@keyframes bspin{to{--bang:360deg}}
+@keyframes bglow{0%,100%{box-shadow:0 0 10px rgba(255,210,63,.25),0 0 0 rgba(61,220,132,0)}50%{box-shadow:0 0 22px rgba(255,210,63,.6),0 0 40px rgba(61,220,132,.3)}}
+@keyframes bshine{to{background-position:-250% 0}}
 .mr.st-won{background:linear-gradient(90deg,rgba(34,209,122,.17),rgba(34,209,122,.04) 55%,transparent);box-shadow:inset 4px 0 0 var(--ok)}
 .mr.st-won .tr.w{color:#eafff3}
 .mr.st-lost{background:linear-gradient(90deg,rgba(255,90,95,.10),transparent 55%);box-shadow:inset 4px 0 0 var(--bad)}
@@ -680,6 +694,6 @@ body.noscroll{overflow:hidden}
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Haftanın hikâyesi"><div class="stb" id="stb"></div><button type="button" class="stx" data-stx aria-label="Kapat">×</button><button type="button" class="stp" data-stp aria-label="Önceki"></button><button type="button" class="stn" data-stn aria-label="Sonraki"></button><div class="stv" id="stv"></div></div>
 
-<script type="module" src="app.js?v=20261215-3"></script>
+<script type="module" src="app.js?v=20261216-1"></script>
 </body>
 </html>

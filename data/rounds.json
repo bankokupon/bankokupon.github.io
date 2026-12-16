@@ -3,7 +3,7 @@
   "rounds": {
     "h2026-12-18": {
       "title": "Hafta 1",
-      "label": "18–21 Aralık",
+      "label": "17–21 Aralık",
       "prizes": [
         "20 puan",
         "10 puan",
@@ -218,6 +218,27 @@
             "X": 3.75,
             "2": 3.5
           },
+          "res": null,
+          "score": ""
+        },
+        {
+          "id": "m16",
+          "lg": "Konferans Ligi",
+          "home": "Kızılyıldız",
+          "away": "Trabzonspor",
+          "ko": "2026-12-17T23:00:00+03:00",
+          "o": {
+            "1": 2.34,
+            "X": 3.46,
+            "2": 2.82,
+            "Ü2.5": 1.63,
+            "A2.5": 2.27,
+            "Ü3.5": 2.5,
+            "A3.5": 1.5,
+            "Ü4.5": 4.4,
+            "A4.5": 1.19
+          },
+          "bonus": true,
           "res": null,
           "score": ""
         }

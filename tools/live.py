@@ -35,7 +35,7 @@ def slim(e):
                                               for t in c.get('competitors', [])]}]}
 
 STOP = {'fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol'}
-ALIAS = {'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus'}
+ALIAS = {'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus', 'kizilyildiz': 'belgrade zvezda'}
 import re, unicodedata
 def norm(t):
     t = str(t or '').replace('I', 'ı').lower().replace('ı', 'i').replace('i̇', 'i')
@@ -46,7 +46,7 @@ def toks(t):
     for x in norm(t).split():
         if len(x) >= 3 and x not in STOP:
             out.add(x)
-            if x in ALIAS: out.add(ALIAS[x])
+            if x in ALIAS: out.update(ALIAS[x].split())
     return out
 def sim(a, names):
     A = toks(a); best = 0
