@@ -271,6 +271,9 @@ function daySum(ms, my) {
 }
 const FL = { G: 'galibiyet', B: 'beraberlik', M: 'mağlubiyet' };
 function tform(m, s) { const f = form[view]?.[m.id]?.[s]; if (!f) return ''; return `<i class="tf" title="Ligdeki son ${f.length} maç (eskiden yeniye): ${[...f].map(x => FL[x] || x).join(', ')}" aria-label="Son ${f.length} maç: ${[...f].filter(x => x === 'G').length} galibiyet">${[...f].map(x => `<u class="f${x}"></u>`).join('')}</i>` }
+const bonusOpen = new Set();
+const pkLab = o => isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : OPTS.includes(o) ? 'MS ' + o : o;
+function toggleBonus(id) { const k = view + ':' + id; if (bonusOpen.has(k)) bonusOpen.delete(k); else bonusOpen.add(k); render(); const el = $(`#list [data-bt="${id}"]`); if (el) el.focus({ preventScroll: true }) }
 function row(m, my, locked) {
   const go = started(m), pk = my[m.id], lock = go || locked, post = m.score === 'Ertelendi', ps = pickState(m, pk);
   const [ab, lc] = lga(m.lg);
@@ -280,6 +283,13 @@ function row(m, my, locked) {
   const ll = liveLabel(m.lv);
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
+  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
+  // bonus (hafta içi) maçı: varsayılan küçük kart, tıklanınca açılır
+  const bkey = view + ':' + m.id, bopen = m.bonus && bonusOpen.has(bkey);
+  if (m.bonus && !bopen) {
+    const pl = pk ? `${esc(pkLab(pk))} · ${num(m.o?.[pk])}` : ps === 'none' ? 'Tahmin yok' : lock ? 'Kapandı' : 'Tahmin yap';
+    return `<div class="mr isbonus mini${ps ? ' st-' + ps : ''}" data-bt="${esc(m.id)}" role="button" tabindex="0" aria-expanded="false" aria-label="Bonus maçı ${esc(m.home)} – ${esc(m.away)}: açmak için dokun"><div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnp${ps ? ' ' + ps : ''}">${pl}</span><span class="bnc" aria-hidden="true">▾</span></div>${tmh}</div>`;
+  }
   const btn = o => {
     const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : m.bonus && OPTS.includes(o) ? 'MS ' + o : o}</small><span>${num(m.o?.[o])}</span></button>`
@@ -302,9 +312,9 @@ function row(m, my, locked) {
       : ps === 'none' ? '<span class="stc void"><span>Tahmin yok</span></span>' : '';
     foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}${[...HTO, ...HF, ...XOPTS, ...CS].filter(o => c[o]).map(o => ` · ${isOU(o) ? o[0] + ' ' + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : o} %${pc(o)}`).join('')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
-  const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi maçı</b><span class="bnx">Tek seçim</span></div>` : '';
+  const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnx">Tek seçim</span><button type="button" class="bnc" data-bt="${esc(m.id)}" aria-expanded="true" aria-label="Bonus maçını küçült">▴</button></div>` : '';
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
-  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div><div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
+  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
 }
 
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
@@ -480,12 +490,14 @@ async function save() {
 const queue = () => { render(); clearTimeout(tmr); tmr = setTimeout(() => { tmr = null; save() }, 600) };
 
 $('#list').addEventListener('click', e => {
+  const t = e.target.closest('[data-bt]'); if (t) { toggleBonus(t.dataset.bt); return }
   const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return;
   const m = (rounds[view]?.matches || []).find(x => x.id === b.dataset.m); if (!m || started(m)) return;
   const w = { ...(mine[view] || {}) };
   if (w[m.id] === b.dataset.o) delete w[m.id]; else w[m.id] = b.dataset.o;
   mine = { ...mine, [view]: w }; queue();
 });
+$('#list').addEventListener('keydown', e => { const t = e.target.closest('.mini[data-bt]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleBonus(t.dataset.bt) } });
 $('#clr').addEventListener('click', () => {
   const w = { ...(mine[view] || {}) }; let n = 0;
   for (const m of rounds[view]?.matches || []) { if (!started(m) && w[m.id]) { delete w[m.id]; n++ } }
