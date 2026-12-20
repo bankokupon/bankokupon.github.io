@@ -238,7 +238,7 @@ function renderKupon() {
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} kazandı</b><b class="l">${sc.done - sc.ok} kaybetti</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -246,7 +246,10 @@ function renderKupon() {
   $('#clr').disabled = locked || !open;
   const groups = [];
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
-  L.innerHTML = groups.map(g => `<div class="day"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  const tdy = dayOf(new Date().toISOString());
+  const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pv(m, my[m.id]) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
+  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  syncDays();
   applySlip();
   renderRemind();
   tick();
@@ -267,7 +270,7 @@ function pickState(m, pk) {
 }
 function daySum(ms, my) {
   let w = 0, l = 0; for (const m of ms) { const p = pickState(m, my[m.id]); if (p === 'won') w++; else if (p === 'lost') l++ }
-  return w || l ? `<span class="dsum">${w ? `<b class="w">${ICK}${w} kazandı</b>` : ''}${l ? `<b class="l">${IX}${l} kaybetti</b>` : ''}</span>` : `<span>${ms.length} maç</span>`;
+  return w || l ? `<span class="dsum">${w ? `<b class="w">${ICK}${w} tuttu</b>` : ''}${l ? `<b class="l">${IX}${l} yattı</b>` : ''}</span>` : `<span>${ms.length} maç</span>`;
 }
 const FL = { G: 'galibiyet', B: 'beraberlik', M: 'mağlubiyet' };
 function tform(m, s) { const f = form[view]?.[m.id]?.[s]; if (!f) return ''; return `<i class="tf" title="Ligdeki son ${f.length} maç (eskiden yeniye): ${[...f].map(x => FL[x] || x).join(', ')}" aria-label="Son ${f.length} maç: ${[...f].filter(x => x === 'G').length} galibiyet">${[...f].map(x => `<u class="f${x}"></u>`).join('')}</i>` }
@@ -304,8 +307,8 @@ function row(m, my, locked) {
     const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
     const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) { const v = pickOf(id, view)[m.id]; c[v] = (c[v] || 0) + 1 }
     const pc = o => who.length ? Math.round(c[o] / who.length * 100) : 0;
-    const res = ps === 'won' ? `<span class="stc won">${ICK}<span>Kazandı</span><b>+${num(pv(m, pk))}</b>${COIN}</span>`
-      : ps === 'lost' ? `<span class="stc lost">${IX}<span>Kaybetti</span></span>`
+    const res = ps === 'won' ? `<span class="stc won" aria-label="Tuttu, +${num(pv(m, pk))} puan"><span>Tuttu</span><b>+${num(pv(m, pk))}</b></span>`
+      : ps === 'lost' ? `<span class="stc lost"><span>Yattı</span></span>`
       : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(pv(m, pk))}</b></span>`
       : ps === 'down' ? `<span class="stc down"><i></i><span>Tutmuyor</span></span>`
       : ps === 'void' ? '<span class="stc void"><span>Ertelendi</span></span>'
@@ -314,9 +317,24 @@ function row(m, my, locked) {
   }
   const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnx">Tek seçim</span><button type="button" class="bnc" data-bt="${esc(m.id)}" aria-expanded="true" aria-label="Bonus maçını küçült">▴</button></div>` : '';
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
-  return `<div class="mr${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
+  return `<div class="mr${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
 }
 
+function syncDays() {
+  const bs = $$('#list .dstr button'); if (!bs.length) return;
+  const lim = Math.max(($('.dstr')?.getBoundingClientRect().bottom || 120) + 24, innerHeight * .4); let cur = 0;
+  $$('#list .day').forEach((d, i) => { if (d.getBoundingClientRect().top <= lim) cur = i });
+  bs.forEach((b, i) => i === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  const b = bs[cur], n = b.parentElement; if (n.scrollWidth > n.clientWidth) n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2;
+}
+let dayLock = 0;
+addEventListener('scroll', () => { if (Date.now() > dayLock && tab === 'kupon') syncDays() }, { passive: true });
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.dstr button'); if (!b) return;
+  const d = $('#gun' + b.dataset.day); if (!d) return;
+  $$('.dstr button').forEach(x => x === b ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); dayLock = Date.now() + 900;
+  d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
 function applySlip() { $('#slip').hidden = !(tab === 'kupon' && !showW() && isReg() && rounds[view]) }
 
 function formOf(id) {
@@ -355,7 +373,7 @@ function renderLB() {
   const top = rows.filter(x => x.pts > 0).slice(0, 3);
   $('#pod').hidden = !top.length;
   $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${lvChip(x.id)} ${esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span>${coinPts(x.pts, 'pt')}</button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${lvChip(x.id)} ${x.id === uid && authState === 'in' ? `<span class="gap">${i ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span>${coinPts(x.pts, 'pt')}</button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderHof() {
@@ -515,7 +533,7 @@ function shareText() {
   return `Banko · ${r?.title || ''} kuponum (${nick(uid)})\n\n${lines.join('\n')}\n\nHepsi tutarsa ${num(maxPts())} puan\n${location.origin}${location.pathname}`;
 }
 async function shareImage() {
-  try { await Promise.all([document.fonts.load('800 60px "Barlow Condensed"'), document.fonts.load('600 30px Barlow')]) } catch { }
+  try { await Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('600 30px Archivo')]) } catch { }
   const ms = myMatches(), my = mine[view] || {}, r = rounds[view];
   const W = 1080, RH = 76, H = 250 + ms.length * RH + 190, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -523,31 +541,31 @@ async function shareImage() {
   g.fillStyle = 'rgba(255,255,255,.03)'; for (let x = 0; x < W; x += 96) g.fillRect(x, 0, 48, H);
   const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…' };
   g.textBaseline = 'alphabetic';
-  g.font = '800 92px "Barlow Condensed", sans-serif'; g.fillStyle = '#fff'; g.fillText('Ban', 60, 130); const bw = g.measureText('Ban').width; g.fillStyle = '#ffd23f'; g.fillText('ko', 60 + bw, 130);
-  g.font = '600 34px Barlow, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(fit(`${r?.title || ''} · ${r?.label || ''} · ${nick(uid)}`, W - 120), 60, 190);
+  g.font = '800 92px "Big Shoulders Display", sans-serif'; g.fillStyle = '#fff'; g.fillText('Ban', 60, 130); const bw = g.measureText('Ban').width; g.fillStyle = '#ffd23f'; g.fillText('ko', 60 + bw, 130);
+  g.font = '600 34px Archivo, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(fit(`${r?.title || ''} · ${r?.label || ''} · ${nick(uid)}`, W - 120), 60, 190);
   let y = 250;
   ms.forEach((m, i) => {
     if (i % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(40, y, W - 80, RH) }
     const [, lc] = lga(m.lg), ka = kitOf(m.home), kb = kitOf(m.away);
-    g.font = '700 28px "Barlow Condensed", sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(new Date(m.ko).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ }), 60, y + 47);
+    g.font = '700 28px "Big Shoulders Display", sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(new Date(m.ko).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ }), 60, y + 47);
     g.fillStyle = lc; g.fillRect(200, y + 22, 6, 32);
     const dot = (x, k) => { g.beginPath(); g.arc(x, y + RH / 2, 13, Math.PI / 2, Math.PI * 1.5); g.fillStyle = k.a; g.fill(); g.beginPath(); g.arc(x, y + RH / 2, 13, -Math.PI / 2, Math.PI / 2); g.fillStyle = k.b; g.fill() };
     dot(236, ka);
-    g.font = '600 32px Barlow, sans-serif'; g.fillStyle = '#fff';
+    g.font = '600 32px Archivo, sans-serif'; g.fillStyle = '#fff';
     const vs = fit(`${m.home} – ${m.away}`, 500); g.fillText(vs, 262, y + 49);
     dot(262 + g.measureText(vs).width + 26, kb);
     const v = my[m.id], bwid = 180, bx = W - 40 - bwid - 10;
     const fill = !v ? 'rgba(255,255,255,.08)' : hit(m, v) === false ? '#ff5a5f' : '#22d17a';
     g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(bx, y + 12, bwid, RH - 24, 14) : g.rect(bx, y + 12, bwid, RH - 24); g.fill();
-    g.fillStyle = !v ? '#93ab9d' : '#04190e'; g.font = '800 34px "Barlow Condensed", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = !v ? '#93ab9d' : '#04190e'; g.font = '800 34px "Big Shoulders Display", sans-serif'; g.textAlign = 'center';
     g.fillText(v ? `${v}  ·  ${num(m.o?.[v])}` : '—', bx + bwid / 2, y + 50); g.textAlign = 'left';
     y += RH;
   });
   y += 40;
   g.beginPath(); g.arc(90, y + 50, 34, 0, Math.PI * 2); const cg = g.createLinearGradient(56, y + 16, 124, y + 84); cg.addColorStop(0, '#fff1a8'); cg.addColorStop(.45, '#ffcc33'); cg.addColorStop(1, '#b8800f'); g.fillStyle = cg; g.fill(); g.lineWidth = 3; g.strokeStyle = '#8a5d06'; g.stroke();
-  g.font = '600 30px Barlow, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText('Hepsi tutarsa', 145, y + 38);
-  g.font = '800 54px "Barlow Condensed", sans-serif'; g.fillStyle = '#ffd23f'; g.fillText(`${num(maxPts())} puan`, 145, y + 92);
-  g.font = '700 30px Barlow, sans-serif'; g.fillStyle = '#93ab9d'; g.textAlign = 'right'; g.fillText('bankokupon.github.io', W - 60, y + 38); g.font = '600 24px Barlow, sans-serif'; g.fillText('Sen de katıl, tahminini yap', W - 60, y + 76); g.textAlign = 'left';
+  g.font = '600 30px Archivo, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText('Hepsi tutarsa', 145, y + 38);
+  g.font = '800 54px "Big Shoulders Display", sans-serif'; g.fillStyle = '#ffd23f'; g.fillText(`${num(maxPts())} puan`, 145, y + 92);
+  g.font = '700 30px Archivo, sans-serif'; g.fillStyle = '#93ab9d'; g.textAlign = 'right'; g.fillText('bankokupon.github.io', W - 60, y + 38); g.font = '600 24px Archivo, sans-serif'; g.fillText('Sen de katıl, tahminini yap', W - 60, y + 76); g.textAlign = 'left';
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 let shBlob = null, shUrl = null;
@@ -1044,20 +1062,20 @@ function maybeStory() {
 }
 async function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src }) }
 async function storyImage(rid) {
-  try { await Promise.all([document.fonts.load('800 60px "Barlow Condensed"'), document.fonts.load('600 30px Barlow')]) } catch { }
+  try { await Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('600 30px Archivo')]) } catch { }
   const d = storyData(rid), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0f5a35'); bg.addColorStop(.45, '#0a2a1a'); bg.addColorStop(1, '#05110b'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(255,255,255,.03)'; for (let x = 0; x < W; x += 120) g.fillRect(x, 0, 60, H);
   const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…' };
   const ctr = (t, y, f, col) => { g.font = f; g.fillStyle = col; g.textAlign = 'center'; g.fillText(fit(t, W - 120), W / 2, y); g.textAlign = 'left' };
-  g.font = '800 96px "Barlow Condensed", sans-serif'; const bw = g.measureText('Banko').width; g.fillStyle = '#fff'; g.fillText('Ban', (W - bw) / 2, 170); g.fillStyle = '#ffd23f'; g.fillText('ko', (W - bw) / 2 + g.measureText('Ban').width, 170);
-  ctr(`${d.r.title || ''} · ${d.r.label || ''}`, 240, '600 40px Barlow, sans-serif', '#cfe8d9');
-  ctr('Haftanın kürsüsü', 360, '800 64px "Barlow Condensed", sans-serif', '#ffe58a');
+  g.font = '800 96px "Big Shoulders Display", sans-serif'; const bw = g.measureText('Banko').width; g.fillStyle = '#fff'; g.fillText('Ban', (W - bw) / 2, 170); g.fillStyle = '#ffd23f'; g.fillText('ko', (W - bw) / 2 + g.measureText('Ban').width, 170);
+  ctr(`${d.r.title || ''} · ${d.r.label || ''}`, 240, '600 40px Archivo, sans-serif', '#cfe8d9');
+  ctr('Haftanın kürsüsü', 360, '800 64px "Big Shoulders Display", sans-serif', '#ffe58a');
   const face = async (id, x, y, s) => {
     const a = avOf(id), svg = a && AVSVG[a];
     const im = svg ? await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/var\(--kit,(#[0-9a-fA-F]{6})\)/, (_, o) => kitColor(pl(id).team) || o))) : null;
     g.save(); g.beginPath(); g.arc(x, y, s / 2, 0, Math.PI * 2); g.closePath(); g.clip();
-    if (im) g.drawImage(im, x - s / 2, y - s / 2, s, s); else { g.fillStyle = col(id); g.fillRect(x - s / 2, y - s / 2, s, s); g.fillStyle = '#fff'; g.font = `700 ${s * .46}px "Barlow Condensed", sans-serif`; g.textAlign = 'center'; g.fillText(nick(id).slice(0, 1).toLocaleUpperCase('tr'), x, y + s * .16); g.textAlign = 'left' }
+    if (im) g.drawImage(im, x - s / 2, y - s / 2, s, s); else { g.fillStyle = col(id); g.fillRect(x - s / 2, y - s / 2, s, s); g.fillStyle = '#fff'; g.font = `700 ${s * .46}px "Big Shoulders Display", sans-serif`; g.textAlign = 'center'; g.fillText(nick(id).slice(0, 1).toLocaleUpperCase('tr'), x, y + s * .16); g.textAlign = 'left' }
     g.restore();
   };
   const PX = [W / 2, W / 2 - 330, W / 2 + 330], PY = [560, 640, 680], PS = [230, 180, 170], MED = ['#ffd23f', '#d7dde0', '#d99559'];
@@ -1065,24 +1083,24 @@ async function storyImage(rid) {
     const x = d.top[i]; if (!x) continue;
     g.beginPath(); g.arc(PX[i], PY[i], PS[i] / 2 + 10, 0, Math.PI * 2); g.fillStyle = MED[i]; g.fill();
     await face(x.id, PX[i], PY[i], PS[i]);
-    g.textAlign = 'center'; g.font = '800 54px "Barlow Condensed", sans-serif'; g.fillStyle = '#fff'; g.fillText(fit(nick(x.id), 300), PX[i], PY[i] + PS[i] / 2 + 80);
-    g.font = '700 40px Barlow, sans-serif'; g.fillStyle = MED[i]; g.fillText(`${i + 1}. · ${num(x.pts)} puan`, PX[i], PY[i] + PS[i] / 2 + 132); g.textAlign = 'left';
+    g.textAlign = 'center'; g.font = '800 54px "Big Shoulders Display", sans-serif'; g.fillStyle = '#fff'; g.fillText(fit(nick(x.id), 300), PX[i], PY[i] + PS[i] / 2 + 80);
+    g.font = '700 40px Archivo, sans-serif'; g.fillStyle = MED[i]; g.fillText(`${i + 1}. · ${num(x.pts)} puan`, PX[i], PY[i] + PS[i] / 2 + 132); g.textAlign = 'left';
   }
-  if (!d.top.length) ctr('Bu hafta kimse puan alamadı', 640, '700 48px Barlow, sans-serif', '#fff');
+  if (!d.top.length) ctr('Bu hafta kimse puan alamadı', 640, '700 48px Archivo, sans-serif', '#fff');
   let y = 1010;
   const card = (title, body, sub, accent) => {
     g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.roundRect ? g.roundRect(70, y, W - 140, 230, 28) : g.rect(70, y, W - 140, 230); g.fill();
     g.fillStyle = accent; g.fillRect(70, y + 30, 8, 170);
-    g.font = '700 36px Barlow, sans-serif'; g.fillStyle = '#93ab9d'; g.fillText(title, 112, y + 66);
-    g.font = '800 62px "Barlow Condensed", sans-serif'; g.fillStyle = '#fff'; g.fillText(fit(body, W - 240), 112, y + 140);
-    g.font = '600 36px Barlow, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(fit(sub, W - 240), 112, y + 196);
+    g.font = '700 36px Archivo, sans-serif'; g.fillStyle = '#93ab9d'; g.fillText(title, 112, y + 66);
+    g.font = '800 62px "Big Shoulders Display", sans-serif'; g.fillStyle = '#fff'; g.fillText(fit(body, W - 240), 112, y + 140);
+    g.font = '600 36px Archivo, sans-serif'; g.fillStyle = '#cfe8d9'; g.fillText(fit(sub, W - 240), 112, y + 196);
     y += 270;
   };
   if (d.sp) card('Haftanın sürprizi', `${num(d.sp.o)} oranı bildi: ${d.sp.who.map(nick).join(', ')}`, `${d.sp.m.home} ${d.sp.m.score || ''} ${d.sp.m.away}`, '#ffd23f');
   if (d.bb) card('🔥 Bu boku ben bilirim maçı', d.bbWho.length ? `Bilen: ${d.bbWho.map(nick).join(', ')}` : 'Kimse bilemedi 🤡', `${d.bb.home} ${d.bb.score || ''} ${d.bb.away}`, '#ff9f43');
   if (isReg() && Object.keys(pickOf(uid, rid)).length) { const sc = score(d.r, pickOf(uid, rid)), rk = weekRank(rid, uid); card(`${nick(uid)} bu hafta`, `${num(sc.pts)} puan · ${rk ? rk + '. sıra' : 'sıralamada yok'}`, `${sc.ok}/${sc.done} doğru tahmin`, '#22d17a') }
-  ctr('bankokupon.github.io', H - 110, '700 40px Barlow, sans-serif', '#93ab9d');
-  ctr('Sen de katıl, haftaya kürsüye çık.', H - 60, '600 32px Barlow, sans-serif', '#6f857a');
+  ctr('bankokupon.github.io', H - 110, '700 40px Archivo, sans-serif', '#93ab9d');
+  ctr('Sen de katıl, haftaya kürsüye çık.', H - 60, '600 32px Archivo, sans-serif', '#6f857a');
   return new Promise(res => { try { c.toBlob(res, 'image/png') } catch { res(null) } });
 }
 window.bankoDemo = { goal: showGoal, confetti, story: openStory };
