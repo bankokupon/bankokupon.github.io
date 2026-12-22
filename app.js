@@ -118,7 +118,7 @@ const hasJ = (m, p) => !!p && p[JK] === m.id, pp = (m, p) => pv(m, p?.[m.id], ha
 // BARAJ: haftanın normal maçlarında (bonus hariç) 7 ve altı doğru → o hafta normal maçlardan 0 puan.
 // Bonus hafta içi maçı baraja girmez, puanı her durumda ayrı sayılır. Ertelenen maç hesaba girmez.
 // Baraj, 8'e ulaşmak artık imkânsız olunca (ya da hafta bitince) uygulanır; o zamana kadar puan geçici görünür.
-const BARAJ = 8;
+const BARAJ = 8, barOf = r => +r?.baraj || BARAJ; // haftaya özel baraj: rounds.json'da "baraj" alanı
 const score = (r, p) => {
   let reg = 0, bon = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0;
   for (const m of r?.matches || []) {
@@ -128,8 +128,8 @@ const score = (r, p) => {
     done++;
     if (h) { ok++; if (m.bonus) bon += pp(m, p); else { rok++; reg += pp(m, p) } }
   }
-  const burned = cnt >= BARAJ && rok + left < BARAJ;
-  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, burned, safe: rok >= BARAJ, lost: burned ? Math.round(reg * 100) / 100 : 0 };
+  const bar = barOf(r), burned = cnt >= bar && rok + left < bar;
+  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, burned, safe: rok >= bar, lost: burned ? Math.round(reg * 100) / 100 : 0 };
 };
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
@@ -256,7 +256,7 @@ function renderKupon() {
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${barOf(r)}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${barOf(r)}</b></span>` : `<span class="brj">Baraj <b>${barOf(r)}</b> doğru</span>`}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`;
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -459,7 +459,7 @@ function renderLB() {
   $('#lvs').textContent = liveM.length ? `Canlı: ${liveM.map(m => `${m.home} ${m.score} ${m.away}`).join(', ')}. Puanlar maç bitince kesinleşir.` : lbMode === 'w' ? 'Seçili haftanın puanları. Maç oynanırken sıralama canlı değişir.' : 'Bütün haftaların ve ödüllerin toplamı.';
   const chs = lbMode === 'w' ? rows.filter(x => x.ch) : [];
   $('#chb').hidden = !chs.length;
-  $('#chb').innerHTML = chs.length ? `<h3>Haftanın futbol cahilleri</h3><p>Barajı (en az ${BARAJ} doğru) geçemediler, bu haftanın maçlarından puan yok.</p><div class="chg">${chs.map(x => `<button type="button" data-u="${esc(x.id)}">${avatar(x.id, 30)}<b>${esc(nick(x.id))}</b><span>${score(rounds[view], pickOf(x.id, view)).rok} doğru</span></button>`).join('')}</div>` : '';
+  $('#chb').innerHTML = chs.length ? `<h3>Haftanın futbol cahilleri</h3><p>Barajı (en az ${barOf(rounds[view])} doğru) geçemediler, bu haftanın maçlarından puan yok.</p><div class="chg">${chs.map(x => `<button type="button" data-u="${esc(x.id)}">${avatar(x.id, 30)}<b>${esc(nick(x.id))}</b><span>${score(rounds[view], pickOf(x.id, view)).rok} doğru</span></button>`).join('')}</div>` : '';
   const top = rows.filter(x => x.pts > 0).slice(0, 3);
   $('#pod').hidden = !top.length;
   $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
@@ -535,7 +535,7 @@ function weekHistory(id, self) {
   const sc = score(r, pk), rk = weekRank(rid, id), aw = weekAwards(rid)[id];
   const lost = ms.filter(m => hit(m, pk[m.id]) === false).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
   const chips = `<div class="wkc" role="tablist">${ids.map(x => `<button type="button" data-pw="${esc(x)}" aria-pressed="${x === rid}">${esc(rounds[x].title || x)}<small>${esc(rounds[x].label || '')}</small></button>`).join('')}</div>`;
-  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.rok}/${BARAJ})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.ok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
+  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.rok}/${barOf(r)})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.ok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
   let vs = '';
   if (h2h) {
     const me = score(r, my), oth = sc.pts, mp = me.pts;
@@ -1154,7 +1154,7 @@ function slides(rid) {
   const d = storyData(rid), S = [], me = isReg() && Object.keys(pickOf(uid, rid)).length;
   S.push({ c: 's-cover', h: `<small>${esc(d.r.label || '')}</small><h2>${esc(d.r.title || '')} bitti.</h2><p>${d.ms.length} maç, ${d.played} oyuncu. Bakalım kim ne yaptı.</p><span class="tap">Devam etmek için dokun</span>` });
   S.push({ c: 's-pod', cf: true, h: d.top.length ? `<small>Haftanın kürsüsü</small><div class="spod">${[1, 0, 2].map(i => { const x = d.top[i]; if (!x) return '<div></div>'; const pz = d.aw[x.id]?.prize; return `<div class="sp${i + 1}">${avatar(x.id, i ? 64 : 88)}<b>${esc(nick(x.id))}</b><span>${num(x.pts)} puan</span>${pz ? `<em>+${fmtP(pz)} ödül</em>` : ''}<i>${i + 1}</i></div>` }).join('')}</div><p>${esc(nick(d.top[0].id))} haftayı ${d.top[0].ok} doğruyla kazandı.</p>` : `<small>Haftanın kürsüsü</small><h2>Bu hafta kimse puan alamadı.</h2>` });
-  const ch = cahils(rid); if (ch.length) S.push({ c: 's-ch', h: `<small>Haftanın futbol cahilleri</small><h2>🤡 ${ch.length} kişi barajın altında</h2><p>${BARAJ} doğruya ulaşamadılar, haftanın maçlarından puan alamadılar.</p><div class="swho">${who(ch)}</div>` });
+  const ch = cahils(rid); if (ch.length) S.push({ c: 's-ch', h: `<small>Haftanın futbol cahilleri</small><h2>🤡 ${ch.length} kişi barajın altında</h2><p>${barOf(d.r)} doğruya ulaşamadılar, haftanın maçlarından puan alamadılar.</p><div class="swho">${who(ch)}</div>` });
   if (d.sp) S.push({ c: 's-sur', h: `<small>Haftanın sürprizi</small><div class="big">${num(d.sp.o)}</div><h3>${esc(d.sp.m.home)} ${esc(d.sp.m.score || '')} ${esc(d.sp.m.away)}</h3><p>${!OPTS.includes(d.sp.v) ? esc(optName(d.sp.v)) + ' tuttu' : 'Sonuç ' + esc(d.sp.m.res) + ' oldu'}. Bunu bilen${d.sp.who.length > 1 ? 'ler' : ''}:</p><div class="swho">${who(d.sp.who)}</div>` });
   if (d.bb) S.push({ c: 's-bbb', h: `<small>🔥 Bu boku ben bilirim maçı</small><h3>${esc(d.bb.home)} ${esc(d.bb.score || '–')} ${esc(d.bb.away)}</h3>${!d.bb.res ? '<p>Bu maç sonuçlanmadı.</p>' : d.bbWho.length ? `<p>Bildi, ×1,5 puanı kaptı:</p><div class="swho">${who(d.bbWho)}</div>` : '<h2>Kimse bilemedi 🤡</h2>'}` });
   if (me) {
