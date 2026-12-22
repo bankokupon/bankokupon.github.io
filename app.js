@@ -392,7 +392,7 @@ function rowTools(m, my, go, locked, extra) {
     if (!locked && my[m.id]) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : jm && started(jm) ? '' : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
   }
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
-  const lc = last ? `<button type="button" class="cmp" data-cm="${esc(m.id)}"><b>${esc(nick(last.u))}</b><span>${esc(last.t)}</span></button>` : '';
+  const lc = last ? `<button type="button" class="cmp" data-cm="${esc(m.id)}"><b>${esc(nick(last.u))}</b><span>${atTags(last)}${esc(last.t)}</span></button>` : '';
   const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
   return jl + ins + bar + lc + str;
 }
@@ -569,7 +569,7 @@ function applyTab() {
   applySlip();
 }
 
-function render() { renderTop(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); maybeStory() }
+function render() { renderTop(); drawTags(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); maybeStory() }
 
 const TABS = ['kupon', 'siralama', 'haftalar', 'profil', 'kurallar', 'yonetim'];
 function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
@@ -1098,9 +1098,9 @@ function onReacts(s) {
   const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if (k.endsWith('|' + uid)) mineNow.add(`${u}|${k}|${e}`);
   if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
   rSeen = mineNow; renderProfile();
-  const cm = new Map(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, l] of Object.entries(d.c || {})) for (const x of l || []) cm.set(`${u}|${k}|${x.at}`, x.t);
-  if (cSeen) { const f = [...cm.keys()].filter(k => !cSeen.has(k)); if (f.length) { const k = f[f.length - 1], [u, rid, mid] = k.split('|'), m = rounds[rid]?.matches?.find(x => x.id === mid); if (m && players[u] && !(cmAt && cmAt.rid === rid && cmAt.mid === mid)) toast(`${nick(u)}, ${m.home} – ${m.away}: "${cm.get(k)}"`) } }
-  cSeen = new Set(cm.keys()); renderKupon(); drawCm();
+  const cm = new Map(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, l] of Object.entries(d.c || {})) for (const x of l || []) cm.set(`${u}|${k}|${x.at}`, x);
+  if (cSeen) { const f = [...cm.keys()].filter(k => !cSeen.has(k)); if (f.length) { const me = f.filter(k => (cm.get(k).to || []).includes(uid)), k = me[me.length - 1] || f[f.length - 1], [u, rid, mid] = k.split('|'), m = rounds[rid]?.matches?.find(x => x.id === mid); if (m && players[u] && !(cmAt && cmAt.rid === rid && cmAt.mid === mid)) { const x = cm.get(k); toast(me.length ? `${nick(u)} sana laf attı: "${x.t}"` : `${nick(u)}, ${m.home} – ${m.away}: "${x.t}"`); if (me.length) { buzz([40, 60, 40]); if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') notify(`${nick(u)} sana laf attı`, `${m.home} – ${m.away}: ${x.t}`) } } } }
+  cSeen = new Set(cm.keys()); renderKupon(); drawTags(); drawCm();
 }
 
 /* ===================== laf atma (maç yorumları) ===================== */
@@ -1110,33 +1110,65 @@ function cmOn(rid, mid) {
   const k = cKey(rid, mid), out = [], hid = new Set(cfg.hidC || []);
   for (const u of new Set([...Object.keys(reacts), uid].filter(Boolean))) {
     if (!players[u]) continue; const l = (u === uid ? myC : reacts[u]?.c || {})[k];
-    for (const x of Array.isArray(l) ? l : []) if (x?.t && !hid.has(`${u}|${k}|${x.at}`)) out.push({ u, t: String(x.t).slice(0, CM_MAX), at: +x.at || 0 });
+    for (const x of Array.isArray(l) ? l : []) if (x?.t && !hid.has(`${u}|${k}|${x.at}`)) out.push({ u, t: String(x.t).slice(0, CM_MAX), at: +x.at || 0, to: (Array.isArray(x.to) ? x.to : []).filter(id => players[id]) });
   }
   return out.sort((a, b) => a.at - b.at);
 }
+// etiketleme: lafın "to" alanında etiketlenen oyuncuların kimliği durur
+let cmTo = [];
+const atTags = x => x.to.map(id => `<b class="at${id === uid ? ' me' : ''}">@${esc(nick(id))}</b> `).join('');
+const seenTags = () => { try { return new Set(JSON.parse(lsGet('bk_tag_' + uid) || '[]')) } catch { return new Set() } };
+const tagKey = x => `${x.u}|${x.rid}|${x.mid}|${x.at}`;
+function myTags() {
+  if (!isReg() || !rOk) return []; const seen = seenTags(), out = [];
+  for (const [rid, r] of Object.entries(rounds)) for (const m of r.matches || []) for (const x of cmOn(rid, m.id)) if (x.u !== uid && x.to.includes(uid)) { const y = { ...x, rid, mid: m.id, m }; if (!seen.has(tagKey(y))) out.push(y) }
+  return out.sort((a, b) => b.at - a.at);
+}
+function drawTags() {
+  const l = myTags(), el = $('#tgb'); el.hidden = !l.length; if (!l.length) { el.innerHTML = ''; return }
+  const x = l[0]; el.innerHTML = `<button type="button" data-tg="${esc(x.rid)}|${esc(x.mid)}">${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} sana laf attı</b><small>${esc(x.m.home)} – ${esc(x.m.away)}: ${esc(x.t)}</small></span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}</button>`;
+}
+function readTags(rid, mid) {
+  const l = myTags().filter(x => x.rid === rid && x.mid === mid); if (!l.length) return;
+  lsSet('bk_tag_' + uid, JSON.stringify([...seenTags(), ...l.map(tagKey)].slice(-300))); drawTags();
+}
+$('#tgb').addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (b) openCm(...b.dataset.tg.split('|')) });
+function drawWho() {
+  const q = (/(?:^|\s)@([^@]*)$/.exec($('#cmi').value) || [])[1], fq = lk(q || '');
+  const ids = Object.keys(players).filter(id => id !== uid && (cmTo.includes(id) || !fq || lk(nick(id)).includes(fq))).sort((a, b) => nick(a).localeCompare(nick(b), 'tr'));
+  $('#cmw').hidden = !ids.length && !fq;
+  $('#cmwl').innerHTML = ids.map(id => `<button type="button" data-to="${esc(id)}" aria-pressed="${cmTo.includes(id)}">${avatar(id, 28)}<span>${esc(nick(id))}</span></button>`).join('') || '<span class="mut">Bu isimde oyuncu yok.</span>';
+}
+$('#cmwl').addEventListener('click', e => {
+  const b = e.target.closest('[data-to]'); if (!b) return; const id = b.dataset.to, i = $('#cmi');
+  cmTo = cmTo.includes(id) ? cmTo.filter(x => x !== id) : [...cmTo, id];
+  i.value = i.value.replace(/(^|\s)@[^@]*$/, '$1'); cmLeft(); const sc = $('#cmwl').scrollLeft; drawWho(); $('#cmwl').scrollLeft = sc; i.focus();
+});
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' sa önce' : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: TZ }) };
-function openCm(rid, mid) { cmAt = { rid, mid }; $('#cmi').value = ''; $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
+function openCm(rid, mid) { cmAt = { rid, mid }; cmTo = []; $('#cmi').value = ''; drawWho(); $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); readTags(rid, mid); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
 function cmLeft() { $('#cmn').textContent = `${$('#cmi').value.length}/${CM_MAX}` }
 function drawCm() {
   if (!cmAt || $('#cmm').hidden) return;
   const m = rounds[cmAt.rid]?.matches?.find(x => x.id === cmAt.mid); if (!m) return;
   const l = cmOn(cmAt.rid, cmAt.mid), box = $('#cml');
   $('#cmh').textContent = `${m.home} – ${m.away}`;
-  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.u === uid ? ' me' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span>${esc(x.t)}</span></div>${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
+  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.to.includes(uid) ? ' tome' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span>${atTags(x)}${esc(x.t)}</span></div>${x.u !== uid && isReg() ? `<button type="button" data-re="${esc(x.u)}">Cevapla</button>` : ''}${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
   if (box.dataset.n !== String(l.length)) { box.dataset.n = l.length; box.scrollTop = box.scrollHeight }
-  $('#cmf').hidden = !isReg(); $('#cmo').hidden = isReg();
+  if (document.visibilityState === 'visible') readTags(cmAt.rid, cmAt.mid);
+  $('#cmf').hidden = !isReg(); if (!isReg()) $('#cmw').hidden = true; $('#cmo').hidden = isReg();
 }
-$('#cmi').addEventListener('input', cmLeft);
+$('#cmi').addEventListener('input', () => { cmLeft(); drawWho() });
 $('#cmf').addEventListener('submit', async e => {
   e.preventDefault(); if (!isReg() || !cmAt || cBusy) return;
   const t = $('#cmi').value.trim().replace(/\s+/g, ' ').slice(0, CM_MAX), k = cKey(cmAt.rid, cmAt.mid); if (!t) return;
   if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return }
   const old = myC, l = myC[k] || []; if (l.length >= CM_PER) { toast(`Bir maça en fazla ${CM_PER} laf atabilirsin. Birini silip yenisini yaz.`); return }
-  cBusy = true; myC = { ...myC, [k]: [...l, { t, at: Date.now() }] }; $('#cmi').value = ''; cmLeft(); drawCm();
-  if (!await saveReacts()) { myC = old; $('#cmi').value = t; cmLeft() }
+  cBusy = true; myC = { ...myC, [k]: [...l, { t, at: Date.now(), ...(cmTo.length ? { to: cmTo } : {}) }] }; const to = cmTo; cmTo = []; $('#cmi').value = ''; cmLeft(); drawWho(); drawCm();
+  if (!await saveReacts()) { myC = old; cmTo = to; $('#cmi').value = t; cmLeft(); drawWho() }
   cBusy = false; drawCm(); renderKupon();
 });
 $('#cml').addEventListener('click', async e => {
+  const re = e.target.closest('[data-re]'); if (re) { if (!cmTo.includes(re.dataset.re)) cmTo = [...cmTo, re.dataset.re]; drawWho(); $('#cmwl [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('#cmi').focus(); return }
   const b = e.target.closest('[data-cmx]'); if (!b || !cmAt || cBusy) return; const k = cKey(cmAt.rid, cmAt.mid), u = b.dataset.cmx, at = +b.dataset.at;
   if (u === uid) {
     const old = myC, l = (myC[k] || []).filter(x => x.at !== at); cBusy = true; myC = { ...myC }; if (l.length) myC[k] = l; else delete myC[k];
