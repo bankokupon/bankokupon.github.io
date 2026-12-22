@@ -464,6 +464,7 @@ body.noscroll{overflow:hidden}
 <div class="tools"><select id="rsel" aria-label="Hafta seç"></select><span class="sp"></span><button type="button" class="ghost ic" id="remind" aria-label="Hatırlatma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Hatırlat</span></button><button type="button" class="ghost ic" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Paylaş</span></button><button type="button" class="ghost" id="clr">Temizle</button></div>
 <div class="rem" id="rem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span></span></div>
 <div class="note" id="note" hidden><span>Tahmin yapmak için önce takma adınla oyuna katıl.</span><button type="button" class="btn" id="tojoin">Katıl</button></div>
+<div id="brb"></div>
 <div id="list"></div>
 </div>
 <div class="slip" id="slip" hidden><span class="ct" id="sct">0/10</span><div><b>Kuponun</b><small id="sst"></small></div><span class="sp"></span><div class="mx"><small>Hepsi tutarsa</small><b id="smx">0,00</b></div></div>
@@ -501,6 +502,7 @@ body.noscroll{overflow:hidden}
 <div class="ph"><h2>Canlı Liderlik Tablosu</h2><div class="seg"><button type="button" data-s="w" aria-pressed="true">Haftalık</button><button type="button" data-s="a" aria-pressed="false">Sezon geneli</button></div></div>
 <p class="lvs" id="lvs" aria-live="polite"></p>
 <div class="tools" id="lbt"><select id="lsel" aria-label="Hafta seç"></select></div>
+<div id="brl"></div>
 <div class="prz" id="prz"></div>
 <div class="pod" id="pod"></div>
 <div class="lb" id="lb"></div>
@@ -631,7 +633,7 @@ body.noscroll{overflow:hidden}
 <div class="rc">
 <div class="rcard"><h3>Kupon</h3><p>Her hafta 10-15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Maçın altındaki <b>+ oran</b> düğmesi diğer seçenekleri açar: alt/üst, karşılıklı gol, ilk yarı, ilk yarı/maç sonu ve skor. Her maça tek seçim yapılır. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
-<div class="rcard"><h3>Baraj</h3><p>Barajın altında kalırsan o haftanın maçlarından <b>0 puan</b> alırsın. 15 maçlık haftada en az <b>8 doğru</b> gerekir. Maç sayısı az olan haftada baraj da düşer: 10 maçlık 2. haftada en az <b>5 doğru</b>. Haftanın barajı kuponun üstünde yazar ("Baraj 3/5" gibi); ulaşman imkânsız hale gelince puanın sıfırlanır. Ertelenen maç sayılmaz. ⚡ Bonus hafta içi maçı baraja girmez; onu bilirsen puanı her durumda ayrıca eklenir.</p></div>
+<div class="rcard"><h3>Baraj</h3><p>Barajın altında kalırsan o haftanın maçlarından <b>0 puan</b> alırsın. 15 maçlık haftada en az <b>8 doğru</b> gerekir. Maç sayısı az olan haftada baraj da düşer: 10 maçlık 2. haftada en az <b>5 doğru</b>. Haftanın barajı kuponun ve haftalık tablonun üstünde yazar; ulaşman imkânsız hale gelince puanın sıfırlanır. Ertelenen maç sayılmaz. ⚡ Bonus hafta içi maçı baraja girmez; onu bilirsen puanı her durumda ayrıca eklenir.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
 <div class="rcard bbr"><h3>2x Joker</h3><p>Her hafta <b>tek bir maça</b> 2x Joker koyabilirsin. O maçı bilirsen alacağın puan <b>ikiye katlanır</b>; bilemezsen o maçtan puan yok. Hangi seçimi yaptığın fark etmez: skoru 10,50 oranla bilirsen 21,00 puan. 🔥 maçında ikisi birden işler (×1,5 ve ×2). Joker'i, koyduğun maç başlayana kadar başka maça taşıyabilirsin. Kullanmadığın joker sonraki haftaya kalmaz.</p></div>
 <div class="rcard"><h3>Futbol cahilleri</h3><p>Haftayı oynayıp barajın altında kalan herkes otomatik olarak <b>🤡 Futbol cahili</b> olur. İsmi haftalık tabloda, Haftalar sekmesinde ve haftanın hikâyesinde görünür; profilindeki etiket, sonraki hafta bitince barajı geçerse kalkar.</p></div>
@@ -835,6 +837,11 @@ body{font-family:Archivo,system-ui,sans-serif}
 .cme{margin:auto;text-align:center}
 .cmf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.cmf input{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}.cmf small{color:var(--mut);font-size:12px}
 @media(max-width:560px){#cmm{place-items:end center;padding:0}.cmb{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+.brs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:12px 16px 12px 12px;border-radius:6px;background:var(--acc);color:#1B211D}
+.brs .bn2{display:grid;place-items:center;width:58px;height:58px;border-radius:4px;background:#1B211D;color:var(--acc);font:800 42px/1 "Big Shoulders Display",sans-serif}
+.brs strong{font:800 24px/1.1 "Big Shoulders Display",sans-serif}.brs p{margin:2px 0 0;font-size:14.5px;line-height:1.4}
+.brs .bs{display:inline-block;margin-top:7px;padding:4px 9px;border-radius:4px;background:#1B211D;color:#fff;font-weight:600;font-size:13.5px}.brs .bs.ok{background:#14593A}.brs .bs.no{background:#8C1D18}
+.dstr button{flex:1 0 auto;min-width:74px;padding-inline:9px}
 /* canlı tablo ve futbol cahilleri */
 .lvs{margin:-6px 0 14px;color:var(--mut);font-size:14.5px}.lvs.on{color:#FFC9C9}.lvs.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite}
 .lvp{font:700 12px/1 Archivo,sans-serif;color:#C62828;white-space:nowrap}
@@ -847,6 +854,6 @@ body{font-family:Archivo,system-ui,sans-serif}
 .nk small{line-height:1.7}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 </style>
-<script type="module" src="app.js?v=20261222-3"></script>
+<script type="module" src="app.js?v=20261222-4"></script>
 </body>
 </html>

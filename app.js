@@ -241,6 +241,12 @@ function renderWelcome() {
   $('#gbtn').hidden = !GOOGLE_ON; $('.or').hidden = !GOOGLE_ON;
 }
 
+// haftanın barajı: kuponun ve haftalık tablonun üstünde herkese açık şerit
+function barHtml(r, sc) {
+  const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
+  const st = !sc ? '' : sc.burned ? `<span class="bs no">Baraj altında kaldın${sc.lost ? `, ${num(sc.lost)} puan yandı` : ''}</span>` : sc.safe ? `<span class="bs ok">Barajı geçtin, ${sc.rok} doğru</span>` : sc.done ? `<span class="bs">Şu an ${sc.rok}/${b} doğru</span>` : '';
+  return `<div class="brs"><b class="bn2">${b}</b><div><strong>${r === rounds[curId()] ? 'Bu haftanın' : 'Haftanın'} barajı ${b} doğru</strong><p>${n} maçta ${b} doğruyu bulamayan 0 puan alır, futbol cahili olur.</p>${st}</div></div>`;
+}
 function renderKupon() {
   kitN = 0;
   const L = $('#list'), r = rounds[view];
@@ -256,7 +262,8 @@ function renderKupon() {
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${barOf(r)}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${barOf(r)}</b></span>` : `<span class="brj">Baraj <b>${barOf(r)}</b> doğru</span>`}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`;
+  $('#brb').innerHTML = barHtml(r, isReg() ? sc : null);
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -265,7 +272,7 @@ function renderKupon() {
   const groups = [];
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
   const tdy = dayOf(new Date().toISOString());
-  const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
+  const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   syncDays();
   applySlip();
@@ -457,6 +464,7 @@ function renderLB() {
   const liveM = Object.values(rounds).flatMap(inPlay);
   $('#lvs').className = 'lvs' + (liveM.length ? ' on' : '');
   $('#lvs').textContent = liveM.length ? `Canlı: ${liveM.map(m => `${m.home} ${m.score} ${m.away}`).join(', ')}. Puanlar maç bitince kesinleşir.` : lbMode === 'w' ? 'Seçili haftanın puanları. Maç oynanırken sıralama canlı değişir.' : 'Bütün haftaların ve ödüllerin toplamı.';
+  $('#brl').innerHTML = lbMode === 'w' && rounds[view] ? barHtml(rounds[view], null) : '';
   const chs = lbMode === 'w' ? rows.filter(x => x.ch) : [];
   $('#chb').hidden = !chs.length;
   $('#chb').innerHTML = chs.length ? `<h3>Haftanın futbol cahilleri</h3><p>Barajı (en az ${barOf(rounds[view])} doğru) geçemediler, bu haftanın maçlarından puan yok.</p><div class="chg">${chs.map(x => `<button type="button" data-u="${esc(x.id)}">${avatar(x.id, 30)}<b>${esc(nick(x.id))}</b><span>${score(rounds[view], pickOf(x.id, view)).rok} doğru</span></button>`).join('')}</div>` : '';
