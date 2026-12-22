@@ -25,13 +25,15 @@ const r3 = (h, a) => h > a ? '1' : h < a ? '2' : 'X';
 const sc2 = s => { const g = /^(\d+)\s*-\s*(\d+)$/.exec(s || ''); return g ? [+g[1], +g[2]] : null };
 const htOf = m => { const g = sc2(m?.ht); return g ? r3(...g) : null };
 const CSH = ['1-0', '2-0', '2-1', '3-0', '3-1', '3-2'], CSD = ['0-0', '1-1', '2-2', '3-3'], CSA = ['0-1', '0-2', '1-2', '0-3', '1-3', '2-3'], CS = [...CSH, ...CSD, ...CSA, 'Diğer'];
-const optsOf = m => m?.bonus ? [...OPTS, ...HTO, ...HF, ...XOPTS, ...CS].filter(o => OPTS.includes(o) || m.o?.[o]) : OPTS;
+const KG = ['KGV', 'KGY'], isKG = v => KG.includes(v), kgHit = (v, h, a) => (h > 0 && a > 0) === (v === 'KGV');
+// her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
+const optsOf = m => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS].filter(o => OPTS.includes(o) || m?.o?.[o]);
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
-const optName = o => isHT(o) ? `İlk yarı ${o.slice(2)}` : isHF(o) ? `İY/MS ${o}` : o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
+const optName = o => isKG(o) ? (o === 'KGV' ? 'Karşılıklı gol var' : 'Karşılıklı gol yok') : isHT(o) ? `İlk yarı ${o.slice(2)}` : isHF(o) ? `İY/MS ${o}` : o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
 // tahmin tuttu mu: true / false, sonuç yoksa null
-const hit = (m, v) => { if (!v || !m?.res) return null; if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
+const hit = (m, v) => { if (!v || !m?.res) return null; if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v) && !isKG(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isKG(v) ? kgHit(v, +g[1], +g[2]) : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
 const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Alanyaspor', 'Amed SFK', 'Başakşehir', 'Çaykur Rizespor', 'Çorum FK', 'Erzurumspor FK', 'Eyüpspor', 'Gaziantep FK', 'Gençlerbirliği', 'Göztepe', 'Kasımpaşa', 'Kocaelispor', 'Konyaspor', 'Samsunspor', 'Diğer'];
 const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
@@ -106,8 +108,13 @@ function merge() {
   rounds = o;
 }
 const curId = () => { const ids = Object.keys(rounds).sort(); return current && rounds[current] ? current : (ids[ids.length - 1] || null) };
-const pickOf = (id, rid) => id === uid ? (mine[rid] || {}) : (picks[id]?.r?.[rid] || {});
-const BBB = 1.5, mult = m => m?.bbb ? BBB : 1, pv = (m, v) => Math.round((+m?.o?.[v] || 0) * mult(m) * 100) / 100;
+// 2x Joker: haftada tek maç; seçilen maçın kimliği tahmin nesnesine JK anahtarıyla eklenir
+const JK = Symbol('joker');
+let myJ = {};
+const withJ = (p, j) => { const o = { ...(p || {}) }; if (j && o[j]) o[JK] = j; return o };
+const pickOf = (id, rid) => id === uid ? withJ(mine[rid], myJ[rid]) : withJ(picks[id]?.r?.[rid], picks[id]?.j?.[rid]);
+const BBB = 1.5, mult = m => m?.bbb ? BBB : 1, pv = (m, v, j) => Math.round((+m?.o?.[v] || 0) * mult(m) * (j ? 2 : 1) * 100) / 100;
+const hasJ = (m, p) => !!p && p[JK] === m.id, pp = (m, p) => pv(m, p?.[m.id], hasJ(m, p));
 // BARAJ: haftanın normal maçlarında (bonus hariç) 7 ve altı doğru → o hafta normal maçlardan 0 puan.
 // Bonus hafta içi maçı baraja girmez, puanı her durumda ayrı sayılır. Ertelenen maç hesaba girmez.
 // Baraj, 8'e ulaşmak artık imkânsız olunca (ya da hafta bitince) uygulanır; o zamana kadar puan geçici görünür.
@@ -116,8 +123,10 @@ const score = (r, p) => {
   let reg = 0, bon = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0;
   for (const m of r?.matches || []) {
     if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !started(m))) left++ }
-    if (!m.res) continue; done++;
-    if (p && hit(m, p[m.id])) { ok++; if (m.bonus) bon += pv(m, p[m.id]); else { rok++; reg += pv(m, p[m.id]) } }
+    if (!m.res) continue;
+    const h = hit(m, p?.[m.id]); if (p?.[m.id] && h === null) { if (!m.bonus) left++; continue } // ilk yarı skoru bekleniyor
+    done++;
+    if (h) { ok++; if (m.bonus) bon += pp(m, p); else { rok++; reg += pp(m, p) } }
   }
   const burned = cnt >= BARAJ && rok + left < BARAJ;
   return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, burned, safe: rok >= BARAJ, lost: burned ? Math.round(reg * 100) / 100 : 0 };
@@ -135,7 +144,16 @@ const PERFECT = true; // tam isabet: sadece rozet, ek puan yok
 const weekDone = r => (r?.matches || []).length > 0 && r.matches.every(m => m.res || m.score === 'Ertelendi');
 const allDone = weekDone;
 const prizeNum = v => { const x = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return x ? +x[1].replace(',', '.') : 0 };
-const weekRows = rid => { const r = rounds[rid]; return Object.keys(players).map(id => { const s = score(r, pickOf(id, rid)); return { id, pts: s.pts, ok: s.ok, done: s.done } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok) };
+// canlı puan: oynanan maçlarda şu an tutan tahminlerin getireceği puan (maç bitince kesinleşir)
+const inPlay = r => (r?.matches || []).filter(m => m.lv?.state === 'in' && !m.res);
+const liveAdd = (r, p, burned) => Math.round(inPlay(r).reduce((t, m) => t + (pickState(m, p[m.id]) === 'up' && (!burned || m.bonus) ? pp(m, p) : 0), 0) * 100) / 100;
+const regCount = (r, p) => (r?.matches || []).filter(m => !m.bonus && p[m.id]).length;
+// futbol cahili: haftayı oynamış ama barajın altında kalmış oyuncu
+const cahil = (rid, id) => { const r = rounds[rid], p = pickOf(id, rid); return regCount(r, p) > 0 && score(r, p).burned };
+const cahils = rid => Object.keys(players).filter(id => cahil(rid, id));
+const lastDone = () => Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id])) || null;
+const chTag = '<span class="chl">🤡 Futbol cahili</span>';
+const weekRows = rid => { const r = rounds[rid]; return Object.keys(players).map(id => { const p = pickOf(id, rid), s = score(r, p), lv = liveAdd(r, p, s.burned); return { id, pts: Math.round((s.pts + lv) * 100) / 100, base: s.pts, lv, ok: s.ok, done: s.done } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok) };
 function weekAwards(rid) {
   const r = rounds[rid], out = {}; if (!weekDone(r)) return out;
   const all = weekRows(rid), rows = all.filter(x => x.pts > 0), pr = r.prizes || [];
@@ -148,12 +166,12 @@ const winnerOf = rid => { const a = weekAwards(rid); return Object.keys(a).find(
 function stats(id) {
   let pts = 0, ok = 0, done = 0, best = null, weeks = 0, wins = 0, bonus = 0, surprise = 0, perfect = 0, podium = 0, streak = 0, cur = 0, run = 0, maxRun = 0; const per = [];
   for (const rid of Object.keys(rounds).sort()) {
-    const r = rounds[rid], p = pickOf(id, rid); let any = false, wp = 0;
+    const r = rounds[rid], p = pickOf(id, rid); let any = false, wp;
     for (const m of (r.matches || []).slice().sort((a, b) => kot(a) - kot(b))) {
-      const v = p[m.id]; if (v) any = true; if (!m.res) continue;
+      const v = p[m.id]; if (v) any = true; if (!m.res || (v && hit(m, v) === null)) continue;
       if (!v) { cur = 0; continue }
       done++;
-      if (hit(m, v)) { ok++; const o = +m.o?.[v] || 0; wp += pv(m, v); if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
+      if (hit(m, v)) { ok++; const o = +m.o?.[v] || 0; if (o >= 4) surprise++; if (!best || o > best.o) best = { o, m }; cur++; if (cur > streak) streak = cur } else cur = 0;
     }
     wp = score(r, p).pts; if (any) weeks++;
     const aw = weekAwards(rid)[id], wb = aw?.prize || 0;
@@ -233,12 +251,12 @@ function renderKupon() {
   if (!r) { L.innerHTML = `<div class="empty">${got.rounds ? 'Henüz kupon yok. Yeni hafta yakında burada.' : 'Maçlar yükleniyor…'}</div>`; $('#slip').hidden = true; return }
   $('#rt').textContent = weekTitle(r);
   const ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b));
-  const my = mine[view] || {}, n = ms.filter(m => my[m.id]).length, open = ms.filter(m => !started(m)).length;
-  const maxp = ms.reduce((s, m) => s + (my[m.id] && hit(m, my[m.id]) !== false ? pv(m, my[m.id]) : 0), 0);
+  const my = pickOf(uid, view), n = ms.filter(m => my[m.id]).length, open = ms.filter(m => !started(m)).length;
+  const maxp = ms.reduce((s, m) => s + (my[m.id] && hit(m, my[m.id]) !== false ? pp(m, my) : 0), 0);
   const sc = score(r, my);
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${ms.length} maç`;
   $('#pbar').style.width = (ms.length ? n / ms.length * 100 : 0) + '%';
-  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}` : `<span>${open} maç tahmine açık</span>`;
+  $('#pst').innerHTML = isReg() ? `<span>Tahmin <b>${n}/${ms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.burned ? `<span class="brj no">Baraj altı: ${num(sc.lost)} puan yandı</span>` : sc.safe ? `<span class="brj ok">Baraj geçildi ${sc.rok}/${BARAJ}</span>` : sc.done ? `<span class="brj">Baraj <b>${sc.rok}/${BARAJ}</b></span>` : ''}${sc.done ? `<span class="hsum"><b class="w">${sc.ok} tuttu</b><b class="l">${sc.done - sc.ok} yattı</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`;
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -247,7 +265,7 @@ function renderKupon() {
   const groups = [];
   for (const m of ms) { const d = dayOf(m.ko); const g = groups[groups.length - 1]; if (g && g.d === d) g.ms.push(m); else groups.push({ d, ms: [m] }) }
   const tdy = dayOf(new Date().toISOString());
-  const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pv(m, my[m.id]) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
+  const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   syncDays();
   applySlip();
@@ -256,13 +274,14 @@ function renderKupon() {
 }
 
 const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', IX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-const weekTitle = r => { const n = /(\d+)/.exec(r?.title || ''); return n ? `${n[1]}. Hafta Maçları` : (r?.title || 'Kupon') };
+const weekTitle = r => { const n = /^Hafta (\d+)$/.exec(r?.title || ''); return n ? `${n[1]}. Hafta Maçları` : (r?.title || 'Kupon') };
 function pickState(m, pk) {
   if (!pk) return m.res ? 'none' : '';
-  if (m.res) return hit(m, pk) ? 'won' : 'lost';
+  if (m.res) { const h = hit(m, pk); return h === null ? 'wait' : h ? 'won' : 'lost' }
   if (m.score === 'Ertelendi') return 'void';
   const sm = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || '');
   if (m.lv?.state === 'in' && sm && (isHT(pk) || isHF(pk))) { const h = htOf(m); if (!h) return ''; return (isHT(pk) ? pk.slice(2) === h : pk === h + '/' + r3(+sm[1], +sm[2])) ? 'up' : 'down' }
+  if (m.lv?.state === 'in' && sm && isKG(pk)) return kgHit(pk, +sm[1], +sm[2]) ? 'up' : 'down';
   if (m.lv?.state === 'in' && sm && isCS(pk)) return csHit(pk, +sm[1], +sm[2]) ? 'up' : 'down';
   if (m.lv?.state === 'in' && sm && isOU(pk)) return ouHit(pk, +sm[1] + +sm[2]) ? 'up' : 'down';
   if (m.lv?.state === 'in' && sm) { const cur = +sm[1] > +sm[2] ? '1' : +sm[1] < +sm[2] ? '2' : 'X'; return pk === cur ? 'up' : 'down' }
@@ -274,8 +293,8 @@ function daySum(ms, my) {
 }
 const FL = { G: 'galibiyet', B: 'beraberlik', M: 'mağlubiyet' };
 function tform(m, s) { const f = form[view]?.[m.id]?.[s]; if (!f) return ''; return `<i class="tf" title="Ligdeki son ${f.length} maç (eskiden yeniye): ${[...f].map(x => FL[x] || x).join(', ')}" aria-label="Son ${f.length} maç: ${[...f].filter(x => x === 'G').length} galibiyet">${[...f].map(x => `<u class="f${x}"></u>`).join('')}</i>` }
-const bonusOpen = new Set();
-const pkLab = o => isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : OPTS.includes(o) ? 'MS ' + o : o;
+const bonusOpen = new Set(), sLab = v => OPTS.includes(v) ? v : pkLab(v);
+const pkLab = o => isKG(o) ? (o === 'KGV' ? 'KG Var' : 'KG Yok') : isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : OPTS.includes(o) ? 'MS ' + o : o;
 function toggleBonus(id) { const k = view + ':' + id; if (bonusOpen.has(k)) bonusOpen.delete(k); else bonusOpen.add(k); render(); const el = $(`#list [data-bt="${id}"]`); if (el) el.focus({ preventScroll: true }) }
 function row(m, my, locked) {
   const go = started(m), pk = my[m.id], lock = go || locked, post = m.score === 'Ertelendi', ps = pickState(m, pk);
@@ -294,12 +313,12 @@ function row(m, my, locked) {
     return `<div class="mr isbonus mini${ps ? ' st-' + ps : ''}" data-bt="${esc(m.id)}" role="button" tabindex="0" aria-expanded="false" aria-label="Bonus maçı ${esc(m.home)} – ${esc(m.away)}: açmak için dokun"><div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnp${ps ? ' ' + ps : ''}">${pl}</span><span class="bnc" aria-hidden="true">▾</span></div>${tmh}</div>`;
   }
   const btn = o => {
-    const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
-    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : m.bonus && OPTS.includes(o) ? 'MS ' + o : o}</small><span>${num(m.o?.[o])}</span></button>`
+    const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o) || isKG(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
+    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${!m.bonus && OPTS.includes(o) ? o : pkLab(o)}</small><span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m), btns = opts.filter(o => !isCS(o) && !isHT(o) && !isHF(o)).map(btn).join('');
+  const opts = optsOf(m), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(btn).join(''), extra = opts.length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(btn).join('')}</div></div>` : '' };
-  const htb = sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / Maç sonu', HF, 'hfg');
+  const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(btn).join('')}</div>` : '' };
   const csb = opts.some(isCS) ? `<div class="csx"><div class="csh">Skor tahmini <small>${esc(m.home)} – ${esc(m.away)}</small></div><div class="csg">${csCol(esc(m.home), CSH)}${csCol('Beraberlik', [...CSD, 'Diğer'])}${csCol(esc(m.away), CSA)}</div></div>` : '';
   let foot = '';
@@ -307,18 +326,79 @@ function row(m, my, locked) {
     const who = Object.keys(players).filter(id => pickOf(id, view)[m.id]);
     const c = { '1': 0, 'X': 0, '2': 0 }; for (const id of who) { const v = pickOf(id, view)[m.id]; c[v] = (c[v] || 0) + 1 }
     const pc = o => who.length ? Math.round(c[o] / who.length * 100) : 0;
-    const res = ps === 'won' ? `<span class="stc won" aria-label="Tuttu, +${num(pv(m, pk))} puan"><span>Tuttu</span><b>+${num(pv(m, pk))}</b></span>`
+    const res = ps === 'won' ? `<span class="stc won" aria-label="Tuttu, +${num(pp(m, my))} puan"><span>Tuttu</span><b>+${num(pp(m, my))}</b></span>`
+      : ps === 'wait' ? '<span class="stc void"><span>İlk yarı skoru bekleniyor</span></span>'
       : ps === 'lost' ? `<span class="stc lost"><span>Yattı</span></span>`
-      : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(pv(m, pk))}</b></span>`
+      : ps === 'up' ? `<span class="stc up"><i></i><span>Tutuyor</span><b>+${num(pp(m, my))}</b></span>`
       : ps === 'down' ? `<span class="stc down"><i></i><span>Tutmuyor</span></span>`
       : ps === 'void' ? '<span class="stc void"><span>Ertelendi</span></span>'
       : ps === 'none' ? '<span class="stc void"><span>Tahmin yok</span></span>' : '';
-    foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}${[...HTO, ...HF, ...XOPTS, ...CS].filter(o => c[o]).map(o => ` · ${isOU(o) ? o[0] + ' ' + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : o} %${pc(o)}`).join('')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
+    foot = `<div class="pop">${who.length ? `<div class="bar">${OPTS.map(o => `<i style="width:${pc(o)}%"></i>`).join('')}</div><span>1 %${pc('1')} · X %${pc('X')} · 2 %${pc('2')}${[...HTO, ...HF, ...KG, ...XOPTS, ...CS].filter(o => c[o]).map(o => ` · ${pkLab(o)} %${pc(o)}`).join('')}</span>` : '<span>Kimse tahmin yapmadı</span>'}${res}</div>`;
   }
   const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnx">Tek seçim</span><button type="button" class="bnc" data-bt="${esc(m.id)}" aria-expanded="true" aria-label="Bonus maçını küçült">▴</button></div>` : '';
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
-  return `<div class="mr${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${htb}${csb}${foot}</div>`;
+  const xo = m.bonus || xpOpen.has(view + ':' + m.id + ':o');
+  const chip = !m.bonus && pk && !OPTS.includes(pk) ? `<div class="xpk"><span>Seçimin: <b>${esc(optName(pk))}</b></span><b class="xpo">${num(m.o?.[pk])}</b></div>` : '';
+  const xtras = xo ? (m.bonus ? htb + csb : `<div class="xo">${htb}${csb}</div>`) : '';
+  return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
+
+/* ---------- maç altı araçlar: strateji, tüm oranlar, joker, laf atma ---------- */
+const xpOpen = new Set();
+const jkOn = rid => { const j = myJ[rid]; return j && mine[rid]?.[j] ? (rounds[rid]?.matches || []).find(m => m.id === j) || null : null };
+function jkInfo(r, my) {
+  const j = jkOn(view); if (j) return `<span class="jki on">2x Joker: ${esc(j.home)} – ${esc(j.away)}</span>`;
+  return (r.matches || []).some(m => !started(m)) ? '<span class="jki">2x Joker hakkın duruyor</span>' : '';
+}
+// grubun eğilimi: kimin ne oynadığı değil, sadece toplam dağılım; en az 3 başka tahmin yoksa gösterilmez
+const TREND_MIN = 3;
+function trend(m, rid) {
+  const ids = Object.keys(players).filter(id => pickOf(id, rid)[m.id]), oth = ids.filter(id => id !== uid).length, c = {};
+  for (const id of ids) { const v = pickOf(id, rid)[m.id]; c[v] = (c[v] || 0) + 1 }
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1] || (OPTS.includes(b[0]) - OPTS.includes(a[0])))[0];
+  return { n: ids.length, ok: oth >= TREND_MIN, c, top: top?.[0], share: top ? top[1] / ids.length : 0 };
+}
+function risk(m, t) {
+  const inv = OPTS.map(o => 1 / (+m.o?.[o] || 99)), S = inv.reduce((a, b) => a + b, 0), p = OPTS.map(o => 1 / (+m.o?.[o] || 99) / S);
+  const fav = OPTS[p.indexOf(Math.max(...p))], cand = OPTS.map((o, i) => ({ o, p: p[i], g: t.ok ? (t.c[o] || 0) / t.n : 0 })).filter(x => x.o !== fav && (!t.ok || x.o !== t.top));
+  return cand.sort((a, b) => (b.p - b.g) - (a.p - a.g))[0] || null;
+}
+const pct = x => '%' + Math.round(x * 100);
+const msName = (m, o) => o === '1' ? m.home : o === '2' ? m.away : 'Beraberlik';
+function formLine(m) {
+  const f = form[view]?.[m.id] || {}, g = x => [...(x || '')].filter(c => c === 'G').length, S = { s: 'sakat', c: 'cezalı', q: 'şüpheli' };
+  const L = x => (x || []).map(p => typeof p === 'string' ? p : `${p.n} (${S[p.s] || 'eksik'})`).join(', ');
+  const hi = m.sak?.h || f.hi, ai = m.sak?.a || f.ai;
+  const a = f.h && f.a ? `Ligde son ${f.h.length} maçta ${m.home} ${g(f.h)}, ${m.away} ${g(f.a)} galibiyet aldı` : '';
+  const b = hi || ai ? ([hi?.length && `${m.home}: ${L(hi)}`, ai?.length && `${m.away}: ${L(ai)}`].filter(Boolean).join('; ') || '') : null;
+  const inj = b === null ? 'eksik oyuncu bilgisi henüz yok' : b ? 'öne çıkan eksikler ' + b : 'iki takımda da öne çıkan eksik yok';
+  return a ? `${a}; ${inj}.` : inj[0].toLocaleUpperCase('tr') + inj.slice(1) + '.';
+}
+function rowTools(m, my, go, locked, extra) {
+  const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), cs = cmOn(view, m.id), last = cs[cs.length - 1], jm = jkOn(view), isJ = hasJ(m, my);
+  let ins = '', str = '', jb = '';
+  if (!go) {
+    const t = trend(m, view), rk = risk(m, t);
+    const gr = t.ok ? `Grupta en çok oynanan: ${OPTS.includes(t.top) ? `${t.top} (${msName(m, t.top)})` : optName(t.top)}, ${pct(t.share)}` : t.n ? `Gruptan ${t.n} tahmin var` : 'Gruptan henüz tahmin yok';
+    ins = `<p class="ins"><b>${esc(gr)}.</b>${rk ? ` Risk fırsatı: ${rk.o}, ${num(pv(m, rk.o))} puan.` : ''}</p>`;
+    if (so) str = `<dl class="str"><div><dt>Grup eğilimi</dt><dd>${t.ok ? `${t.n} tahmin: ${Object.entries(t.c).sort((a, b) => b[1] - a[1]).map(([o, c]) => `${esc(pkLab(o))} ${pct(c / t.n)}`).join(', ')}.` : `Şu ana kadar ${t.n} tahmin var. Dağılım, senin dışında en az ${TREND_MIN} kişi oynayınca açılır.`}</dd></div>${rk ? `<div><dt>Risk fırsatı</dt><dd>${rk.o} (${esc(msName(m, rk.o))}) tutarsa ${num(pv(m, rk.o))} puan. Oranlara göre ihtimali ${pct(rk.p)}${t.ok ? `, gruptan ${rk.g ? pct(rk.g) + ' oynadı' : 'oynayan yok'}` : ''}. Tek başına bilirsen farkı açarsın.</dd></div>` : ''}<div><dt>Form ve eksikler</dt><dd>${esc(formLine(m))}</dd></div></dl>`;
+    if (!locked && my[m.id]) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : jm && started(jm) ? '' : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
+  }
+  const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
+  const lc = last ? `<button type="button" class="cmp" data-cm="${esc(m.id)}"><b>${esc(nick(last.u))}</b><span>${esc(last.t)}</span></button>` : '';
+  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
+  return jl + ins + bar + lc + str;
+}
+$('#list').addEventListener('click', e => {
+  const x = e.target.closest('[data-xp]'); if (x) { const k = `${view}:${x.dataset.mid}:${x.dataset.xp}`; xpOpen.has(k) ? xpOpen.delete(k) : xpOpen.add(k); renderKupon(); $(`#list [data-xp="${x.dataset.xp}"][data-mid="${x.dataset.mid}"]`)?.focus({ preventScroll: true }); return }
+  const c = e.target.closest('[data-cm]'); if (c) { openCm(view, c.dataset.cm); return }
+  const j = e.target.closest('[data-jk]'); if (!j || !isReg() || !ready) return;
+  const id = j.dataset.jk, m = (rounds[view]?.matches || []).find(q => q.id === id), cur = jkOn(view);
+  if (!m || started(m) || !mine[view]?.[id]) return;
+  if (cur && cur.id !== id && started(cur)) { toast("Joker'in maçı başladı, bu hafta artık değiştiremezsin."); return }
+  myJ = { ...myJ }; if (cur?.id === id) { delete myJ[view]; toast('Joker geri alındı.') } else { myJ[view] = id; buzz(30); toast(`2x Joker: ${m.home} – ${m.away}. Tutarsa ${num(pp(m, pickOf(uid, view)))} puan.`) }
+  queue();
+});
 
 function syncDays() {
   const bs = $$('#list .dstr button'); if (!bs.length) return;
@@ -341,7 +421,7 @@ function formOf(id) {
   const out = [];
   for (const rid of Object.keys(rounds).sort().reverse()) {
     const p = pickOf(id, rid);
-    for (const m of (rounds[rid].matches || []).filter(m => m.res && p[m.id]).sort((a, b) => kot(b) - kot(a))) { out.push(hit(m, p[m.id]) ? 'w' : 'l'); if (out.length === 5) return out.reverse() }
+    for (const m of (rounds[rid].matches || []).filter(m => p[m.id] && hit(m, p[m.id]) !== null).sort((a, b) => kot(b) - kot(a))) { out.push(hit(m, p[m.id]) ? 'w' : 'l'); if (out.length === 5) return out.reverse() }
   }
   return out.reverse();
 }
@@ -358,7 +438,9 @@ function renderLB() {
   let rows;
   const earned = id => { const s = stats(id); return BADGES.filter(b => b.t(s)) };
   if (lbMode === 'w') {
-    rows = weekRows(view).map(x => ({ ...x, sub: `${x.ok}/${x.done} doğru` }));
+    const cnt = (rounds[view]?.matches || []).length;
+    rows = weekRows(view).map(x => ({ ...x, ch: cahil(view, x.id), sub: x.done || x.lv ? `${x.ok}/${x.done} doğru` : `${Object.keys(pickOf(x.id, view)).length}/${cnt} tahmin` }));
+    if (inPlay(rounds[view]).length) { const b = rows.slice().sort((p, q) => q.base - p.base || q.ok - p.ok).map(x => x.id); rows.forEach((x, i) => { x.mv = b.indexOf(x.id) - i }) }
     const r = rounds[view], pr = r?.prizes || [], fin = weekDone(r);
     rows.forEach((x, i) => { const v = i < 3 && x.pts > 0 ? prizeNum(pr[i]) : 0; if (v) { x.pz = v; x.pzr = i + 1; x.pzf = fin } });
     $('#prz').hidden = false;
@@ -367,14 +449,21 @@ function renderLB() {
       (lastM ? `<p class="pzn">${weekDone(r) ? 'Hafta tamamlandı. Ödül puanları ilk 3\'ün toplam puanına eklendi.' : `Ödül puanları, haftanın son maçı ${esc(lastM.home)} – ${esc(lastM.away)} (${esc(dayOf(lastM.ko))} ${esc(hm(lastM.ko))}) bitince ilk 3'ün toplam puanına eklenir.`}</p>` : '');
   } else {
     const pr0 = prevRanks();
-    rows = Object.keys(players).map(id => { const s = stats(id); return { id, pts: s.pts, ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
+    const lw = lastDone();
+    rows = Object.keys(players).map(id => { const s = stats(id), lv = Math.round(Object.keys(rounds).reduce((t, rid) => t + (inPlay(rounds[rid]).length ? liveAdd(rounds[rid], pickOf(id, rid), score(rounds[rid], pickOf(id, rid)).burned) : 0), 0) * 100) / 100; return { id, pts: Math.round((s.pts + lv) * 100) / 100, lv, ch: lw && cahil(lw, id), ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
     if (pr0) rows.forEach((x, i) => { x.mv = pr0[x.id] ? pr0[x.id] - (i + 1) : 0 });
     $('#prz').hidden = true;
   }
+  const liveM = Object.values(rounds).flatMap(inPlay);
+  $('#lvs').className = 'lvs' + (liveM.length ? ' on' : '');
+  $('#lvs').textContent = liveM.length ? `Canlı: ${liveM.map(m => `${m.home} ${m.score} ${m.away}`).join(', ')}. Puanlar maç bitince kesinleşir.` : lbMode === 'w' ? 'Seçili haftanın puanları. Maç oynanırken sıralama canlı değişir.' : 'Bütün haftaların ve ödüllerin toplamı.';
+  const chs = lbMode === 'w' ? rows.filter(x => x.ch) : [];
+  $('#chb').hidden = !chs.length;
+  $('#chb').innerHTML = chs.length ? `<h3>Haftanın futbol cahilleri</h3><p>Barajı (en az ${BARAJ} doğru) geçemediler, bu haftanın maçlarından puan yok.</p><div class="chg">${chs.map(x => `<button type="button" data-u="${esc(x.id)}">${avatar(x.id, 30)}<b>${esc(nick(x.id))}</b><span>${score(rounds[view], pickOf(x.id, view)).rok} doğru</span></button>`).join('')}</div>` : '';
   const top = rows.filter(x => x.pts > 0).slice(0, 3);
   $('#pod').hidden = !top.length;
   $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${lvChip(x.id)} ${x.id === uid && authState === 'in' ? `<span class="gap">${i ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span><span class="ptc">${coinPts(x.pts, 'pt')}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${x.ch ? chTag + ' ' : ''}${lvChip(x.id)} ${x.id === uid && authState === 'in' ? `<span class="gap">${i ? (rows[i - 1].pts - x.pts > .004 ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : `${esc(nick(rows[i - 1].id))} ile puanın eşit`) : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${earned(x.id).length ? ` <span class="mb">${earned(x.id).slice(-4).map(b => bdg(b, 18)).join('')}</span>` : ''}</small></span><span class="ok">${esc(x.sub)}</span><span class="ptc">${coinPts(x.pts, 'pt')}${x.lv ? `<span class="lvp">+${num(x.lv)} canlı</span>` : ''}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderHof() {
@@ -396,7 +485,7 @@ function renderWeeks() {
   $('#wks').innerHTML = ids.length ? ids.map(id => {
     const r = rounds[id], ms = r.matches || [], dn = ms.filter(m => m.res).length, w = winnerOf(id), me = isReg() ? score(r, pickOf(uid, id)).pts : null;
     const stt = id === curId() ? (dn === ms.length && ms.length ? 'Tamamlandı' : 'Bu hafta') : (dn === ms.length ? 'Tamamlandı' : `${dn}/${ms.length} sonuçlandı`);
-    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Birinci</span><b>${w ? esc(nick(w)) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}<div class="wcb">${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
+    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Birinci</span><b>${w ? esc(nick(w)) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}${cahils(id).length ? `<div class="kv ck"><span class="mut">Futbol cahilleri</span><b>${cahils(id).map(x => esc(nick(x))).join(', ')}</b></div>` : ''}<div class="wcb">${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
   }).join('') : '<div class="empty">Henüz hafta yok.</div>';
 }
 
@@ -406,7 +495,7 @@ function renderProfile() {
   const s = stats(id), p = pl(id), self = id === uid;
   $('#lnk').hidden = !(self && user?.isAnonymous);
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
-  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span></div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>${owner ? `<button type="button" class="ghost danger" data-hide="${esc(id)}">Siteden çıkar</button>` : ''}`}</div>${lvBar(id)}`;
+  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span>${lastDone() && cahil(lastDone(), id) ? `<div class="chw">${chTag} <small>${esc(rounds[lastDone()].title || '')} barajını geçemedi</small></div>` : ''}</div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>${owner ? `<button type="button" class="ghost danger" data-hide="${esc(id)}">Siteden çıkar</button>` : ''}`}</div>${lvBar(id)}`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
   $('#pfb').innerHTML = `<div class="tiles">
 <div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
@@ -429,13 +518,14 @@ ${weekHistory(id, self)}
 const hasRes = rid => (rounds[rid]?.matches || []).some(m => m.res);
 function defWeek() { const ids = Object.keys(rounds).sort().reverse(); return ids.find(hasRes) || curId() }
 function weekRank(rid, id) { const rows = weekRows(rid); const i = rows.findIndex(x => x.id === id); return i < 0 || !rows[i].done ? null : i + 1 }
-function pickCell(m, v, show, mine) {
+function pickCell(m, p, show, mine) {
+  const v = p[m.id], j = hasJ(m, p), jt = j ? '<i class="j2">2x</i>' : '', lg = v && !OPTS.includes(v) ? ' lg' : '';
   if (!show) return `<span class="pc2 lock" title="Maç başlayınca görünür">🔒</span>`;
   if (!v) return `<span class="pc2 none">–</span>`;
-  if (m.score === 'Ertelendi') return `<span class="pc2 none">${esc(v)}</span>`;
+  if (m.score === 'Ertelendi') return `<span class="pc2 none${lg}">${esc(sLab(v))}</span>`;
   const h = hit(m, v);
-  if (h === null) return `<span class="pc2 wait${mine ? ' me' : ''}">${esc(v)}</span>`;
-  return h ? `<span class="pc2 ok">${esc(v)}<small>+${num(pv(m, v))}</small></span>` : `<span class="pc2 no">${esc(v)}<small>0</small></span>`;
+  if (h === null) return `<span class="pc2 wait${mine ? ' me' : ''}${lg}">${esc(sLab(v))}${jt}</span>`;
+  return h ? `<span class="pc2 ok${lg}">${esc(sLab(v))}<small>+${num(pp(m, p))}</small>${jt}</span>` : `<span class="pc2 no${lg}">${esc(sLab(v))}<small>0</small>${jt}</span>`;
 }
 function weekHistory(id, self) {
   const ids = Object.keys(rounds).sort().reverse(); if (!ids.length) return '<p class="mut">Henüz hafta yok.</p>';
@@ -457,7 +547,7 @@ function weekHistory(id, self) {
   const rows = ms.map(m => {
     const show = self || started(m), [ab, lc] = lga(m.lg);
     const st = m.res ? `<b class="fs">${esc(m.score || '')}</b> · sonuç ${esc(m.res)}` : m.score === 'Ertelendi' ? 'Ertelendi' : `${esc(dayOf(m.ko).split(' ').slice(0, 2).join(' '))} ${esc(hm(m.ko))}`;
-    return `<div class="hr2${h2h ? ' two' : ''}${m.bbb ? ' isbbb' : ''}"><span class="mi"><b>${m.bbb ? '🔥 ' : ''}${m.bonus ? '⚡ ' : ''}${esc(m.home)} – ${esc(m.away)}</b><span class="mut"><i class="lgd" style="--lc:${lc}">${esc(ab)}</i>${st}${m.bbb ? ' · ×1,5' : ''}</span>${rxHtml(rid, m, id, self)}</span>${pickCell(m, pk[m.id], show, self)}${h2h ? pickCell(m, my[m.id], true, true) : ''}</div>`;
+    return `<div class="hr2${h2h ? ' two' : ''}${m.bbb ? ' isbbb' : ''}"><span class="mi"><b>${m.bbb ? '🔥 ' : ''}${m.bonus ? '⚡ ' : ''}${esc(m.home)} – ${esc(m.away)}</b><span class="mut"><i class="lgd" style="--lc:${lc}">${esc(ab)}</i>${st}${m.bbb ? ' · ×1,5' : ''}</span>${rxHtml(rid, m, id, self)}</span>${pickCell(m, pk, show, self)}${h2h ? pickCell(m, my, true, true) : ''}</div>`;
   }).join('');
   return chips + vs + sum + `<div class="hist">${head}${rows || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>` + (!self ? '<p class="mut fine2">Arkadaşının tahminleri maç başlayınca görünür; başlamamış maçlarda 🔒 çıkar.</p>' : '');
 }
@@ -502,7 +592,7 @@ fillSel($('#team'), 'Galatasaray'); fillSw($('#sw'), 'av', AV[0]); fillPics($('#
 async function save() {
   if (saving) { again = true; return }
   saving = true; again = false;
-  try { await fb.fs.setDoc(fb.fs.doc(fs, 'picks', uid), { r: mine, at: fb.fs.serverTimestamp() }); toast('Tahminlerin kaydedildi.') }
+  try { await fb.fs.setDoc(fb.fs.doc(fs, 'picks', uid), { r: mine, j: myJ, at: fb.fs.serverTimestamp() }); if ($('#toast').hidden) toast('Tahminlerin kaydedildi.') }
   catch (e) { toast(e?.code === 'permission-denied' ? 'Kaydetme izni yok. Tekrar giriş yapmayı dene.' : 'Kaydedilemedi, birazdan tekrar dene.') }
   saving = false; if (again) save();
 }
@@ -514,23 +604,24 @@ $('#list').addEventListener('click', e => {
   const m = (rounds[view]?.matches || []).find(x => x.id === b.dataset.m); if (!m || started(m)) return;
   const w = { ...(mine[view] || {}) };
   if (w[m.id] === b.dataset.o) delete w[m.id]; else w[m.id] = b.dataset.o;
-  mine = { ...mine, [view]: w }; queue();
+  mine = { ...mine, [view]: w }; if (myJ[view] === m.id && !w[m.id]) { myJ = { ...myJ }; delete myJ[view]; toast('Tahmini kaldırdın, 2x Joker hakkın geri geldi.') }
+  queue();
 });
 $('#list').addEventListener('keydown', e => { const t = e.target.closest('.mini[data-bt]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleBonus(t.dataset.bt) } });
 $('#clr').addEventListener('click', () => {
   const w = { ...(mine[view] || {}) }; let n = 0;
   for (const m of rounds[view]?.matches || []) { if (!started(m) && w[m.id]) { delete w[m.id]; n++ } }
   if (!n) { toast('Temizlenecek açık tahmin yok.'); return }
-  mine = { ...mine, [view]: w }; queue(); toast(`${n} açık tahmin temizlendi.`);
+  mine = { ...mine, [view]: w }; if (myJ[view] && !w[myJ[view]]) { myJ = { ...myJ }; delete myJ[view] } queue(); toast(`${n} açık tahmin temizlendi.`);
 });
 
 
 /* ---------- kuponu paylaş ---------- */
 const myMatches = () => (rounds[view]?.matches || []).slice().sort((a, b) => kot(a) - kot(b));
-const maxPts = () => myMatches().reduce((s, m) => { const v = (mine[view] || {})[m.id]; return s + (v && hit(m, v) !== false ? pv(m, v) : 0) }, 0);
+const maxPts = () => myMatches().reduce((s, m) => { const p = pickOf(uid, view); return s + (p[m.id] && hit(m, p[m.id]) !== false ? pp(m, p) : 0) }, 0);
 function shareText() {
-  const my = mine[view] || {}, r = rounds[view];
-  const lines = myMatches().map(m => `${m.bbb ? '🔥 ' : ''}${m.home} – ${m.away}: ${my[m.id] ? `${my[m.id]} (${num(m.o?.[my[m.id]])}${m.bbb ? ' ×1,5' : ''})` : '-'}`);
+  const my = pickOf(uid, view), r = rounds[view];
+  const lines = myMatches().map(m => `${m.bbb ? '🔥 ' : ''}${m.home} – ${m.away}: ${my[m.id] ? `${sLab(my[m.id])} (${num(m.o?.[my[m.id]])}${m.bbb ? ' ×1,5' : ''}${hasJ(m, my) ? ' 2x Joker' : ''})` : '-'}`);
   return `Banko · ${r?.title || ''} kuponum (${nick(uid)})\n\n${lines.join('\n')}\n\nHepsi tutarsa ${num(maxPts())} puan\n${location.origin}${location.pathname}`;
 }
 async function shareImage() {
@@ -558,8 +649,8 @@ async function shareImage() {
     const v = my[m.id], bwid = 180, bx = W - 40 - bwid - 10;
     const fill = !v ? 'rgba(255,255,255,.08)' : hit(m, v) === false ? '#ff5a5f' : '#22d17a';
     g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(bx, y + 12, bwid, RH - 24, 14) : g.rect(bx, y + 12, bwid, RH - 24); g.fill();
-    g.fillStyle = !v ? '#93ab9d' : '#04190e'; g.font = '800 34px "Big Shoulders Display", sans-serif'; g.textAlign = 'center';
-    g.fillText(v ? `${v}  ·  ${num(m.o?.[v])}` : '—', bx + bwid / 2, y + 50); g.textAlign = 'left';
+    g.fillStyle = !v ? '#93ab9d' : '#04190e'; g.font = `800 ${v && !OPTS.includes(v) ? 27 : 34}px "Big Shoulders Display", sans-serif`; g.textAlign = 'center';
+    g.fillText(v ? `${sLab(v)}  ·  ${num(m.o?.[v])}` : '—', bx + bwid / 2, y + 50); g.textAlign = 'left';
     y += RH;
   });
   y += 40;
@@ -584,7 +675,8 @@ $('#shgo').addEventListener('click', async () => {
   try { await navigator.share({ files: [new File([shBlob], 'banko-kupon.png', { type: 'image/png' })], text: `Banko kuponum – ${location.origin}${location.pathname}` }) } catch (e) { if (e?.name !== 'AbortError') toast('Paylaşılamadı, görseli indirip gönderebilirsin.') }
 });
 $('#shcp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareText()); toast('Kupon metni kopyalandı.') } catch { toast('Kopyalanamadı.') } });
-document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) m.hidden = true });
+document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) { m.hidden = true; if (m.id === 'cmm') cmAt = null } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) { m.hidden = true; if (m.id === 'cmm') cmAt = null } }) });
 
 /* ---------- hatırlatma ---------- */
 const soonMissing = (mins) => { const my = mine[view] || {}, now = Date.now(); return myMatches().filter(m => !started(m) && !my[m.id] && kot(m) - now <= mins * 60000) };
@@ -805,7 +897,7 @@ async function pollLive() {
   try {
     const now = Date.now(), want = [], old = [], goals = [];
     for (const [rid, r] of Object.entries(base)) for (const m of r.matches || []) {
-      if ((m.res && !(m.bonus && !m.ht)) || m.score === 'Ertelendi' || cfg.fix?.[rid]?.[m.id] || !ESPN[m.lg]) continue;
+      if ((m.res && (m.ht || !m.o?.['İY1'])) || m.score === 'Ertelendi' || cfg.fix?.[rid]?.[m.id] || !ESPN[m.lg]) continue;
       const k = kot(m); if (now < k - 5 * 60000 || now > k + 3 * 86400000) continue;
       (now > k + 4 * 3600000 ? old : want).push({ m, rid });
     }
@@ -870,13 +962,13 @@ function listen() {
   unsubs.push(f.onSnapshot(f.collection(fs, 'players'), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); rawPl = o; applyHidden(); if (!s.metadata.fromCache) got.players = true; render() }, fail));
   unsubs.push(f.onSnapshot(f.collection(fs, 'picks'), s => {
     const o = {}; s.forEach(d => { o[d.id] = d.data() }); picks = o;
-    if (!s.metadata.fromCache) { got.picks = true; if (!tmr && !saving) mine = clone(picks[uid]?.r); ready = true }
+    if (!s.metadata.fromCache) { got.picks = true; if (!tmr && !saving) { mine = clone(picks[uid]?.r); myJ = clone(picks[uid]?.j) } ready = true }
     render();
   }, fail));
   unsubs.push(f.onSnapshot(f.collection(fs, 'reacts'), onReacts, () => { }));
-  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
+  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); drawCm(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
 }
-function stop() { unsubs.forEach(u => u()); unsubs = []; players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; ready = false; got.players = got.picks = false; merge() }
+function stop() { unsubs.forEach(u => u()); unsubs = []; players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; myC = {}; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
 
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
@@ -944,7 +1036,7 @@ function showGoal({ rid, id, side }) {
   const m = rounds[rid]?.matches?.find(x => x.id === id); if (!m) return;
   const pk = isReg() ? pickOf(uid, rid)[m.id] : null, ps = pk ? pickState(m, pk) : '';
   const team = side === 'h' ? m.home : m.away, [hs, as] = String(m.score || '').split('-');
-  goalQ.push(`<div class="gl-k"><span>⚽</span>GOL!</div><div class="gl-t">${esc(team)}</div><div class="gl-s"><span>${esc(m.home)}</span><b>${esc(hs ?? '')}<i>-</i>${esc(as ?? '')}</b><span>${esc(m.away)}</span></div>${pk ? `<div class="gl-p ${ps === 'won' ? 'up' : ps === 'lost' ? 'down' : ps}">Kuponun: <b>${esc(pk)}</b> · ${ps === 'up' || ps === 'won' ? 'şu an tutuyor ✅' : 'şu an tutmuyor ❌'}${m.bbb ? ' · 🔥 ×1,5' : ''}</div>` : ''}`);
+  goalQ.push(`<div class="gl-k"><span>⚽</span>GOL!</div><div class="gl-t">${esc(team)}</div><div class="gl-s"><span>${esc(m.home)}</span><b>${esc(hs ?? '')}<i>-</i>${esc(as ?? '')}</b><span>${esc(m.away)}</span></div>${pk ? `<div class="gl-p ${ps === 'won' ? 'up' : ps === 'lost' ? 'down' : ps}">Kuponun: <b>${esc(sLab(pk))}</b> · ${ps === 'up' || ps === 'won' ? 'şu an tutuyor ✅' : 'şu an tutmuyor ❌'}${m.bbb ? ' · 🔥 ×1,5' : ''}</div>` : ''}`);
   if (!goalT) nextGoal();
 }
 function nextGoal() {
@@ -966,7 +1058,7 @@ $('#team').addEventListener('change', e => paintPics($('#pics'), e.target.value)
 $('#eteam').addEventListener('change', e => paintPics($('#epics'), e.target.value));
 
 /* ===================== emoji tepkileri ===================== */
-let reacts = {}, myR = {}, rTmr = null, rSeen = null, rxOpen = null;
+let reacts = {}, myR = {}, myC = {}, rOk = false, rTmr = null, rSeen = null, cSeen = null, rxOpen = null;
 const EMO = ['😂', '🔥', '🤡', '👏', '😱', '💀'];
 const rKey = (rid, mid, to) => `${rid}|${mid}|${to}`;
 function reactsOn(k) {
@@ -982,22 +1074,69 @@ function rxHtml(rid, m, to, self) {
   return `<span class="rx">${chips}${can && rxOpen !== k ? `<button type="button" class="rxa" data-rxo="${esc(k)}" aria-label="Tepki bırak">＋😀</button>` : ''}${bar}</span>`;
 }
 async function saveReacts() {
-  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, at: fb.fs.serverTimestamp() }) }
-  catch (e) { toast(e?.code === 'permission-denied' ? 'Tepkiler için Firebase kuralı henüz yayınlanmamış.' : 'Tepki kaydedilemedi.') }
+  if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return false }
+  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, c: myC, at: fb.fs.serverTimestamp() }); return true }
+  catch (e) { toast('Kaydedilemedi, birazdan tekrar dene.'); return false }
 }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-rxo]'); if (o) { rxOpen = o.dataset.rxo; renderProfile(); return }
   const b = e.target.closest('[data-rx]'); if (!b || !isReg()) return;
   const k = b.dataset.rx, em = b.dataset.e; myR = { ...myR }; if (myR[k] === em) delete myR[k]; else { myR[k] = em; buzz(25) }
-  rxOpen = null; renderProfile(); clearTimeout(rTmr); rTmr = setTimeout(saveReacts, 500);
+  rxOpen = null; renderProfile(); clearTimeout(rTmr); rTmr = setTimeout(async () => { await saveReacts(); rTmr = null }, 500);
 });
 function onReacts(s) {
   const o = {}; s.forEach(d => { o[d.id] = d.data() }); reacts = o;
-  if (!rTmr) myR = clone(reacts[uid]?.r);
+  if (!rTmr && !cBusy) { myR = clone(reacts[uid]?.r); myC = clone(reacts[uid]?.c) } if (!s.metadata.fromCache) rOk = true;
   const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if (k.endsWith('|' + uid)) mineNow.add(`${u}|${k}|${e}`);
   if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
   rSeen = mineNow; renderProfile();
+  const cm = new Map(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, l] of Object.entries(d.c || {})) for (const x of l || []) cm.set(`${u}|${k}|${x.at}`, x.t);
+  if (cSeen) { const f = [...cm.keys()].filter(k => !cSeen.has(k)); if (f.length) { const k = f[f.length - 1], [u, rid, mid] = k.split('|'), m = rounds[rid]?.matches?.find(x => x.id === mid); if (m && players[u] && !(cmAt && cmAt.rid === rid && cmAt.mid === mid)) toast(`${nick(u)}, ${m.home} – ${m.away}: "${cm.get(k)}"`) } }
+  cSeen = new Set(cm.keys()); renderKupon(); drawCm();
 }
+
+/* ===================== laf atma (maç yorumları) ===================== */
+let cmAt = null, cBusy = false;
+const CM_MAX = 140, CM_PER = 10, cKey = (rid, mid) => `${rid}|${mid}`;
+function cmOn(rid, mid) {
+  const k = cKey(rid, mid), out = [], hid = new Set(cfg.hidC || []);
+  for (const u of new Set([...Object.keys(reacts), uid].filter(Boolean))) {
+    if (!players[u]) continue; const l = (u === uid ? myC : reacts[u]?.c || {})[k];
+    for (const x of Array.isArray(l) ? l : []) if (x?.t && !hid.has(`${u}|${k}|${x.at}`)) out.push({ u, t: String(x.t).slice(0, CM_MAX), at: +x.at || 0 });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' sa önce' : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: TZ }) };
+function openCm(rid, mid) { cmAt = { rid, mid }; $('#cmi').value = ''; $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
+function cmLeft() { $('#cmn').textContent = `${$('#cmi').value.length}/${CM_MAX}` }
+function drawCm() {
+  if (!cmAt || $('#cmm').hidden) return;
+  const m = rounds[cmAt.rid]?.matches?.find(x => x.id === cmAt.mid); if (!m) return;
+  const l = cmOn(cmAt.rid, cmAt.mid), box = $('#cml');
+  $('#cmh').textContent = `${m.home} – ${m.away}`;
+  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.u === uid ? ' me' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span>${esc(x.t)}</span></div>${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
+  if (box.dataset.n !== String(l.length)) { box.dataset.n = l.length; box.scrollTop = box.scrollHeight }
+  $('#cmf').hidden = !isReg(); $('#cmo').hidden = isReg();
+}
+$('#cmi').addEventListener('input', cmLeft);
+$('#cmf').addEventListener('submit', async e => {
+  e.preventDefault(); if (!isReg() || !cmAt || cBusy) return;
+  const t = $('#cmi').value.trim().replace(/\s+/g, ' ').slice(0, CM_MAX), k = cKey(cmAt.rid, cmAt.mid); if (!t) return;
+  if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return }
+  const old = myC, l = myC[k] || []; if (l.length >= CM_PER) { toast(`Bir maça en fazla ${CM_PER} laf atabilirsin. Birini silip yenisini yaz.`); return }
+  cBusy = true; myC = { ...myC, [k]: [...l, { t, at: Date.now() }] }; $('#cmi').value = ''; cmLeft(); drawCm();
+  if (!await saveReacts()) { myC = old; $('#cmi').value = t; cmLeft() }
+  cBusy = false; drawCm(); renderKupon();
+});
+$('#cml').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cmx]'); if (!b || !cmAt || cBusy) return; const k = cKey(cmAt.rid, cmAt.mid), u = b.dataset.cmx, at = +b.dataset.at;
+  if (u === uid) {
+    const old = myC, l = (myC[k] || []).filter(x => x.at !== at); cBusy = true; myC = { ...myC }; if (l.length) myC[k] = l; else delete myC[k];
+    if (!await saveReacts()) myC = old; cBusy = false; drawCm(); renderKupon();
+  } else if (owner && confirm('Bu laf siteden kaldırılsın mı?')) {
+    try { await fb.fs.setDoc(fb.fs.doc(fs, 'config', 'main'), { hidC: fb.fs.arrayUnion(`${u}|${k}|${at}`) }, { merge: true }); toast('Laf kaldırıldı.') } catch { toast('Kaldırılamadı, tekrar dene.') }
+  }
+});
 
 /* ===================== haftanın hikâyesi ===================== */
 let st = null, stTmr = null, storyChecked = false;
@@ -1006,7 +1145,7 @@ function storyData(rid) {
   const rows = weekRows(rid).filter(x => x.pts > 0), top = rows.slice(0, 3), aw = weekAwards(rid);
   let sp = null;
   for (const id of ids) { const p = pickOf(id, rid); for (const m of ms) if (hit(m, p[m.id])) { const v = p[m.id], o = +m.o?.[v] || 0; if (!sp || o > sp.o) sp = { o, m, v, who: [id] }; else if (o === sp.o && sp.m.id === m.id && !sp.who.includes(id)) sp.who.push(id) } }
-  const bb = ms.find(m => m.bbb), bbWho = bb?.res ? ids.filter(id => pickOf(id, rid)[bb.id] === bb.res) : [];
+  const bb = ms.find(m => m.bbb), bbWho = bb?.res ? ids.filter(id => hit(bb, pickOf(id, rid)[bb.id])) : [];
   const played = ids.filter(id => Object.keys(pickOf(id, rid)).length).length;
   return { r, ms, top, rows, aw, sp, bb, bbWho, played };
 }
@@ -1015,12 +1154,13 @@ function slides(rid) {
   const d = storyData(rid), S = [], me = isReg() && Object.keys(pickOf(uid, rid)).length;
   S.push({ c: 's-cover', h: `<small>${esc(d.r.label || '')}</small><h2>${esc(d.r.title || '')} bitti.</h2><p>${d.ms.length} maç, ${d.played} oyuncu. Bakalım kim ne yaptı.</p><span class="tap">Devam etmek için dokun</span>` });
   S.push({ c: 's-pod', cf: true, h: d.top.length ? `<small>Haftanın kürsüsü</small><div class="spod">${[1, 0, 2].map(i => { const x = d.top[i]; if (!x) return '<div></div>'; const pz = d.aw[x.id]?.prize; return `<div class="sp${i + 1}">${avatar(x.id, i ? 64 : 88)}<b>${esc(nick(x.id))}</b><span>${num(x.pts)} puan</span>${pz ? `<em>+${fmtP(pz)} ödül</em>` : ''}<i>${i + 1}</i></div>` }).join('')}</div><p>${esc(nick(d.top[0].id))} haftayı ${d.top[0].ok} doğruyla kazandı.</p>` : `<small>Haftanın kürsüsü</small><h2>Bu hafta kimse puan alamadı.</h2>` });
+  const ch = cahils(rid); if (ch.length) S.push({ c: 's-ch', h: `<small>Haftanın futbol cahilleri</small><h2>🤡 ${ch.length} kişi barajın altında</h2><p>${BARAJ} doğruya ulaşamadılar, haftanın maçlarından puan alamadılar.</p><div class="swho">${who(ch)}</div>` });
   if (d.sp) S.push({ c: 's-sur', h: `<small>Haftanın sürprizi</small><div class="big">${num(d.sp.o)}</div><h3>${esc(d.sp.m.home)} ${esc(d.sp.m.score || '')} ${esc(d.sp.m.away)}</h3><p>${!OPTS.includes(d.sp.v) ? esc(optName(d.sp.v)) + ' tuttu' : 'Sonuç ' + esc(d.sp.m.res) + ' oldu'}. Bunu bilen${d.sp.who.length > 1 ? 'ler' : ''}:</p><div class="swho">${who(d.sp.who)}</div>` });
   if (d.bb) S.push({ c: 's-bbb', h: `<small>🔥 Bu boku ben bilirim maçı</small><h3>${esc(d.bb.home)} ${esc(d.bb.score || '–')} ${esc(d.bb.away)}</h3>${!d.bb.res ? '<p>Bu maç sonuçlanmadı.</p>' : d.bbWho.length ? `<p>Bildi, ×1,5 puanı kaptı:</p><div class="swho">${who(d.bbWho)}</div>` : '<h2>Kimse bilemedi 🤡</h2>'}` });
   if (me) {
     const sc = score(d.r, pickOf(uid, rid)), rk = weekRank(rid, uid), p = pickOf(uid, rid);
-    const best = d.ms.filter(m => hit(m, p[m.id])).sort((a, b) => pv(b, p[b.id]) - pv(a, p[a.id]))[0];
-    S.push({ c: 's-me', cf: rk && rk <= 3, h: `<small>Senin haftan</small><div class="smh">${avatar(uid, 72)}<div><b>${esc(nick(uid))}</b>${lvChip(uid)}</div></div><div class="sgrid"><div><b>${num(sc.pts)}</b><span>puan</span></div><div><b>${rk ? rk + '.' : '—'}</b><span>sıra</span></div><div><b>${sc.ok}/${sc.done}</b><span>doğru</span></div></div>${best ? `<p>En iyi tahminin: <b>${esc(best.home)} – ${esc(best.away)}</b>, ${esc(p[best.id])} · +${num(pv(best, p[best.id]))}</p>` : '<p>Bu hafta tutan tahminin olmadı. Haftaya!</p>'}` });
+    const best = d.ms.filter(m => hit(m, p[m.id])).sort((a, b) => pp(b, p) - pp(a, p))[0];
+    S.push({ c: 's-me', cf: rk && rk <= 3, h: `<small>Senin haftan</small><div class="smh">${avatar(uid, 72)}<div><b>${esc(nick(uid))}</b>${lvChip(uid)}</div></div><div class="sgrid"><div><b>${num(sc.pts)}</b><span>puan</span></div><div><b>${rk ? rk + '.' : '—'}</b><span>sıra</span></div><div><b>${sc.ok}/${sc.done}</b><span>doğru</span></div></div>${best ? `<p>En iyi tahminin: <b>${esc(best.home)} – ${esc(best.away)}</b>, ${esc(sLab(p[best.id]))} · +${num(pp(best, p))}${hasJ(best, p) ? ' (2x Joker)' : ''}</p>` : '<p>Bu hafta tutan tahminin olmadı. Haftaya!</p>'}` });
   }
   S.push({ c: 's-share', share: true, h: `<small>Paylaş</small><h2>Grubun görsün.</h2><img class="sshot" alt="Haftanın özeti görseli"><div class="sbtn"><button type="button" class="btn" data-ssh>Paylaş</button><a class="ghost" data-sdl download="banko-hafta.png">Görseli indir</a></div>` });
   return S;

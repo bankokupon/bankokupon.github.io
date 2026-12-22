@@ -268,7 +268,7 @@ body.noscroll{overflow:hidden}
 <div class="tkw" aria-hidden="true"><div class="tkt" id="wslip"></div></div>
 <div class="wtx">
 <h1 class="wh">Kuponunu doldur, arkadaşlarını geç.</h1>
-<p class="lead">Her hafta 15 büyük maç. Her maça 1, X ya da 2 bas; bildiğin maç oranı kadar puan getirir. Haftanın ilk üçü ödül alır.</p>
+<p class="lead">Her hafta 10-15 büyük maç. Her maça 1, X ya da 2 bas; bildiğin maç oranı kadar puan getirir. Haftanın ilk üçü ödül alır.</p>
 <p class="wcd" id="wcd" hidden></p>
 <div class="wcta" id="wcta" hidden>
 <button type="button" class="btn big" id="guest" hidden>Hemen oyna</button>
@@ -498,11 +498,13 @@ body.noscroll{overflow:hidden}
 @media(max-width:480px){.row{grid-template-columns:28px auto minmax(0,1fr) auto}.row .ok{display:none}}
 </style>
 <section data-p="siralama" hidden><div class="wrap pad">
-<div class="ph"><h2>Sıralama</h2><div class="seg"><button type="button" data-s="w" aria-pressed="true">Haftalık</button><button type="button" data-s="a" aria-pressed="false">Genel</button></div></div>
+<div class="ph"><h2>Canlı Liderlik Tablosu</h2><div class="seg"><button type="button" data-s="w" aria-pressed="true">Haftalık</button><button type="button" data-s="a" aria-pressed="false">Sezon geneli</button></div></div>
+<p class="lvs" id="lvs" aria-live="polite"></p>
 <div class="tools" id="lbt"><select id="lsel" aria-label="Hafta seç"></select></div>
 <div class="prz" id="prz"></div>
 <div class="pod" id="pod"></div>
 <div class="lb" id="lb"></div>
+<section class="chb" id="chb" hidden></section>
 </div></section>
 
 <style>
@@ -619,7 +621,7 @@ body.noscroll{overflow:hidden}
 <section data-p="kurallar" hidden><div class="wrap pad">
 <div class="ph"><h2>Nasıl oynanır</h2></div>
 <div class="prize">
-<div class="pt1"><h3>Haftalık ödüller</h3><p>Haftanın 15 maçının sonuncusu oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir ve toplam puanına eklenir.</p></div>
+<div class="pt1"><h3>Haftalık ödüller</h3><p>Haftanın son maçı oynanıp sonuçlandığında, haftalık sıralamanın ilk 3'üne verilir ve toplam puanına eklenir.</p></div>
 <div class="pods">
 <div class="pd g1"><span>1.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>20</b><small>puan</small></div>
 <div class="pd g2"><span>2.</span><b><svg class="coin" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="cgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cgk)" stroke="#8a5d06" stroke-width="1.2"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740c" stroke-width="1" opacity=".7"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2 .6 2.9L12 14l-2.7 1.5.6-2.9-2.2-2 3-.4z" fill="#9a6a08" opacity=".8"/></svg>10</b><small>puan</small></div>
@@ -627,16 +629,21 @@ body.noscroll{overflow:hidden}
 </div>
 </div>
 <div class="rc">
-<div class="rcard"><h3>Kupon</h3><p>Her hafta 15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
+<div class="rcard"><h3>Kupon</h3><p>Her hafta 10-15 büyük maç var. Her maç için 1 (ev sahibi kazanır), X (beraberlik) ya da 2 (deplasman kazanır) seçersin. Maçın altındaki <b>+ oran</b> düğmesi diğer seçenekleri açar: alt/üst, karşılıklı gol, ilk yarı, ilk yarı/maç sonu ve skor. Her maça tek seçim yapılır. Sonuç 90 dakikaya göre sayılır; uzatma ve penaltı sayılmaz.</p></div>
 <div class="rcard"><h3>Puan</h3><p>Bildiğin her maç, seçtiğin sonucun oranı kadar puan getirir. Bilemediğin maç 0 puan, eksi yok. Favoriyi bilmek az, sürprizi bilmek çok puan.</p></div>
-<div class="rcard"><h3>Baraj: en az 8 doğru</h3><p>Haftanın 15 maçından <b>7 ya da daha azını</b> bilirsen o hafta bu maçlardan <b>0 puan</b> alırsın. Puan almak için en az 8 maç bilmen gerek. Kuponda kaç doğrun olduğu "Baraj 5/8" diye görünür; 8'e ulaşman imkânsız hale gelince puanın sıfırlanır. Ertelenen maç sayılmaz. ⚡ Bonus hafta içi maçı baraja girmez; onu bilirsen puanı her durumda ayrıca eklenir.</p></div>
+<div class="rcard"><h3>Baraj: en az 8 doğru</h3><p>Haftanın maçlarından <b>7 ya da daha azını</b> bilirsen o hafta bu maçlardan <b>0 puan</b> alırsın. Puan almak için en az 8 maç bilmen gerek. Kuponda kaç doğrun olduğu "Baraj 5/8" diye görünür; 8'e ulaşman imkânsız hale gelince puanın sıfırlanır. Ertelenen maç sayılmaz. ⚡ Bonus hafta içi maçı baraja girmez; onu bilirsen puanı her durumda ayrıca eklenir.</p></div>
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
+<div class="rcard bbr"><h3>2x Joker</h3><p>Her hafta <b>tek bir maça</b> 2x Joker koyabilirsin. O maçı bilirsen alacağın puan <b>ikiye katlanır</b>; bilemezsen o maçtan puan yok. Hangi seçimi yaptığın fark etmez: skoru 10,50 oranla bilirsen 21,00 puan. 🔥 maçında ikisi birden işler (×1,5 ve ×2). Joker'i, koyduğun maç başlayana kadar başka maça taşıyabilirsin. Kullanmadığın joker sonraki haftaya kalmaz.</p></div>
+<div class="rcard"><h3>Futbol cahilleri</h3><p>Haftayı oynayıp barajın altında kalan herkes otomatik olarak <b>🤡 Futbol cahili</b> olur. İsmi haftalık tabloda, Haftalar sekmesinde ve haftanın hikâyesinde görünür; profilindeki etiket, sonraki hafta bitince barajı geçerse kalkar.</p></div>
+<div class="rcard"><h3>Laf at</h3><p>Her maçın altındaki <b>Laf at</b> düğmesiyle o maça kısa yorum yazabilirsin (en fazla 140 karakter, maç başına 10). Herkes görür, kendi lafını silebilirsin.</p></div>
+<div class="rcard"><h3>Strateji</h3><p>Maç başlamadan önce grubun genel eğilimini, risk fırsatını, iki takımın formunu ve öne çıkan eksiklerini gösterir. Dağılım, senin dışında en az 3 kişi tahmin yaptığında açılır; kimin ne oynadığı yazmaz.</p></div>
+<div class="rcard"><h3>Canlı liderlik tablosu</h3><p>Maçlar oynanırken tutan tahminlerin puanı "canlı" diye eklenir ve sıralama anında değişir. Maç bitince puan kesinleşir. Haftalık ve sezon geneli ayrı ayrı durur.</p></div>
 <div class="rcard"><h3>Seviyeler</h3><p>Oynadıkça XP toplarsın: her doğru tahmin 10, oynadığın her hafta 20, her ilk 3 40, her birincilik 100, oranı 4,00 ve üstü her sürpriz 15, tam isabet 200 XP. Seviyeler: Çaylak, Amatör (100), Kuponcu (250), Usta Tahminci (500), Banko Ustası (900), Efsane (1500).</p></div>
 <div class="rcard"><h3>Tepkiler</h3><p>Maç başlayınca arkadaşının profilinde onun tahminine 😂 🔥 🤡 👏 😱 💀 bırakabilirsin. Her tahmine bir tepki; aynısına tekrar basınca geri alırsın. Sana tepki gelince haberin olur.</p></div>
 <div class="rcard"><h3>Gol anı ve hikâye</h3><p>Site açıkken tahmin ettiğin bir maçta gol olursa ekranın üstünde gol bandı çıkar, telefon titrer (iPhone'da titreşim yok). Hafta bitince haftanın hikâyesi açılır; Haftalar sekmesinden de izleyip görselini paylaşabilirsin.</p></div>
 <div class="rcard"><h3>Takım formu</h3><p>Kupondaki takım adlarının yanındaki küçük çubuklar, takımın kendi ligindeki son 5 maçıdır (soldan sağa, eskiden yeniye). Yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet.</p></div>
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
-<div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez, sadece kaç kişinin tahmin yaptığı görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
+<div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez; sadece kaç kişinin tahmin yaptığı ve yeterli tahmin varsa isimsiz genel dağılım görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
 <div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 20, 10, 5 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
 <div class="rcard"><h3>Tam isabet</h3><p>Haftanın oynanan bütün maçlarını bilirsen profiline <b>Tam İsabet</b> rozeti eklenir. Ayrıca ek puan yok; haftanın ödül puanları yalnızca ilk 3'e verilir (20, 10, 5). Ertelenen maç hesaba girmez.</p></div>
 <div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir: İlk Kupon, Sürpriz Avcısı (4,00+ oranlı maçı bilmek), Seri Katil (üst üste 5 doğru), Haftanın Kralı, Podyum Ustası (3 hafta üst üste ilk 3), Tam İsabet, Sadık Oyuncu (5 hafta).</p></div>
@@ -712,6 +719,7 @@ body.noscroll{overflow:hidden}
 </style>
 <div class="modal" id="shm" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="mbox"><h3 id="shh">Kuponunu paylaş</h3><img id="shimg" alt="Kupon görseli"><div class="mrow"><button type="button" class="btn" id="shgo">Paylaş</button><a class="btn wa" id="shwa" target="_blank" rel="noopener">WhatsApp</a></div><div class="mrow"><a class="ghost" id="shdl" download="banko-kupon.png">Görseli indir</a><button type="button" class="ghost" id="shcp">Metni kopyala</button><button type="button" class="ghost" data-close>Kapat</button></div><p class="mut" style="margin:0;font-size:13px">WhatsApp düğmesi kuponu yazı olarak gönderir. Görsel için Paylaş'a bas ya da görseli indirip gönder.</p></div></div>
 <div class="modal" id="rmm" hidden role="dialog" aria-modal="true" aria-labelledby="rmh"><div class="mbox"><h3 id="rmh">Hatırlatma</h3><p style="margin:0">Kuponun eksikken maç 3 saat içinde başlayacaksa kuponun üstünde uyarı görürsün.</p><div class="rcard" style="padding:12px"><b>Bildirim</b><p class="mut" id="ntst" style="margin:4px 0 8px"></p><button type="button" class="btn" id="ntgo">Bildirimleri aç</button><p class="mut" style="margin:8px 0 0;font-size:13px">Site açıkken, tahmin etmediğin bir maça 30 dakika kala bildirim gelir.</p></div><div class="rcard" style="padding:12px"><b>Takvime ekle</b><p class="mut" style="margin:4px 0 8px">Her maç gününün ilk maçından 1 saat önce telefonun takviminden hatırlatma gelir. Site kapalıyken de çalışır.</p><button type="button" class="btn" id="ics">Takvime ekle</button></div><button type="button" class="ghost" data-close>Kapat</button></div></div>
+<div class="modal" id="cmm" hidden role="dialog" aria-modal="true" aria-labelledby="cmh"><div class="mbox cmb"><div class="cmt"><div><small>Laf at</small><h3 id="cmh"></h3></div><button type="button" class="ghost" data-close>Kapat</button></div><div class="cml" id="cml"></div><form class="cmf" id="cmf"><label class="vh" for="cmi">Lafın</label><input id="cmi" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Bu maçı kim bilemez?"><button class="btn">Gönder</button><small id="cmn">0/140</small></form><p class="mut" id="cmo" hidden style="margin:0">Laf atmak için giriş yap.</p></div></div>
 <div id="toast" role="status" hidden></div>
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Haftanın hikâyesi"><div class="stb" id="stb"></div><button type="button" class="stx" data-stx aria-label="Kapat">×</button><button type="button" class="stp" data-stp aria-label="Önceki"></button><button type="button" class="stn" data-stn aria-label="Sonraki"></button><div class="stv" id="stv"></div></div>
@@ -797,7 +805,48 @@ body{font-family:Archivo,system-ui,sans-serif}
 .ptc{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .pzb{font:700 11.5px/1 "Big Shoulders Text",sans-serif;letter-spacing:.02em;padding:3px 7px;border-radius:99px;white-space:nowrap}
 .pzb.on{background:none;border:1px dashed #b9a24a;color:#6B4A00}
+/* ===== joker, tüm oranlar, strateji, laf atma ===== */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jki{padding:2px 9px;border-radius:99px;border:1px dashed rgba(244,196,48,.6);color:#F9E08E;font-size:13px}.jki.on{border-style:solid;background:var(--acc);color:#1B211D}
+.mr .tbs,.mr .ins,.mr .str,.mr .xo,.mr .xpk,.mr .jkl,.mr .cmp{grid-column:1/-1}
+.tbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tb{height:36px;padding:0 12px;border-radius:5px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px/1 Archivo,sans-serif;white-space:nowrap}
+.tb:hover{border-color:#9AA39C}.tb[aria-expanded=true]{background:#E9EDE5;border-color:#9AA39C}
+.tb.jk{border:1.5px dashed #C2921B;background:#FFFBEA;color:#5A3F00}.tb.jk.on{background:var(--acc);border:1.5px solid #C2921B;color:#1B211D;font-weight:700}
+.tb.cm{margin-left:auto}.tb.cm b{font-weight:700;color:var(--bad)}
+.ins{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}.ins b{color:var(--ink);font-weight:600}
+.str{margin:4px 0 0;padding:10px 12px;border-radius:5px;background:#EEF1EA;display:grid;gap:9px;font-size:14px;line-height:1.45}
+.str dt{font-weight:700}.str dd{margin:1px 0 0;color:#3B443E}
+.xpk{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding:8px 12px;border-radius:5px;background:var(--ink);color:var(--paper);font-size:14px}.xpk .xpo{font:600 15px/1 "IBM Plex Mono",monospace}
+.mr.st-won .xpk{background:var(--ok)}.mr.st-lost .xpk{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.xo .csx{border-top:1px dashed var(--line);margin-top:8px;padding-top:9px}
+.csh{text-transform:none;letter-spacing:0;font:700 14px/1.2 Archivo,sans-serif;color:var(--ink)}
+.xo .op,.mr.isbonus .op.kgg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.xo .op.kgg,.mr.isbonus .op.kgg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xo .op button{width:auto;height:44px}.xo .csc.op{grid-template-columns:minmax(0,1fr)}
+.op button.ou small{text-transform:none;letter-spacing:0;font-size:12px}
+.mr.isjk{background:rgba(244,196,48,.13);box-shadow:inset 0 0 0 2px var(--acc)}
+.jkl{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:14px;color:#4A3A08}.jkl b{flex:none;font:800 18px/1 "Big Shoulders Display",sans-serif;padding:5px 9px 4px;border-radius:4px;background:var(--acc);color:#1B211D;transform:rotate(-3deg)}
+.cmp{display:flex;gap:7px;align-items:baseline;border:0;background:none;padding:6px 0 2px;text-align:left;color:var(--ink);font-size:13.5px;min-height:28px}.cmp b{flex:none}.cmp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.cmb{grid-template-rows:auto minmax(0,1fr) auto;max-height:min(86vh,640px);overflow:hidden}
+.cmt{display:flex;justify-content:space-between;align-items:center;gap:12px}.cmt small{color:var(--mut)}
+.cml{overflow:auto;display:grid;gap:12px;align-content:start;min-height:120px}
+.cmr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:start}.cmr p{margin:0;font-size:14px}.cmr small{color:var(--mut)}.cmr span:not(.av){overflow-wrap:anywhere;line-height:1.4}
+.cmr>button{border:0;background:none;color:var(--mut);font-size:13px;min-height:32px;padding:0 6px;text-decoration:underline}
+.cme{margin:auto;text-align:center}
+.cmf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.cmf input{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}.cmf small{color:var(--mut);font-size:12px}
+@media(max-width:560px){#cmm{place-items:end center;padding:0}.cmb{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+/* canlı tablo ve futbol cahilleri */
+.lvs{margin:-6px 0 14px;color:var(--mut);font-size:14.5px}.lvs.on{color:#FFC9C9}.lvs.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite}
+.lvp{font:700 12px/1 Archivo,sans-serif;color:#C62828;white-space:nowrap}
+.chl{display:inline-block;font:700 12px/1 Archivo,sans-serif;padding:4px 7px;border-radius:4px;background:#F7D9D6;color:#8C1D18;white-space:nowrap}
+.chw{margin-top:8px;font-size:14px;color:var(--mut)}
+.chb{margin-top:18px;padding:16px;border-radius:4px;background:#F7D9D6;color:#4A100D}.chb h3{font-size:28px;font-weight:800}.chb p{margin:4px 0 12px;font-size:14.5px}
+.chg{display:flex;flex-wrap:wrap;gap:8px}.chg button{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 6px;border:0;border-radius:99px;background:#fff;color:#1B211D}.chg button>span:last-child{color:#5A645E;font-size:13.5px}
+.kv.ck b{font:600 14px/1.3 Archivo,sans-serif;text-align:right}
+.pc2{position:relative}.pc2.lg{font-size:12px;line-height:1.05;text-align:center;width:54px}.pc2 .j2{position:absolute;top:-7px;right:-5px;font:800 11px/1 Archivo,sans-serif;font-style:normal;background:var(--acc);color:#1B211D;border-radius:4px;padding:2px 3px}
+.nk small{line-height:1.7}
+@media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 </style>
-<script type="module" src="app.js?v=20261222-1"></script>
+<script type="module" src="app.js?v=20261222-2"></script>
 </body>
 </html>
