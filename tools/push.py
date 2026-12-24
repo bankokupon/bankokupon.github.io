@@ -242,9 +242,20 @@ def sync_locks(rs, now):
             print('kilit yazıldı', rid, want_at, want_bt)
 
 
+def test():
+    """Elle çalıştırmada 'test' seçilirse: bildirimi en son açan cihaza deneme bildirimi."""
+    ds = list_docs('push')
+    if not ds: print('Bildirimi açan kimse yok.'); return
+    uid = max(ds, key=lambda u: ds[u].get('at') or datetime.min.replace(tzinfo=timezone.utc))
+    nick = (get_doc(f'players/{uid}') or {}).get('nick') or uid
+    n = send(uid, '✅ Banko bildirimleri çalışıyor', f'Merhaba {nick}! Kupon kilidi, gol ve laf bildirimleri artık uygulama kapalıyken de gelecek.', './#kupon', 'test')
+    print(f'deneme bildirimi: {nick} -> {n} cihaz')
+
+
 def main():
     if not enabled():
         print('FIREBASE_SA yok, bildirimler kapalı.'); return
+    if os.environ.get('PUSH_TEST') == 'true': test()
     now = datetime.now(timezone.utc)
     rs = rounds()
     sync_locks(rs, now)
