@@ -395,8 +395,8 @@ function rowTools(m, my, go, locked, extra) {
     if (!locked && my[m.id]) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : jm && started(jm) ? '' : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
   }
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
-  const lc = last ? `<button type="button" class="cmp" data-cm="${esc(m.id)}"><b>${esc(nick(last.u))}</b><span>${atTags(last)}${esc(last.t)}</span></button>` : '';
-  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
+  const lc = last ? `<button type="button" class="cmp${last.to.includes(uid) ? ' tome' : ''}" data-cm="${esc(m.id)}" aria-label="${esc(m.home)} – ${esc(m.away)} lafları, ${cs.length} laf">${avatar(last.u, 30)}<span class="cmq"><b>${esc(nick(last.u))}</b><span class="cmx">${atTags(last)}${emo(esc(last.t))}</span></span>${cs.length > 1 ? `<i class="cmc">+${cs.length - 1}</i>` : ''}</button>` : '';
+  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}"><img src="emoji/1f4e3.webp" alt="" width="20" height="20" draggable="false">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
   return jl + ins + bar + lc + str;
 }
 $('#list').addEventListener('click', e => {
@@ -1120,6 +1120,32 @@ function cmOn(rid, mid) {
 // etiketleme: lafın "to" alanında etiketlenen oyuncuların kimliği durur
 let cmTo = [];
 const atTags = x => x.to.map(id => `<b class="at${id === uid ? ' me' : ''}">@${esc(nick(id))}</b> `).join('');
+
+/* emoji: Microsoft Fluent Emoji 3D (MIT), emoji/ klasöründe. Laf düz metin (unicode) olarak saklanır, ekranda görsele çevrilir. */
+const EMO = [["Maç", [["⚽", "26bd"], ["🥅", "1f945"], ["🏆", "1f3c6"], ["🥇", "1f947"], ["🟨", "1f7e8"], ["🟥", "1f7e5"], ["📣", "1f4e3"], ["🔥", "1f525"], ["💯", "1f4af"], ["🎯", "1f3af"], ["🐐", "1f410"], ["👑", "1f451"], ["🚀", "1f680"], ["💪", "1f4aa"], ["⚡", "26a1"], ["🧿", "1f9ff"]]], ["Laf", [["😂", "1f602"], ["🤣", "1f923"], ["😅", "1f605"], ["😏", "1f60f"], ["😜", "1f61c"], ["🤡", "1f921"], ["💀", "1f480"], ["🙄", "1f644"], ["😤", "1f624"], ["😡", "1f621"], ["🤬", "1f92c"], ["😭", "1f62d"], ["😱", "1f631"], ["🥶", "1f976"], ["🤯", "1f92f"], ["🫠", "1fae0"], ["🤔", "1f914"], ["🧐", "1f9d0"], ["😎", "1f60e"], ["🥳", "1f973"], ["🤫", "1f92b"], ["🫡", "1fae1"], ["👀", "1f440"], ["🥲", "1f972"], ["😬", "1f62c"], ["🤐", "1f910"], ["😇", "1f607"], ["🤑", "1f911"]]], ["El", [["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["🫵", "1faf5"], ["👋", "1f44b"], ["🤞", "1f91e"], ["✌️", "270c"], ["👌", "1f44c"], ["🤌", "1f90c"]]], ["Diğer", [["💩", "1f4a9"], ["🍿", "1f37f"], ["🧂", "1f9c2"], ["🐔", "1f414"], ["🐢", "1f422"], ["🦁", "1f981"], ["🦅", "1f985"], ["🐟", "1f41f"], ["💸", "1f4b8"], ["📉", "1f4c9"], ["📈", "1f4c8"], ["❤️", "2764"], ["💔", "1f494"], ["🎉", "1f389"], ["🍀", "1f340"], ["☕", "2615"], ["🚑", "1f691"], ["🪦", "1faa6"], ["🧹", "1f9f9"], ["🔔", "1f514"]]]];
+const EMF = new Map(EMO.flatMap(([, l]) => l.map(([c, f]) => [c.replace(/\uFE0F/g, ''), f])));
+const EMRX = new RegExp('(' + [...EMF.keys()].sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', 'gu');
+const emo = h => h.replace(EMRX, (m, c) => `<img class="emo" src="emoji/${EMF.get(c)}.webp" alt="${m}" draggable="false">`);
+const emoOnly = t => !String(t).replace(EMRX, '').trim() && (String(t).match(EMRX) || []).length <= 3;
+const emRec = () => { try { return JSON.parse(lsGet('bk_emo') || '[]').filter(c => EMF.has(c.replace(/\uFE0F/g, ''))) } catch { return [] } };
+let emCat = 0;
+function drawEmo() {
+  const rec = emRec(), cats = (rec.length ? [['Son', rec.map(c => [c, EMF.get(c.replace(/\uFE0F/g, ''))])]] : []).concat(EMO);
+  if (emCat >= cats.length) emCat = 0;
+  $('#emt').innerHTML = cats.map(([n], i) => `<button type="button" role="tab" data-ec="${i}" aria-selected="${i === emCat}">${n}</button>`).join('');
+  $('#emg').innerHTML = cats[emCat][1].map(([c, f]) => `<button type="button" data-em="${c}" aria-label="${c}"><img src="emoji/${f}.webp" alt="" width="30" height="30" loading="lazy" draggable="false"></button>`).join('');
+}
+function emoToggle(on) { const p = $('#emp'); p.hidden = on === undefined ? !p.hidden : !on; $('#emb').setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) drawEmo() }
+$('#emb').addEventListener('click', () => emoToggle());
+$('#emt').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (b) { emCat = +b.dataset.ec; drawEmo() } });
+$('#emg').addEventListener('click', e => {
+  const b = e.target.closest('[data-em]'); if (!b) return; const c = b.dataset.em, i = $('#cmi');
+  if (i.value.length + c.length > CM_MAX) { toast(`Laf en fazla ${CM_MAX} karakter olabilir.`); return }
+  const s = i.selectionStart ?? i.value.length, en = i.selectionEnd ?? s;
+  i.value = i.value.slice(0, s) + c + i.value.slice(en); const p = s + c.length; try { i.setSelectionRange(p, p) } catch { }
+  lsSet('bk_emo', JSON.stringify([c, ...emRec().filter(x => x !== c)].slice(0, 16)));
+  cmLeft(); drawWho(); if (matchMedia('(hover:hover)').matches) i.focus();
+});
 const seenTags = () => { try { return new Set(JSON.parse(lsGet('bk_tag_' + uid) || '[]')) } catch { return new Set() } };
 const tagKey = x => `${x.u}|${x.rid}|${x.mid}|${x.at}`;
 function myTags() {
@@ -1129,7 +1155,7 @@ function myTags() {
 }
 function drawTags() {
   const l = myTags(), el = $('#tgb'); el.hidden = !l.length; if (!l.length) { el.innerHTML = ''; return }
-  const x = l[0]; el.innerHTML = `<button type="button" data-tg="${esc(x.rid)}|${esc(x.mid)}">${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} sana laf attı</b><small>${esc(x.m.home)} – ${esc(x.m.away)}: ${esc(x.t)}</small></span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}</button>`;
+  const x = l[0]; el.innerHTML = `<button type="button" data-tg="${esc(x.rid)}|${esc(x.mid)}">${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} sana laf attı</b><small>${esc(x.m.home)} – ${esc(x.m.away)}: ${emo(esc(x.t))}</small></span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}</button>`;
 }
 function readTags(rid, mid) {
   const l = myTags().filter(x => x.rid === rid && x.mid === mid); if (!l.length) return;
@@ -1148,14 +1174,14 @@ $('#cmwl').addEventListener('click', e => {
   i.value = i.value.replace(/(^|\s)@[^@]*$/, '$1'); cmLeft(); const sc = $('#cmwl').scrollLeft; drawWho(); $('#cmwl').scrollLeft = sc; i.focus();
 });
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' sa önce' : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: TZ }) };
-function openCm(rid, mid) { cmAt = { rid, mid }; cmTo = []; $('#cmi').value = ''; drawWho(); $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); readTags(rid, mid); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
+function openCm(rid, mid) { cmAt = { rid, mid }; cmTo = []; $('#cmi').value = ''; emoToggle(false); drawWho(); $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); readTags(rid, mid); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
 function cmLeft() { $('#cmn').textContent = `${$('#cmi').value.length}/${CM_MAX}` }
 function drawCm() {
   if (!cmAt || $('#cmm').hidden) return;
   const m = rounds[cmAt.rid]?.matches?.find(x => x.id === cmAt.mid); if (!m) return;
   const l = cmOn(cmAt.rid, cmAt.mid), box = $('#cml');
   $('#cmh').textContent = `${m.home} – ${m.away}`;
-  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.to.includes(uid) ? ' tome' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span>${atTags(x)}${esc(x.t)}</span></div>${x.u !== uid && isReg() ? `<button type="button" data-re="${esc(x.u)}">Cevapla</button>` : ''}${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
+  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.to.includes(uid) ? ' tome' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span${!x.to.length && emoOnly(x.t) ? ' class="big"' : ''}>${atTags(x)}${emo(esc(x.t))}</span></div>${x.u !== uid && isReg() ? `<button type="button" data-re="${esc(x.u)}">Cevapla</button>` : ''}${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
   if (box.dataset.n !== String(l.length)) { box.dataset.n = l.length; box.scrollTop = box.scrollHeight }
   if (document.visibilityState === 'visible') readTags(cmAt.rid, cmAt.mid);
   $('#cmf').hidden = !isReg(); if (!isReg()) $('#cmw').hidden = true; $('#cmo').hidden = isReg();

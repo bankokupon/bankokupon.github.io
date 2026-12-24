@@ -722,7 +722,7 @@ body.noscroll{overflow:hidden}
 </style>
 <div class="modal" id="shm" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="mbox"><h3 id="shh">Kuponunu paylaş</h3><img id="shimg" alt="Kupon görseli"><div class="mrow"><button type="button" class="btn" id="shgo">Paylaş</button><a class="btn wa" id="shwa" target="_blank" rel="noopener">WhatsApp</a></div><div class="mrow"><a class="ghost" id="shdl" download="banko-kupon.png">Görseli indir</a><button type="button" class="ghost" id="shcp">Metni kopyala</button><button type="button" class="ghost" data-close>Kapat</button></div><p class="mut" style="margin:0;font-size:13px">WhatsApp düğmesi kuponu yazı olarak gönderir. Görsel için Paylaş'a bas ya da görseli indirip gönder.</p></div></div>
 <div class="modal" id="rmm" hidden role="dialog" aria-modal="true" aria-labelledby="rmh"><div class="mbox"><h3 id="rmh">Hatırlatma</h3><p style="margin:0">Kuponun eksikken maç 3 saat içinde başlayacaksa kuponun üstünde uyarı görürsün.</p><div class="rcard" style="padding:12px"><b>Bildirim</b><p class="mut" id="ntst" style="margin:4px 0 8px"></p><button type="button" class="btn" id="ntgo">Bildirimleri aç</button><p class="mut" style="margin:8px 0 0;font-size:13px">Site açıkken, tahmin etmediğin bir maça 30 dakika kala bildirim gelir.</p></div><div class="rcard" style="padding:12px"><b>Takvime ekle</b><p class="mut" style="margin:4px 0 8px">Her maç gününün ilk maçından 1 saat önce telefonun takviminden hatırlatma gelir. Site kapalıyken de çalışır.</p><button type="button" class="btn" id="ics">Takvime ekle</button></div><button type="button" class="ghost" data-close>Kapat</button></div></div>
-<div class="modal" id="cmm" hidden role="dialog" aria-modal="true" aria-labelledby="cmh"><div class="mbox cmb"><div class="cmt"><div><small>Laf at</small><h3 id="cmh"></h3></div><button type="button" class="ghost" data-close>Kapat</button></div><div class="cml" id="cml"></div><div class="cmw" id="cmw"><small>Kime laf atıyorsun? Seç, etiketlensin.</small><div class="cmwl" id="cmwl"></div></div><form class="cmf" id="cmf"><label class="vh" for="cmi">Lafın</label><input id="cmi" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Bu maçı kim bilemez?"><button class="btn">Gönder</button><small id="cmn">0/140</small></form><p class="mut" id="cmo" hidden style="margin:0">Laf atmak için giriş yap.</p></div></div>
+<div class="modal" id="cmm" hidden role="dialog" aria-modal="true" aria-labelledby="cmh"><div class="mbox cmb"><div class="cmt"><div><small>Laf at</small><h3 id="cmh"></h3></div><button type="button" class="ghost" data-close>Kapat</button></div><div class="cml" id="cml"></div><div class="cmw" id="cmw"><small>Kime laf atıyorsun? Seç, etiketlensin.</small><div class="cmwl" id="cmwl"></div></div><form class="cmf" id="cmf"><div class="emp" id="emp" hidden><div class="emt" id="emt" role="tablist" aria-label="Emoji grupları"></div><div class="emg" id="emg"></div></div><button type="button" class="emb" id="emb" aria-expanded="false" aria-controls="emp" aria-label="Emoji ekle"><img src="emoji/1f602.webp" alt="" width="26" height="26" draggable="false"></button><label class="vh" for="cmi">Lafın</label><input id="cmi" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Bu maçı kim bilemez?"><button class="btn">Gönder</button><small id="cmn">0/140</small></form><p class="mut" id="cmo" hidden style="margin:0">Laf atmak için giriş yap.</p></div></div>
 <div id="toast" role="status" hidden></div>
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Haftanın hikâyesi"><div class="stb" id="stb"></div><button type="button" class="stx" data-stx aria-label="Kapat">×</button><button type="button" class="stp" data-stp aria-label="Önceki"></button><button type="button" class="stn" data-stn aria-label="Sonraki"></button><div class="stv" id="stv"></div></div>
@@ -816,7 +816,9 @@ body{font-family:Archivo,system-ui,sans-serif}
 .tb{height:36px;padding:0 12px;border-radius:5px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px/1 Archivo,sans-serif;white-space:nowrap}
 .tb:hover{border-color:#9AA39C}.tb[aria-expanded=true]{background:#E9EDE5;border-color:#9AA39C}
 .tb.jk{border:1.5px dashed #C2921B;background:#FFFBEA;color:#5A3F00}.tb.jk.on{background:var(--acc);border:1.5px solid #C2921B;color:#1B211D;font-weight:700}
-.tb.cm{margin-left:auto}.tb.cm b{font-weight:700;color:var(--bad)}
+.tb.cm{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 9px;border:0;border-radius:99px;background:linear-gradient(135deg,#FF7A3D,#FF3D6E);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(255,61,110,.35);transition:transform .15s,box-shadow .15s}
+.tb.cm img{width:24px;height:24px;padding:2px;margin:-3px 0 -3px -3px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.15);transform:rotate(-12deg);transition:transform .2s}.tb.cm:hover{border:0;transform:translateY(-1px);box-shadow:0 6px 16px rgba(255,61,110,.45)}.tb.cm:hover img{transform:rotate(-20deg) scale(1.15)}.tb.cm:active{transform:scale(.96)}
+.tb.cm b{min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px;border-radius:99px;background:#fff;color:#E11D48;font-weight:800;font-size:12px}
 .ins{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--mut)}.ins b{color:var(--ink);font-weight:600}
 .str{margin:4px 0 0;padding:10px 12px;border-radius:5px;background:#EEF1EA;display:grid;gap:9px;font-size:14px;line-height:1.45}
 .str dt{font-weight:700}.str dd{margin:1px 0 0;color:#3B443E}
@@ -829,7 +831,12 @@ body{font-family:Archivo,system-ui,sans-serif}
 .op button.ou small{text-transform:none;letter-spacing:0;font-size:12px}
 .mr.isjk{background:rgba(244,196,48,.13);box-shadow:inset 0 0 0 2px var(--acc)}
 .jkl{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:14px;color:#4A3A08}.jkl b{flex:none;font:800 18px/1 "Big Shoulders Display",sans-serif;padding:5px 9px 4px;border-radius:4px;background:var(--acc);color:#1B211D;transform:rotate(-3deg)}
-.cmp{display:flex;gap:7px;align-items:baseline;border:0;background:none;padding:6px 0 2px;text-align:left;color:var(--ink);font-size:13.5px;min-height:28px}.cmp b{flex:none}.cmp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.cmp{display:flex;gap:9px;align-items:flex-end;width:100%;border:0;background:none;padding:8px 0 2px;text-align:left;color:var(--ink);font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cmq{position:relative;flex:1;min-width:0;display:grid;gap:1px;padding:8px 12px 9px;border-radius:16px 16px 16px 5px;background:linear-gradient(135deg,#FFF3EC,#FFE4EC);border:1px solid #FFC9B8;box-shadow:0 2px 8px rgba(255,77,90,.12);transition:transform .15s,box-shadow .15s}
+.cmq b{font-size:12.5px;font-weight:800;color:#D9353F;letter-spacing:.01em}.cmx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2A2F2C;line-height:1.35}
+.cmp:hover .cmq{transform:translateY(-1px);box-shadow:0 5px 14px rgba(255,77,90,.2)}.cmp:active .cmq{transform:scale(.98)}
+.cmp.tome .cmq{background:linear-gradient(135deg,#FFF6D6,#FFE9A8);border-color:#F4C430}.cmp.tome .cmq b{color:#8A5A00}
+.cmc{flex:none;align-self:center;font-style:normal;font-weight:800;font-size:12.5px;color:#fff;background:#FF4D5A;border-radius:99px;padding:4px 9px;box-shadow:0 2px 6px rgba(255,77,90,.35)}
 .cmb{grid-template-rows:auto minmax(0,1fr) auto;max-height:min(86vh,640px);overflow:hidden}
 .cmt{display:flex;justify-content:space-between;align-items:center;gap:12px}.cmt small{color:var(--mut)}
 .cml{overflow:auto;display:grid;gap:12px;align-content:start;min-height:120px}
@@ -839,7 +846,7 @@ body{font-family:Archivo,system-ui,sans-serif}
 .cmb{grid-template-rows:auto minmax(0,1fr) auto auto}
 .cmr{grid-template-columns:32px minmax(0,1fr) auto auto}.cmr.tome{padding:8px;border-radius:8px;background:rgba(244,196,48,.13)}
 .at{font-weight:700;color:#7BE3A6}.at.me{color:#1B211D;background:var(--acc);border-radius:4px;padding:1px 5px}
-.cmp .at{color:var(--pok)}.cmp .at.me{color:#1B211D}
+.cmp .at{color:#C2410C}.cmp .at.me{color:#1B211D;background:#FFD23F;border-radius:4px;padding:0 3px}
 .cmw small{display:block;color:var(--mut);font-size:13px;margin-bottom:6px}
 .cmwl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.cmwl::-webkit-scrollbar{display:none}
 .cmwl button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 6px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap}
@@ -849,7 +856,13 @@ body{font-family:Archivo,system-ui,sans-serif}
 .tgb button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 10px;border:0;border-radius:6px;background:var(--paper);color:var(--pink);text-align:left}
 .tgb span:not(.av){flex:1;min-width:0}.tgb b{display:block;line-height:1.25}.tgb small{display:block;color:var(--pmut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tgb i{flex:none;font-style:normal;font-weight:700;font-size:14px;background:var(--acc);border-radius:99px;padding:4px 9px}
-.cmf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.cmf input{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}.cmf small{color:var(--mut);font-size:12px}
+.cmf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+.cmf{grid-template-columns:46px minmax(0,1fr) auto}.cmf #cmn{grid-column:2/-1}
+.emb{height:46px;width:46px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;place-items:center;cursor:pointer}.emb img{width:26px;height:26px}.emb[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.emp{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:6px;margin-bottom:4px}
+.emt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}.emt::-webkit-scrollbar{display:none}.emt button{flex:none;border:0;background:none;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.emt button[aria-selected=true]{background:var(--acc);color:#1B211D}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));max-height:150px;overflow:auto}.emg button{border:0;background:none;height:44px;display:grid;place-items:center;border-radius:8px;cursor:pointer;transition:transform .12s}.emg button:hover{background:rgba(0,0,0,.06);transform:scale(1.15)}.emg button:active{transform:scale(.9)}.emg img{width:30px;height:30px}
+img.emo{width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em}.cmr span.big img.emo{width:38px;height:38px;vertical-align:middle}.cmf input{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}.cmf small{color:var(--mut);font-size:12px}
 @media(max-width:560px){#cmm{place-items:end center;padding:0}.cmb{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 .brs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:12px 16px 12px 12px;border-radius:6px;background:var(--acc);color:#1B211D}
 .brs .bn2{display:grid;place-items:center;width:58px;height:58px;border-radius:4px;background:#1B211D;color:var(--acc);font:800 42px/1 "Big Shoulders Display",sans-serif}
@@ -868,6 +881,6 @@ body{font-family:Archivo,system-ui,sans-serif}
 .nk small{line-height:1.7}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 </style>
-<script type="module" src="app.js?v=20261224-2"></script>
+<script type="module" src="app.js?v=20261224-4"></script>
 </body>
 </html>
