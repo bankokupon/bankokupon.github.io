@@ -1,21 +1,68 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /players/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && request.auth.token.email == 'emreakin2815@gmail.com'; }
+
+    // KİLİT: locks/{hafta} = { at: haftanın (bonus hariç) ilk maçının saati, bt: hafta içi bonus maçının saati ya da null }
+    // Yönetici siteyi açınca rounds.json'dan otomatik yazılır.
+    function lkPath(rid) { return /databases/$(database)/documents/locks/$(rid); }
+    function hasLk(rid) { return exists(lkPath(rid)); }
+    function lk(rid) { return get(lkPath(rid)).data; }
+    function wkOpen(rid) { return !hasLk(rid) || request.time < lk(rid).at; }
+    function wkShut(rid) { return hasLk(rid) && request.time >= lk(rid).at; }
+    function bOpen(rid) { return !hasLk(rid) || lk(rid).get('bt', null) == null || request.time < lk(rid).bt; }
+    function bShut(rid) { return hasLk(rid) && lk(rid).get('bt', null) != null && request.time >= lk(rid).bt; }
+
+    function okU() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['r', 'j', 'at']) && d.r is map && d.r.size() <= 40
+        && (d.get('j', null) == null || d.j is string);
     }
+    function okB() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['r', 'at']) && d.r is map && d.r.size() <= 10;
+    }
+
+    match /locks/{rid} {
+      allow read: if signed();
+      allow write: if admin();
+    }
+
+    // Haftanın kuponu (maçlar + 2x Joker). Başkasınınki ancak kupon kilitlenince okunur;
+    // kendi kuponun ancak kilitten önce yazılır. Yönetici, eski düzenden taşıma için yalnızca yeni belge açabilir.
+    match /kp/{rid}/u/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || wkShut(rid));
+      allow list: if signed() && wkShut(rid);
+      allow create: if signed() && (request.auth.uid == uid || admin()) && wkOpen(rid) && okU();
+      allow update: if signed() && request.auth.uid == uid && wkOpen(rid) && okU();
+    }
+
+    // Hafta içi bonus maçı: kendi başlama saatinde kilitlenir.
+    match /kp/{rid}/b/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || bShut(rid));
+      allow list: if signed() && bShut(rid);
+      allow create: if signed() && (request.auth.uid == uid || admin()) && bOpen(rid) && okB();
+      allow update: if signed() && request.auth.uid == uid && bOpen(rid) && okB();
+    }
+
+    match /players/{uid} {
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
+    }
+    // Eski düzen: artık sadece geçmiş haftaların arşivi. Oyuncular yazamaz;
+    // yönetici yalnızca açık haftaların tahminlerini yeni düzene taşıyıp buradan silmek için günceller.
     match /picks/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if signed();
+      allow update: if admin();
     }
     match /reacts/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
     }
     match /config/{doc} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.token.email == 'emreakin2815@gmail.com';
+      allow read: if signed();
+      allow write: if signed() && request.auth.token.email == 'emreakin2815@gmail.com';
     }
   }
 }
