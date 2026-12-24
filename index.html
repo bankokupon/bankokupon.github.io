@@ -574,6 +574,10 @@ body.noscroll{overflow:hidden}
 .fm{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}.fm i{width:8px;height:8px;border-radius:50%;background:var(--bad)}.fm i.w{background:var(--ok)}
 .rk{display:grid;justify-items:center;line-height:1.1}.mv{font-style:normal;font-size:10px;font-weight:800}.mv.up{color:var(--ok)}.mv.dn{color:var(--bad)}
 .hist{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hbx{margin-top:14px;border-radius:16px;padding:10px;background:radial-gradient(120% 90% at 0 0,rgba(255,210,63,.13),transparent 60%),var(--surf);border:1.5px dashed rgba(255,210,63,.55)}
+.hbh{display:flex;gap:10px;align-items:flex-start;padding:2px 4px 10px}.hbh>span{font-size:22px;line-height:1;flex:none;width:26px;text-align:center}
+.hbh b{display:block;color:#ffd23f}.hbh small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.hbx .hist{background:var(--bg,transparent)}
 .hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
 .hr:last-child{border-bottom:0}
 .pk{min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--bg)}
@@ -648,8 +652,8 @@ body.noscroll{overflow:hidden}
 <div class="rcard"><h3>Süre</h3><p>Seçimin otomatik kaydedilir ve maç başlayana kadar değiştirilebilir. Başlama saatinde o maç kilitlenir. Saatler Türkiye saatidir.</p></div>
 <div class="rcard"><h3>Gizlilik</h3><p>Maç başlayana kadar kimin neye bastığı görünmez; sadece kaç kişinin tahmin yaptığı ve yeterli tahmin varsa isimsiz genel dağılım görünür. Maç başlayınca dağılım açılır; sıralamada bir arkadaşına dokunursan profilinde onun hafta hafta tahminlerini, ne kazanıp ne kaybettiğini ve seninle karşılaştırmasını görürsün.</p></div>
 <div class="rcard"><h3>Ödüller</h3><p>Haftanın ilk 3'ü ödül puanı alır: 20, 10, 5 puan. Ödül puanları, o haftanın son maçı da bitip sonuçlandıktan sonra toplam puana eklenir. Eşitlikte daha çok maç bilen önde. Genel sıralama bütün haftaların toplamıdır.</p></div>
-<div class="rcard"><h3>Tam isabet</h3><p>Haftanın oynanan bütün maçlarını bilirsen profiline <b>Tam İsabet</b> rozeti eklenir. Ayrıca ek puan yok; haftanın ödül puanları yalnızca ilk 3'e verilir (20, 10, 5). Ertelenen maç hesaba girmez.</p></div>
-<div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir: İlk Kupon, Sürpriz Avcısı (4,00+ oranlı maçı bilmek), Seri Katil (üst üste 5 doğru), Haftanın Kralı, Podyum Ustası (3 hafta üst üste ilk 3), Tam İsabet, Sadık Oyuncu (5 hafta).</p></div>
+<div class="rcard"><h3>Tam isabet</h3><p>Haftanın oynanan bütün maçlarını (hafta içi bonus maçı hariç) bilirsen profiline <b>Tam İsabet</b> rozeti eklenir. Ayrıca ek puan yok; haftanın ödül puanları yalnızca ilk 3'e verilir (20, 10, 5). Ertelenen maç hesaba girmez.</p></div>
+<div class="rcard"><h3>Rozetler</h3><p>Başarıların profilinde rozet olarak birikir. Çoğu rozetin dört seviyesi var: <b>Bronz → Gümüş → Altın → Elmas</b>. Her rozette bir sonraki seviyeye ne kadar kaldığı ve kaç oyuncuda olduğu (nadirlik) yazar. Bazıları sezon boyu sürer: Sadık Oyuncu (40 hafta), Kaçırmayan (üst üste oynamak), Bilgiç (500 doğru), Puan Canavarı (1000 puan), Keskin Nişancı (en az 50 maçta yüksek isabet) gibi. Bir de <b>gizli rozetler</b> var; ne olduklarını ancak kazanınca görürsün. Yeni rozet ya da seviye kazanınca site haber verir.</p></div>
 <div class="rcard"><h3>Paylaş ve hatırlat</h3><p>Kupondaki Paylaş düğmesi kuponunu görsel yapar, WhatsApp'a atabilirsin. Hatırlat düğmesiyle bildirim açabilir ya da maç günlerini takvimine ekleyebilirsin.</p></div>
 <div class="rcard"><h3>Para yok</h3><p>Oranlar sadece puan hesabı için. Oyunda gerçek para, bahis ya da ödeme yok. Ertelenen maç puan getirmez.</p></div>
 </div>
@@ -706,6 +710,19 @@ body.noscroll{overflow:hidden}
 .bg.on{opacity:1;filter:none;border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 .bg b{display:block;line-height:1.2}.bg small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .bg .bgp{color:var(--acc);font-weight:600;margin-top:2px}.bg:not(.on) .bgp{color:var(--mut)}
+.bdg.t1,.bdg.t2,.bdg.t3,.bdg.t4{border-color:var(--tc);border-width:2px}
+.bdg.t3{box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 25%,transparent)}
+.bdg.t4{box-shadow:0 0 10px color-mix(in srgb,var(--tc) 70%,transparent),0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent)}
+.bdg .bq{font:800 20px/1 "Big Shoulders Display",sans-serif;color:var(--mut)}
+.bg>div{min-width:0;flex:1}
+.bg.hid{opacity:.6;border-style:dashed}
+.bg.t4{border-color:color-mix(in srgb,#7df9ff 45%,var(--line))}
+.btg{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:2px;color:#07110c;background:var(--tc)}
+.btg.gz{background:#3a2a52;color:#d9c7ff}
+.bst{display:flex;gap:3px;margin:3px 0 2px}.bst i{width:14px;height:5px;border-radius:3px;background:var(--line)}.bst i.on{background:var(--acc)}
+.bpr{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.bpr i{display:block;height:100%;background:var(--acc);border-radius:inherit}
+.bg .brr{font-size:11.5px;margin-top:3px}
+.bgsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;color:var(--mut);font-weight:600}.bgsum b{color:var(--ink);font-size:18px}.bgsum .bpr{flex:1 1 100%;height:7px;margin:0}
 .bn{font-size:13px;color:var(--acc);font-weight:700}
 .ghost.ic{display:inline-flex;align-items:center;gap:6px}
 .ghost.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
