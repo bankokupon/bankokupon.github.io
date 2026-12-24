@@ -20,7 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      - name: Bildirim kütüphanesi
+        run: pip install -q google-auth requests || true
       - name: Skorları takip et
         run: python3 tools/live.py
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

@@ -56,6 +56,10 @@ service cloud.firestore {
       allow read: if signed();
       allow update: if admin();
     }
+    // Push bildirimi anahtarları: sadece sahibi okur/yazar (bildirimleri GitHub otomasyonu yollar).
+    match /push/{uid} {
+      allow read, write: if signed() && request.auth.uid == uid;
+    }
     match /reacts/{uid} {
       allow read: if signed();
       allow write: if signed() && request.auth.uid == uid;

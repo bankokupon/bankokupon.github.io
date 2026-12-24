@@ -1,0 +1,26 @@
+name: Bildirimler
+# Kupon kilidi hatırlatması, yeni hafta, hafta bitti ve laf bildirimleri (gol bildirimleri canlı skor işinde).
+# FIREBASE_SA sırrı (Firebase hizmet hesabı JSON'u) eklenmeden hiçbir şey yollamaz.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bildirimler
+  cancel-in-progress: false
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Bildirim kütüphanesi
+        run: pip install -q google-auth requests
+      - name: Bildirimleri yolla
+        run: python3 tools/push.py
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

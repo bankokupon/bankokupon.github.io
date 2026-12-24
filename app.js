@@ -791,21 +791,34 @@ function renderRemind() {
   el.querySelector('span').textContent = m.bonus ? `Bonus maçı ${m.home} – ${m.away} ${L} sonra başlıyor, tahminin eksik.` : `Kupon ${L} sonra ilk maçla kilitleniyor; ${reg} maçta tahminin eksik.`;
 }
 const lsGet = k => { try { return localStorage.getItem(k) } catch { return null } }, lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
-let swReg = null;
+let swReg = null, fbApp = null, pushOn = false;
+/* ---------- push bildirimi: uygulama kapalıyken de gelir ----------
+   Telefonun izniyle FCM anahtarı alınır ve push/{uid} belgesine yazılır; bildirimleri GitHub otomasyonu (tools/push.py) yollar. */
+async function registerPush(ask) {
+  if (!CFG.VAPID_KEY || !fbApp || !uid || !('Notification' in window) || !('serviceWorker' in navigator) || Notification.permission !== 'granted') return false;
+  try {
+    const m = await import(SDK + 'firebase-messaging.js'); if (!(await m.isSupported())) return false;
+    const reg = swReg || await navigator.serviceWorker.ready;
+    const tok = await m.getToken(m.getMessaging(fbApp), { vapidKey: CFG.VAPID_KEY, serviceWorkerRegistration: reg }); if (!tok) return false;
+    if (ask || lsGet('bk_push') !== uid + '|' + tok) { await fb.fs.setDoc(fb.fs.doc(fs, 'push', uid), { t: fb.fs.arrayUnion(tok), at: fb.fs.serverTimestamp() }, { merge: true }); lsSet('bk_push', uid + '|' + tok) }
+    pushOn = true; return true;
+  } catch (e) { console.warn('Banko push:', e); return false }
+}
 async function notify(title, body) {
   try { if (swReg?.showNotification) return await swReg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'banko' }); new Notification(title, { body, icon: 'icon-192.png' }) } catch { }
 }
 function checkNotify() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !isReg() || !ready) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !isReg() || !ready || pushOn) return;
   for (const m of soonMissing(30)) { const k = 'bn_ntf_' + view + '_' + m.id; if (lsGet(k)) continue; lsSet(k, '1'); notify('Banko: tahminin eksik', m.bonus ? `${m.home} – ${m.away} ${hm(m.ko)}'da başlıyor. Bonus tahminini yap!` : `Kupon ${hm(new Date(lockAt(rounds[view])).toISOString())}'da ilk maçla kilitleniyor. Kuponunu tamamla!`) }
 }
 function renderRemindBox() {
   const p = 'Notification' in window ? Notification.permission : 'none';
-  $('#ntst').textContent = p === 'granted' ? 'Bildirimler açık.' : p === 'denied' ? 'Bildirimler tarayıcı ayarlarından kapatılmış.' : p === 'none' ? 'Bu tarayıcı bildirim desteklemiyor. iPhone\'da önce siteyi ana ekrana ekle.' : 'Bildirimler kapalı.';
-  $('#ntgo').hidden = p !== 'default';
+  $('#ntst').textContent = p === 'granted' ? (pushOn ? 'Bildirimler açık; uygulama kapalıyken de gelir.' : 'Bildirimler açık.') : p === 'denied' ? 'Bildirimler tarayıcı ayarlarından kapatılmış.' : p === 'none' ? 'Bu tarayıcı bildirim desteklemiyor. iPhone\'da önce siteyi ana ekrana ekle.' : 'Bildirimler kapalı.';
+  $('#ntgo').hidden = p !== 'default' && !(p === 'granted' && !pushOn && CFG.VAPID_KEY);
+  if (p === 'granted' && !pushOn) $('#ntgo').textContent = 'Bildirimleri bağla';
 }
 $('#remind').addEventListener('click', () => { renderRemindBox(); $('#rmm').hidden = false });
-$('#ntgo').addEventListener('click', async () => { try { await Notification.requestPermission() } catch { } renderRemindBox(); if (Notification.permission === 'granted') { toast('Bildirimler açıldı.'); checkNotify() } });
+$('#ntgo').addEventListener('click', async () => { try { await Notification.requestPermission() } catch { } renderRemindBox(); if (Notification.permission === 'granted') { const ok = await registerPush(true); renderRemindBox(); toast(ok ? 'Bildirimler açıldı. Uygulama kapalıyken de gelecek.' : 'Bildirimler açıldı.'); checkNotify() } });
 $('#ics').addEventListener('click', () => {
   const r = rounds[view], ms = myMatches().filter(m => !mLocked(m, r)); if (!ms.length) { toast('Bu haftanın kuponu kilitlendi.'); return }
   const days = {}; for (const m of ms) (days[dlOf(m, r)] ||= []).push(m);
@@ -1149,7 +1162,7 @@ async function boot() {
   try {
     const [app, a, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
     fb = { app, auth: a, fs: f };
-    const fa = app.initializeApp(firebaseConfig);
+    const fa = app.initializeApp(firebaseConfig); fbApp = fa;
     auth = a.getAuth(fa); a.useDeviceLanguage(auth);
     fs = f.getFirestore(fa);
   } catch { authState = 'out'; toast('Bağlantı kurulamadı. Sayfayı yenilemeyi dene.'); render(); return }
@@ -1166,7 +1179,7 @@ async function boot() {
     user = u; uid = u?.uid || null; owner = !!(u?.email && ADMIN_EMAIL && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     authState = u ? 'in' : 'out';
     try { u ? localStorage.setItem('bk_in', '1') : localStorage.removeItem('bk_in') } catch { }
-    if (u) { listen(); if (!$('#nick').value && u.displayName) $('#nick').value = u.displayName.split(' ')[0].slice(0, 20) }
+    if (u) { listen(); registerPush().then(() => renderRemindBox()); if (!$('#nick').value && u.displayName) $('#nick').value = u.displayName.split(' ')[0].slice(0, 20) }
     render();
   });
 }

@@ -55,8 +55,8 @@ def sim(a, names):
         B = toks(n); c = sum(1 for x in A if x in B or any(y.startswith(x) or x.startswith(y) for y in B)); best = max(best, c)
     return best
 FINAL = {'STATUS_FULL_TIME', 'STATUS_FINAL'}
-def final_of(m, events):
-    """Maçın ESPN'deki bitmiş (90 dk) sonucunu bulur: (ev, deplasman) ya da None."""
+def find_ev(m, events):
+    """Maçın ESPN'deki karşılığı: (olay, ev takımı, deplasman) ya da None."""
     best, bs = None, 0
     for e in events:
         try:
@@ -69,7 +69,12 @@ def final_of(m, events):
         nm = lambda t: [v for v in (t.get('team') or {}).values() if v]
         sc = sim(m['home'], nm(H)) + sim(m['away'], nm(A))
         if sc > bs: bs, best = sc, (e, H, A)
-    if not best or bs < 2: return None
+    return best if best and bs >= 2 else None
+
+def final_of(m, events):
+    """Maçın ESPN'deki bitmiş (90 dk) sonucunu bulur: (ev, deplasman) ya da None."""
+    best = find_ev(m, events)
+    if not best: return None
     e, H, A = best; ty = e['status']['type']
     if ty.get('state') == 'post' and ty.get('completed') and ty.get('name') in FINAL:
         ht = None
@@ -101,6 +106,31 @@ def push(data):
     tree = sh('git', 'write-tree', cwd=WORK).strip()
     commit = sh('git', 'commit-tree', tree, '-m', 'canlı skor', cwd=WORK).strip()
     sh('git', 'push', '-fq', f'https://x-access-token:{TOKEN}@github.com/{REPO}.git', f'{commit}:refs/heads/live', cwd=WORK)
+
+# gol bildirimleri (tools/push.py; FIREBASE_SA sırrı yoksa kapalı)
+try:
+    import push as P
+    PUSH = P.enabled()
+except Exception as e:
+    print('bildirim modülü yüklenemedi:', e); PUSH = False
+seen_sc = {}
+def goals(active, ev, keyof):
+    for m in active:
+        try:
+            b = find_ev(m, ev.get(keyof(m), []))
+            if not b: continue
+            e, H, A = b
+            if e['status']['type'].get('state') != 'in': continue
+            h, a = int(H.get('score') or 0), int(A.get('score') or 0)
+            k = m['rid'] + '|' + m['id']; prev = seen_sc.get(k); seen_sc[k] = (h, a)
+            # ilk görüşte sadece başlangıç skorunu kaydet; skor azalırsa (VAR iptali) sessizce güncelle
+            if prev is None or h + a <= prev[0] + prev[1]: continue
+            team = m['home'] if h > prev[0] else m['away']
+            clock = e['status'].get('displayClock') or ''
+            n = P.goal(m, m['rid'], rs.get(m['rid'], {}), h, a, clock, team)
+            print('gol bildirimi', m['home'], h, '-', a, m['away'], '->', n)
+        except Exception as ex:
+            print('gol bildirimi hatası:', ex)
 
 last, last_push, rs, rs_at, fin, swept = None, 0, {}, 0, old_fin(), 0
 cutoff = (datetime.now(timezone.utc) - timedelta(days=10)).strftime('h%Y-%m-%d')
@@ -136,6 +166,7 @@ while time.time() - START < RUN:
         r = final_of(m, ev.get(keyof(m), []))
         if r: fin.setdefault(m['rid'], {})[m['id']] = dict({'h': r[0], 'a': r[1]}, **({'ht': r[2]} if r[2] else {}))
     live_ev = {k: v for k, v in ev.items() if any(keyof(m) == k for m in active)}
+    if PUSH and active: goals(active, ev, keyof)
     if active or sweep:
         body = json.dumps([live_ev, fin], sort_keys=True)
         if body != last or time.time() - last_push > 300:
