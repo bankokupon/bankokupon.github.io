@@ -385,10 +385,8 @@ function rowTools(m, my, go, locked, extra) {
   const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), cs = cmOn(view, m.id), last = cs[cs.length - 1], jm = jkOn(view), isJ = hasJ(m, my);
   let ins = '', str = '', jb = '';
   if (!go) {
-    const t = trend(m, view), rk = risk(m, t);
-    const gr = t.ok ? `Grupta en çok oynanan: ${OPTS.includes(t.top) ? `${t.top} (${msName(m, t.top)})` : optName(t.top)}, ${pct(t.share)}` : t.n ? `Gruptan ${t.n} tahmin var` : 'Gruptan henüz tahmin yok';
-    ins = `<p class="ins"><b>${esc(gr)}.</b>${rk ? ` Risk fırsatı: ${rk.o}, ${num(pv(m, rk.o))} puan.` : ''}</p>`;
-    if (so) str = `<dl class="str"><div><dt>Grup eğilimi</dt><dd>${t.ok ? `${t.n} tahmin: ${Object.entries(t.c).sort((a, b) => b[1] - a[1]).map(([o, c]) => `${esc(pkLab(o))} ${pct(c / t.n)}`).join(', ')}.` : `Şu ana kadar ${t.n} tahmin var. Dağılım, senin dışında en az ${TREND_MIN} kişi oynayınca açılır.`}</dd></div>${rk ? `<div><dt>Risk fırsatı</dt><dd>${rk.o} (${esc(msName(m, rk.o))}) tutarsa ${num(pv(m, rk.o))} puan. Oranlara göre ihtimali ${pct(rk.p)}${t.ok ? `, gruptan ${rk.g ? pct(rk.g) + ' oynadı' : 'oynayan yok'}` : ''}. Tek başına bilirsen farkı açarsın.</dd></div>` : ''}<div><dt>Form ve eksikler</dt><dd>${esc(formLine(m))}</dd></div></dl>`;
+    // grubun tahminleri maç başlayana kadar hiçbir şekilde (eğilim ya da risk fırsatı) gösterilmez
+    if (so) str = `<dl class="str"><div><dt>Form ve eksikler</dt><dd>${esc(formLine(m))}</dd></div></dl>`;
     if (!locked && my[m.id]) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : jm && started(jm) ? '' : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
   }
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
