@@ -188,22 +188,55 @@ def r3(h, a):
     return '1' if h > a else '2' if h < a else 'X'
 
 
+def ouL(x):
+    return ('Üst ' if x[0] == 'Ü' else 'Alt ') + x[1:].replace('.', ',')
+
+
 def label(v):
     if v in ('1', 'X', '2'): return 'MS ' + v
     if v in ('KGV', 'KGY'): return 'KG Var' if v == 'KGV' else 'KG Yok'
-    if v[:1] in ('Ü', 'A') and v[1:2].isdigit(): return ('Üst ' if v[0] == 'Ü' else 'Alt ') + v[1:].replace('.', ',')
+    if v.startswith('İYKG'): return 'İY KG Var' if v == 'İYKGV' else 'İY KG Yok'
+    if v.startswith('İY') and '&' in v: p, q = v.split('&'); return f'İY {p[2:]} & {ouL(q)}'
+    if v.startswith('İY') and v[2:3] in ('Ü', 'A'): return 'İY ' + ouL(v[2:])
     if v.startswith('İY'): return 'İY ' + v[2:]
+    if v.startswith('2Y') and v[2:3] in ('Ü', 'A'): return '2Y ' + ouL(v[2:])
+    if v.startswith('2Y'): return '2Y ' + v[2:]
+    if v.startswith('TG'): return v[2:] + ' gol'
+    if v.startswith('HYG'): return 'İki yarıda gol' if v == 'HYG-E' else 'Bir yarı golsüz'
+    if v.startswith('H') and '/' in v: return f"H({v[1:].split('/')[0]}) {v.split('/')[1]}"
+    if v in ('TEK', 'ÇİFT'): return v.capitalize() if v == 'TEK' else 'Çift'
+    if v.startswith('EV'): return 'Ev ' + ouL(v[2:])
+    if v.startswith('DEP'): return 'Dep ' + ouL(v[3:])
+    if v.startswith('ÇGY'): return 'En çok gol: ' + {'1': '1. yarı', 'X': 'eşit', '2': '2. yarı'}[v[3:]]
+    if '&KG' in v: return f"{v[0]} & KG {'Var' if v.endswith('V') else 'Yok'}"
+    if '&' in v: return f"{v[0]} & {ouL(v.split('&')[1])}"
+    if v[:1] in ('Ü', 'A') and v[1:2].isdigit(): return ouL(v)
     if '/' in v: return 'İY/MS ' + v
     if v == 'Diğer': return 'Diğer skorlar'
     return 'Skor ' + v
 
 
+def r3_(h, a):
+    return '1' if h > a else '2' if h < a else 'X'
+
+
 def holds(v, h, a):
-    """Seçim şu anki skorla tutuyor mu (bilinmiyorsa None)."""
-    if v in ('1', 'X', '2'): return v == r3(h, a)
+    """Seçim şu anki skorla tutuyor mu (ilk yarıya bağlıysa ya da bilinmiyorsa None)."""
+    ou = lambda x, n: n > float(x[1:]) if x[0] == 'Ü' else n < float(x[1:])
+    t = h + a
+    if v in ('1', 'X', '2'): return v == r3_(h, a)
     if v in ('KGV', 'KGY'): return (h > 0 and a > 0) == (v == 'KGV')
-    if v[:1] in ('Ü', 'A') and v[1:2].isdigit():
-        line = float(v[1:]); return h + a > line if v[0] == 'Ü' else h + a < line
+    if v[:1] in ('Ü', 'A') and v[1:2].isdigit(): return ou(v, t)
+    if v.startswith(('İY', '2Y', 'ÇGY', 'HYG')) or ('/' in v and not v.startswith('H')): return None
+    if v.startswith('TG'):
+        r = v[2:]; return t >= 6 if r == '6+' else int(r.split('-')[0]) <= t <= int(r.split('-')[1])
+    if v.startswith('H') and '/' in v:
+        hc, r = v[1:].split('/'); x, y = map(int, hc.split(':')); return r3_(h + x, a + y) == r
+    if v in ('TEK', 'ÇİFT'): return (t % 2 == 1) == (v == 'TEK')
+    if v.startswith('EV'): return ou(v[2:], h)
+    if v.startswith('DEP'): return ou(v[3:], a)
+    if '&KG' in v: p, q = v.split('&'); return r3_(h, a) == p and ((h > 0 and a > 0) == (q == 'KGV'))
+    if '&' in v: p, q = v.split('&'); return r3_(h, a) == p and ou(q, t)
     if '-' in v and v.replace('-', '').isdigit(): return v == f'{h}-{a}'
     return None
 

@@ -23,7 +23,7 @@ const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><defs><li
 const fmtP = n => (Math.round(n * 100) % 100 === 0 ? Math.round(n).toLocaleString('tr-TR') : num(n));
 const OPTS = ['1', 'X', '2'], OL = { '1': 'Ev', 'X': 'Beraberlik', '2': 'Deplasman' };
 // Bonus maç: 1-X-2'ye ek olarak alt/üst seçenekleri (her kullanıcı tek seçim yapar)
-const XOPTS = ['Ü2.5', 'Ü3.5', 'Ü4.5', 'A2.5', 'A3.5', 'A4.5'];
+const XOPTS = ['Ü2.5', 'Ü3.5', 'Ü4.5', 'Ü5.5', 'A2.5', 'A3.5', 'A4.5', 'A5.5'];
 // kesin skor (ev-deplasman); 'Diğer' = listede olmayan her skor
 // ilk yarı sonucu ve İY/MS (maçın "ht" alanındaki ilk yarı skorundan)
 const HTO = ['İY1', 'İYX', 'İY2'], HF = ['1/1', '1/X', '1/2', 'X/1', 'X/X', 'X/2', '2/1', '2/X', '2/2'];
@@ -33,14 +33,66 @@ const sc2 = s => { const g = /^(\d+)\s*-\s*(\d+)$/.exec(s || ''); return g ? [+g
 const htOf = m => { const g = sc2(m?.ht); return g ? r3(...g) : null };
 const CSH = ['1-0', '2-0', '2-1', '3-0', '3-1', '3-2'], CSD = ['0-0', '1-1', '2-2', '3-3'], CSA = ['0-1', '0-2', '1-2', '0-3', '1-3', '2-3'], CS = [...CSH, ...CSD, ...CSA, 'Diğer'];
 const KG = ['KGV', 'KGY'], isKG = v => KG.includes(v), kgHit = (v, h, a) => (h > 0 && a > 0) === (v === 'KGV');
+// ek iddaa marketleri: hepsi maç sonu ve ilk yarı skorundan sonuçlanır (oranları tools/xodds.py hesaplar)
+const ou3 = l => [`Ü${l}`, `A${l}`], rx = (f) => ['1', 'X', '2'].flatMap(f);
+const XMS = [
+  ['İlk yarı alt / üst', ['İYÜ1.5', 'İYA1.5', 'İYÜ2.5', 'İYA2.5'], 'kgg'],
+  ['İlk yarı karşılıklı gol', ['İYKGV', 'İYKGY'], 'kgg'],
+  ['İlk yarı sonucu + ilk yarı alt / üst 1,5', rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]), 'kgg'],
+  ['2. yarı sonucu', ['2Y1', '2YX', '2Y2'], ''],
+  ['2. yarı alt / üst', ['2YÜ1.5', '2YA1.5'], 'kgg'],
+  ['En çok gol olacak yarı', ['ÇGY1', 'ÇGYX', 'ÇGY2'], ''],
+  ['Her iki yarıda da gol', ['HYG-E', 'HYG-H'], 'kgg'],
+  ['Toplam gol', ['TG0-1', 'TG2-3', 'TG4-5', 'TG6+'], 'kgg'],
+  ['Tek / çift', ['TEK', 'ÇİFT'], 'kgg'],
+  ['Handikaplı maç sonucu (0:1)', ['H0:1/1', 'H0:1/X', 'H0:1/2'], ''],
+  ['Handikaplı maç sonucu (1:0)', ['H1:0/1', 'H1:0/X', 'H1:0/2'], ''],
+  ['Ev sahibi gol alt / üst', ['EVÜ0.5', 'EVA0.5', 'EVÜ1.5', 'EVA1.5', 'EVÜ2.5', 'EVA2.5'], 'kgg'],
+  ['Deplasman gol alt / üst', ['DEPÜ0.5', 'DEPA0.5', 'DEPÜ1.5', 'DEPA1.5', 'DEPÜ2.5', 'DEPA2.5'], 'kgg'],
+  ['Maç sonucu + karşılıklı gol', rx(r => [`${r}&KGV`, `${r}&KGY`]), 'kgg'],
+  ['Maç sonucu + alt / üst 2,5', rx(r => [`${r}&Ü2.5`, `${r}&A2.5`]), 'kgg'],
+  ['Maç sonucu + alt / üst 3,5', rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), 'kgg'],
+  ['Maç sonucu + alt / üst 4,5', rx(r => [`${r}&Ü4.5`, `${r}&A4.5`]), 'kgg'],
+];
+const XM = XMS.flatMap(x => x[1]), isXM = v => XM.includes(v);
+const ouS = (s, n) => { const l = parseFloat(s.slice(1)); return s[0] === 'Ü' ? n > l : n < l };
+// h-a: maç sonu, ht: ilk yarı skoru [ev, dep] (gerekiyorsa ve yoksa null döner)
+function xmHit(v, h, a, ht) {
+  if (/^(İY|2Y|ÇGY|HYG)/.test(v) && !ht) return null;
+  const [h1, a1] = ht || [0, 0], h2 = h - h1, a2 = a - a1, t = h + a;
+  if (v.startsWith('İYKG')) return (h1 > 0 && a1 > 0) === (v === 'İYKGV');
+  if (v.startsWith('İY') && v.includes('&')) { const [p, q] = v.split('&'); return r3(h1, a1) === p.slice(2) && ouS(q, h1 + a1) }
+  if (v.startsWith('İY')) return ouS(v.slice(2), h1 + a1);
+  if (v.startsWith('2YÜ') || v.startsWith('2YA')) return ouS(v.slice(2), h2 + a2);
+  if (v.startsWith('2Y')) return r3(h2, a2) === v.slice(2);
+  if (v.startsWith('TG')) { const r = v.slice(2); if (r === '6+') return t >= 6; const [x, y] = r.split('-').map(Number); return t >= x && t <= y }
+  if (v.startsWith('HYG')) return (h1 + a1 > 0 && h2 + a2 > 0) === (v === 'HYG-E');
+  if (v.startsWith('H')) { const [hc, r] = v.slice(1).split('/'), [x, y] = hc.split(':').map(Number); return r3(h + x, a + y) === r }
+  if (v === 'TEK' || v === 'ÇİFT') return (t % 2 === 1) === (v === 'TEK');
+  if (v.startsWith('EV')) return ouS(v.slice(2), h);
+  if (v.startsWith('DEP')) return ouS(v.slice(3), a);
+  if (v.startsWith('ÇGY')) { const g1 = h1 + a1, g2 = h2 + a2; return (g1 > g2 ? '1' : g1 < g2 ? '2' : 'X') === v.slice(3) }
+  if (v.includes('&KG')) { const [p, q] = v.split('&'); return r3(h, a) === p && kgHit(q, h, a) }
+  if (v.includes('&')) { const [p, q] = v.split('&'); return r3(h, a) === p && ouS(q, t) }
+  return null;
+}
+const lnum = s => s.replace('.', ',');
+const ouL = s => (s[0] === 'Ü' ? 'Üst ' : 'Alt ') + lnum(s.slice(1));
+// kısa ad (düğme, kupon, geçmiş)
+const xmLab = v => v.startsWith('İYKG') ? (v === 'İYKGV' ? 'İY KG Var' : 'İY KG Yok') : v.startsWith('İY') && v.includes('&') ? `İY ${v.split('&')[0].slice(2)} & ${ouL(v.split('&')[1])}` : v.startsWith('İY') ? 'İY ' + ouL(v.slice(2))
+  : v.startsWith('2YÜ') || v.startsWith('2YA') ? '2Y ' + ouL(v.slice(2)) : v.startsWith('2Y') ? '2Y ' + v.slice(2) : v.startsWith('TG') ? v.slice(2) + ' gol'
+  : v.startsWith('HYG') ? (v === 'HYG-E' ? 'İki yarıda gol' : 'Bir yarı golsüz') : v.startsWith('H') ? `H(${v.slice(1).split('/')[0]}) ${v.split('/')[1]}` : v === 'TEK' ? 'Tek' : v === 'ÇİFT' ? 'Çift'
+  : v.startsWith('EV') ? 'Ev ' + ouL(v.slice(2)) : v.startsWith('DEP') ? 'Dep ' + ouL(v.slice(3)) : v.startsWith('ÇGY') ? ({ '1': '1. yarı', 'X': 'Eşit', '2': '2. yarı' })[v.slice(3)]
+  : v.includes('&KG') ? `${v[0]} & KG ${v.endsWith('V') ? 'Var' : 'Yok'}` : v.includes('&') ? `${v[0]} & ${ouL(v.split('&')[1])}` : v;
+const xmName = v => v.startsWith('ÇGY') ? 'En çok gol: ' + xmLab(v) : v.startsWith('TG') ? 'Toplam ' + xmLab(v) : v.startsWith('H') && !v.startsWith('HYG') ? 'Handikaplı ' + xmLab(v) : xmLab(v);
 // her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
-const optsOf = m => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS].filter(o => OPTS.includes(o) || m?.o?.[o]);
+const optsOf = m => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || m?.o?.[o]);
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
-const optName = o => isKG(o) ? (o === 'KGV' ? 'Karşılıklı gol var' : 'Karşılıklı gol yok') : isHT(o) ? `İlk yarı ${o.slice(2)}` : isHF(o) ? `İY/MS ${o}` : o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
+const optName = o => isXM(o) ? xmName(o) : isKG(o) ? (o === 'KGV' ? 'Karşılıklı gol var' : 'Karşılıklı gol yok') : isHT(o) ? `İlk yarı ${o.slice(2)}` : isHF(o) ? `İY/MS ${o}` : o === 'Diğer' ? 'Diğer skorlar' : isCS(o) ? `Skor ${o}` : isOU(o) ? `${o[0] === 'Ü' ? 'Üst' : 'Alt'} ${o.slice(1).replace('.', ',')} gol` : OL[o];
 // tahmin tuttu mu: true / false, sonuç yoksa null
-const hit = (m, v) => { if (!v || !m?.res) return null; if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v) && !isKG(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isKG(v) ? kgHit(v, +g[1], +g[2]) : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
+const hit = (m, v) => { if (!v || !m?.res) return null; if (isXM(v)) { const g = sc2(m.score); return g ? xmHit(v, g[0], g[1], sc2(m.ht)) : null } if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v) && !isKG(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isKG(v) ? kgHit(v, +g[1], +g[2]) : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
 const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Alanyaspor', 'Amed SFK', 'Başakşehir', 'Çaykur Rizespor', 'Çorum FK', 'Erzurumspor FK', 'Eyüpspor', 'Gaziantep FK', 'Gençlerbirliği', 'Göztepe', 'Kasımpaşa', 'Kocaelispor', 'Konyaspor', 'Samsunspor', 'Diğer'];
 const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
@@ -371,7 +423,7 @@ function daySum(ms, my) {
 const FL = { G: 'galibiyet', B: 'beraberlik', M: 'mağlubiyet' };
 function tform(m, s) { const f = form[view]?.[m.id]?.[s]; if (!f) return ''; return `<i class="tf" title="Ligdeki son ${f.length} maç (eskiden yeniye): ${[...f].map(x => FL[x] || x).join(', ')}" aria-label="Son ${f.length} maç: ${[...f].filter(x => x === 'G').length} galibiyet">${[...f].map(x => `<u class="f${x}"></u>`).join('')}</i>` }
 const bonusOpen = new Set(), sLab = v => OPTS.includes(v) ? v : pkLab(v);
-const pkLab = o => isKG(o) ? (o === 'KGV' ? 'KG Var' : 'KG Yok') : isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : OPTS.includes(o) ? 'MS ' + o : o;
+const pkLab = o => isXM(o) ? xmLab(o) : isKG(o) ? (o === 'KGV' ? 'KG Var' : 'KG Yok') : isOU(o) ? (o[0] === 'Ü' ? 'Üst ' : 'Alt ') + o.slice(1).replace('.', ',') : isHT(o) ? 'İY ' + o.slice(2) : OPTS.includes(o) ? 'MS ' + o : o;
 function toggleBonus(id) { const k = view + ':' + id; if (bonusOpen.has(k)) bonusOpen.delete(k); else bonusOpen.add(k); render(); const el = $(`#list [data-bt="${id}"]`); if (el) el.focus({ preventScroll: true }) }
 function row(m, my, locked) {
   const go = started(m), pk = my[m.id], lock = mLocked(m, rounds[view]) || locked, post = m.score === 'Ertelendi', ps = pickState(m, pk);
@@ -390,13 +442,14 @@ function row(m, my, locked) {
     return `<div class="mr isbonus mini${ps ? ' st-' + ps : ''}" data-bt="${esc(m.id)}" role="button" tabindex="0" aria-expanded="false" aria-label="Bonus maçı ${esc(m.home)} – ${esc(m.away)}: açmak için dokun"><div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnp${ps ? ' ' + ps : ''}">${pl}</span><span class="bnc" aria-hidden="true">▾</span></div>${tmh}</div>`;
   }
   const btn = o => {
-    const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o) || isKG(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
-    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${!m.bonus && OPTS.includes(o) ? o : pkLab(o)}</small><span>${num(m.o?.[o])}</span></button>`
+    const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o) || isKG(o) || isXM(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
+    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${!m.bonus && OPTS.includes(o) ? o : pkLab(o)}</small><span>${num(m.o?.[o])}</span></button>`
   };
   const opts = optsOf(m), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(btn).join(''), extra = opts.length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(btn).join('')}</div></div>` : '' };
-  const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
+  const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(btn).join('')}</div>` : '' };
+  const xmb = m.bonus ? '' : XMS.map(([t, l, c]) => sec(t, l, c)).join('') + (opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Alt/üst 5,5 ile ilk yarı alt/üst ve sonrasındaki ek marketlerin oranları, bu maçın iddaa MS, alt/üst ve ilk yarı oranlarından hesaplandı.</p>' : '');
   const csb = opts.some(isCS) ? `<div class="csx"><div class="csh">Skor tahmini <small>${esc(m.home)} – ${esc(m.away)}</small></div><div class="csg">${csCol(esc(m.home), CSH)}${csCol('Beraberlik', [...CSD, 'Diğer'])}${csCol(esc(m.away), CSA)}</div></div>` : '';
   let foot = '';
   if (go) {
@@ -416,7 +469,7 @@ function row(m, my, locked) {
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
   const xo = m.bonus || xpOpen.has(view + ':' + m.id + ':o');
   const chip = !m.bonus && pk && !OPTS.includes(pk) ? `<div class="xpk"><span>Seçimin: <b>${esc(optName(pk))}</b></span><b class="xpo">${num(m.o?.[pk])}</b></div>` : '';
-  const xtras = xo ? (m.bonus ? htb + csb : `<div class="xo">${htb}${csb}</div>`) : '';
+  const xtras = xo ? (m.bonus ? htb + csb : `<div class="xo">${htb}${xmb}${csb}</div>`) : '';
   return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
 
