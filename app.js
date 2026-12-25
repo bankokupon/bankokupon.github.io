@@ -352,7 +352,7 @@ function renderWelcome() {
   $('#wcta').hidden = !firebaseConfig || authState !== 'out';
   $('#nocfg').hidden = !!firebaseConfig;
   $('#authBox').hidden = !firebaseConfig || authState !== 'out';
-  $('#profBox').hidden = authState !== 'in';
+  $('#profBox').hidden = authState !== 'in'; $('#welcome').classList.toggle('prof', authState === 'in'); // giriş yapmış ama profili yoksa tanıtım yerine doğrudan son adım
   $$('.aseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === aMode));
   $('#abtn').textContent = aMode === 'up' ? 'Üye ol' : 'Giriş yap';
   $('#pass').autocomplete = aMode === 'up' ? 'new-password' : 'current-password';
@@ -443,7 +443,7 @@ function row(m, my, locked) {
   }
   const btn = o => {
     const h = hit(m, o), c = []; if (isOU(o) || isHT(o) || isHF(o) || isKG(o) || isXM(o)) c.push('ou'); if (isCS(o)) c.push('cs'); if (pk === o) c.push('sel'); if (h) c.push('win'); if (pk === o && h === false) c.push('lose'); if (pk === o && (ps === 'up' || ps === 'down')) c.push(ps);
-    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${lock ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${!m.bonus && OPTS.includes(o) ? o : pkLab(o)}</small><span>${num(m.o?.[o])}</span></button>`
+    return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${mLocked(m, rounds[view]) ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}"><small>${!m.bonus && OPTS.includes(o) ? o : pkLab(o)}</small><span>${num(m.o?.[o])}</span></button>`
   };
   const opts = optsOf(m), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(btn).join(''), extra = opts.length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(btn).join('')}</div></div>` : '' };
@@ -706,7 +706,8 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]
 $('#home').addEventListener('click', () => { if (!showW()) go('kupon') });
 $('#who').addEventListener('click', () => { if (isReg()) { prof = uid; render(); go('profil') } else { skip = false; render() } });
 $('#peek').addEventListener('click', () => { skip = true; render(); go('kupon') });
-$('#tojoin').addEventListener('click', () => { skip = false; render() });
+const toJoin = () => requestAnimationFrame(() => authState === 'in' ? scrollTo(0, 0) : $('#authBox').scrollIntoView({ block: 'center' }));
+$('#tojoin').addEventListener('click', () => { skip = false; render(); toJoin() });
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-out]')) { if (user?.isAnonymous && isReg() && !confirm('Misafir hesabından çıkarsan bu hesaba bir daha giremezsin; puanların ve tahminlerin kaybolur. Önce profilinden hesabını kaydetmeni öneririz. Yine de çıkılsın mı?')) return; try { await fb.auth.signOut(auth) } catch { } skip = false; return }
   if (e.target.closest('[data-join]')) { skip = false; render(); return }
@@ -755,6 +756,9 @@ const queue = (keys = []) => { for (const k of keys) dirty.add(k); render(); cle
 $('#list').addEventListener('click', e => {
   const t = e.target.closest('[data-bt]'); if (t) { toggleBonus(t.dataset.bt); return }
   const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return;
+  // düğme sessizce çalışmıyor gibi görünmesin: üye olmayanı girişe / profil adımına götür, bağlantı bekleniyorsa söyle
+  if (!isReg()) { if (authState === 'loading' || (authState === 'in' && !got.players)) { toast('Bağlanıyor, birkaç saniye sonra tekrar dene.'); return } skip = false; render(); toJoin(); toast(authState === 'in' ? 'Tahmin yapmak için önce profilini oluştur.' : 'Tahmin yapmak için önce üye ol ya da giriş yap.'); return }
+  if (!ready) { toast('Kuponun yükleniyor, birkaç saniye sonra tekrar dene.'); return }
   const m = (rounds[view]?.matches || []).find(x => x.id === b.dataset.m); if (!m) return;
   if (mLocked(m, rounds[view])) { toast(m.bonus ? 'Bonus maçı başladı, tahmin kapandı.' : 'Kupon kilitlendi: haftanın ilk maçı başladı.'); renderKupon(); return }
   const w = { ...(mine[view] || {}) };
@@ -932,7 +936,7 @@ async function saveProfile(v, team, color, msg, pic) {
   if (nickTaken(v)) { msg('Bu takma ad alınmış, başka bir tane dene.'); return false }
   if (!uid) { msg('Önce giriş yap.'); return false }
   try {
-    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : 'none', joined: players[uid]?.joined || fb.fs.serverTimestamp() });
+    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : 'none', joined: players[uid]?.joined || fb.fs.serverTimestamp() }, { merge: true });
     return true;
   } catch (err) { msg(err?.code === 'permission-denied' ? 'Kayıt izni yok. Çıkış yapıp tekrar gir.' : 'Kayıt olmadı, tekrar dene.'); return false }
 }
@@ -1153,13 +1157,13 @@ function kpSync() {
     const all = now >= at + 5000; want[`${rid}:${part}:${all ? '*' : 'me'}`] = { rid, part, all };
   }
   for (const k of Object.keys(kpSubs)) if (!want[k]) { try { kpSubs[k]() } catch { } delete kpSubs[k]; ownWait.delete(k) }
-  checkReady();
   for (const [k, w] of Object.entries(want)) {
     if (kpSubs[k]) continue;
     const src = w.part === 'u' ? kpU : kpB, err = e => { try { kpSubs[k]?.() } catch { } delete kpSubs[k]; ownWait.delete(k); checkReady(); clearTimeout(kpTmr); kpTmr = setTimeout(kpSync, 30000) };
     if (w.all) kpSubs[k] = f.onSnapshot(f.collection(fs, 'kp', w.rid, w.part), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); src[w.rid] = o; mergePicks(); syncMine(); render() }, err);
     else { ownWait.add(k); kpSubs[k] = f.onSnapshot(KP(w.rid, w.part, uid), s => { const o = { ...(src[w.rid] || {}) }; if (s.exists()) o[uid] = s.data(); else delete o[uid]; if (w.part === 'u' && s.exists() && got.players) { const n = Object.keys(s.data().r || {}).filter(x => !isBon(w.rid, x)).length; if (players[uid] && +players[uid].pc?.[w.rid] !== n) f.setDoc(f.doc(fs, 'players', uid), { pc: { [w.rid]: n } }, { merge: true }).catch(() => { }) } src[w.rid] = o; ownWait.delete(k); mergePicks(); syncMine(); checkReady(); render() }, err) }
   }
+  checkReady();
 }
 // yönetici: kilit saatlerini Firestore'a yazar ve eski düzende kalmış açık hafta tahminlerini yeni düzene taşır
 async function adminSync() {
@@ -1492,9 +1496,12 @@ document.addEventListener('keydown', e => { if (!st) return; if (e.key === 'Esca
 document.addEventListener('click', e => { const b = e.target.closest('[data-story]'); if (b) openStory(b.dataset.story) });
 function maybeStory() {
   if (storyChecked || !got.picks || !got.players || !isReg() || !Object.keys(rounds).length) return;
-  storyChecked = true;
-  const rid = Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id])); if (!rid) return;
+  if (!ready) return;
+  const rid = Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id]));
+  if (rid && kpState === 'on' && !kpU[rid]) return; // o haftanın kuponları daha inmedi, sonraki çizimde tekrar bak
+  storyChecked = true; if (!rid) return;
   const last = Math.max(...rounds[rid].matches.map(kot)); if (Date.now() - last > 6 * 864e5) return;
+  if (!Object.keys(pickOf(uid, rid)).length) return; // o haftayı oynamamış (yeni) üyenin karşısına kupon yerine eski hafta çıkmasın
   try { if (localStorage.getItem('bk_st_' + rid)) return } catch { return }
   setTimeout(() => { if (!showW()) openStory(rid) }, 900);
 }
