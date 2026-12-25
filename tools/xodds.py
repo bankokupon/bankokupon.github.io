@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Banko: ek marketlerin oranlarını hesaplar.
 
-Her maçın elimizdeki iddaa oranlarından (MS 1-X-2, Alt/Üst 2,5 ve İlk yarı sonucu) iki takımın gol
+Her maçın elimizdeki temel oranlarından (MS 1-X-2, Alt/Üst 2,5 ve İlk yarı sonucu) iki takımın gol
 beklentisi bir Poisson gol modeline oturtulur; ek marketlerin olasılıkları bu modelden çıkarılır ve
-iddaa'nın o maçtaki kâr payıyla orana çevrilir. Var olan oranlara dokunulmaz, sadece eksik anahtarlar eklenir.
+o maçın temel oranlarındaki payla orana çevrilir. Var olan oranlara dokunulmaz, sadece eksik anahtarlar eklenir.
 
 Kullanım: python3 tools/xodds.py <hafta> [--yaz]
 """

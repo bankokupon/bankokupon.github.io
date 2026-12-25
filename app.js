@@ -33,7 +33,7 @@ const sc2 = s => { const g = /^(\d+)\s*-\s*(\d+)$/.exec(s || ''); return g ? [+g
 const htOf = m => { const g = sc2(m?.ht); return g ? r3(...g) : null };
 const CSH = ['1-0', '2-0', '2-1', '3-0', '3-1', '3-2'], CSD = ['0-0', '1-1', '2-2', '3-3'], CSA = ['0-1', '0-2', '1-2', '0-3', '1-3', '2-3'], CS = [...CSH, ...CSD, ...CSA, 'Diğer'];
 const KG = ['KGV', 'KGY'], isKG = v => KG.includes(v), kgHit = (v, h, a) => (h > 0 && a > 0) === (v === 'KGV');
-// ek iddaa marketleri: hepsi maç sonu ve ilk yarı skorundan sonuçlanır (oranları tools/xodds.py hesaplar)
+// ek tahmin seçenekleri: hepsi maç sonu ve ilk yarı skorundan sonuçlanır (oranları tools/xodds.py hesaplar)
 const ou3 = l => [`Ü${l}`, `A${l}`], rx = (f) => ['1', 'X', '2'].flatMap(f);
 const XMS = [
   ['İlk yarı alt / üst', ['İYÜ1.5', 'İYA1.5', 'İYÜ2.5', 'İYA2.5'], 'kgg'],
@@ -449,7 +449,7 @@ function row(m, my, locked) {
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(btn).join('')}</div></div>` : '' };
   const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(btn).join('')}</div>` : '' };
-  const xmb = m.bonus ? '' : XMS.map(([t, l, c]) => sec(t, l, c)).join('') + (opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Alt/üst 5,5 ile ilk yarı alt/üst ve sonrasındaki ek marketlerin oranları, bu maçın iddaa MS, alt/üst ve ilk yarı oranlarından hesaplandı.</p>' : '');
+  const xmb = m.bonus ? '' : XMS.map(([t, l, c]) => sec(t, l, c)).join('') + (opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Alt/üst 5,5 ile ilk yarı alt/üst ve sonrasındaki ek seçeneklerin oranları, bu maçın maç sonucu, alt/üst ve ilk yarı oranlarından hesaplandı.</p>' : '');
   const csb = opts.some(isCS) ? `<div class="csx"><div class="csh">Skor tahmini <small>${esc(m.home)} – ${esc(m.away)}</small></div><div class="csg">${csCol(esc(m.home), CSH)}${csCol('Beraberlik', [...CSD, 'Diğer'])}${csCol(esc(m.away), CSA)}</div></div>` : '';
   let foot = '';
   if (go) {
