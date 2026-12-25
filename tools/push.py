@@ -256,6 +256,11 @@ def main():
     if not enabled():
         print('FIREBASE_SA yok, bildirimler kapalı.'); return
     if os.environ.get('PUSH_TEST') == 'true': test()
+    msg = os.environ.get('PUSH_MSG', '').strip()
+    if msg:  # elle çalıştırmada yazılan duyuru: bildirimi açık herkese bir kez
+        title = os.environ.get('PUSH_TITLE', '').strip() or '📣 Banko'
+        n = sum(send(u, title, msg, './#kupon', 'duyuru') for u in tokens())
+        print(f'duyuru yollandı: {len(tokens())} oyuncu, {n} cihaz')
     now = datetime.now(timezone.utc)
     rs = rounds()
     sync_locks(rs, now)

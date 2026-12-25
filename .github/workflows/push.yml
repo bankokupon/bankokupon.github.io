@@ -10,6 +10,14 @@ on:
         description: 'Bildirimi en son açan cihaza deneme bildirimi yolla'
         type: boolean
         default: false
+      mesaj:
+        description: 'Duyuru: bildirimi açık herkese bir kez gidecek metin (boş bırakılırsa duyuru yok)'
+        type: string
+        default: ''
+      baslik:
+        description: 'Duyurunun başlığı'
+        type: string
+        default: '📣 Banko'
 permissions:
   contents: read
 concurrency:
@@ -30,3 +38,5 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           PUSH_TEST: ${{ github.event.inputs.test }}
+          PUSH_MSG: ${{ github.event.inputs.mesaj }}
+          PUSH_TITLE: ${{ github.event.inputs.baslik }}
