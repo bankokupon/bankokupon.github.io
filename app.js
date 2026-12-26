@@ -830,9 +830,9 @@ function weekHistory(id, self) {
 }
 
 // HAFTANIN VİDEOSU: video/ klasöründeki dosya; en yeni haftanınki en üstte kart olarak, hepsi Haftalar sekmesinde durur
-const VIDEOS = { 'h2026-12-18': { src: 'video/hafta-1.mp4', img: 'video/hafta-1.jpg', t: 'Hafta 1 videosu yayında', d: 'Kürsüde kim var, baraj altında kim kaldı? 1 dakikada izle.' } };
+const VIDEOS = { 'h2026-12-18': { src: 'video/hafta-1.mp4', img: 'video/hafta-1.jpg', kapak: 'video/hafta-1-kapak.jpg', t: '1. hafta özeti yayında ⚽️', d: 'Kürsüde kim var, baraj altında kim kaldı?' } };
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
-{ const id = Object.keys(VIDEOS).sort().pop(), v = VIDEOS[id]; if (v) $('#vidc').innerHTML = `<button type="button" class="vdc" data-vid="${id}"><span class="vdt"><img src="${v.img}" alt="" width="92" height="116"><i>${PLAY}</i></span><span><b>${v.t}</b><span>${v.d}</span></span></button>` }
+{ const id = Object.keys(VIDEOS).sort().pop(), v = VIDEOS[id]; if (v) $('#vidc').innerHTML = `<button type="button" class="vdc" data-vid="${id}"><img src="${v.kapak || v.img}" alt=""><span class="vdh"><b>${v.t}</b><span>${v.d}</span></span><span class="vdp">${PLAY}1 dakikada izle</span></button>` }
 let vdBack = null;
 function openVid(id) {
   const v = VIDEOS[id], el = $('#vdv'); if (!v) return;
