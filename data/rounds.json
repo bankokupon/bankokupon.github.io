@@ -1888,7 +1888,17 @@
             "İY2&A1.5": 7.18
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Tibe De Vlieger (sakat)",
+              "Christian Burgess (sakat)",
+              "Michel-Ange Balikwisha (şüpheli)"
+            ],
+            "a": [
+              "Youssef Hamdaoui (sakat)"
+            ]
+          }
         },
         {
           "id": "m14",
