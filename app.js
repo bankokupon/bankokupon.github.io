@@ -743,7 +743,7 @@ function renderWeeks() {
   $('#wks').innerHTML = ids.length ? ids.map(id => {
     const r = rounds[id], all = r.matches || [], ms = all.filter(m => !m.bonus), bms = all.filter(m => m.bonus), dn = ms.filter(m => m.res || m.score === 'Ertelendi').length, w = winnersOf(id), me = isReg() ? score(r, pickOf(uid, id)).pts : null;
     const stt = weekDone(r) ? 'Tamamlandı' : id === curId() ? 'Bu hafta' : `${dn}/${ms.length} sonuçlandı`;
-    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Maçlar</span><b>${ms.length} maç${bms.length ? ` + ${bms.length} hafta içi bonus` : ''}</b></div>${bms.map(m => `<div class="kv"><span class="mut">⚡ Hafta içi bonus maçı</span><b>${esc(m.home)} ${m.res ? esc(m.score || '') : '–'} ${esc(m.away)}</b></div>`).join('')}<div class="kv"><span class="mut">Birinci</span><b>${w.length ? esc(andJoin(w.map(nick))) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}${cahils(id).length ? `<div class="kv ck"><span class="mut">Futbol cahilleri</span><b>${cahils(id).map(x => esc(nick(x))).join(', ')}</b></div>` : ''}<div class="wcb">${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
+    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Maçlar</span><b>${ms.length} maç${bms.length ? ` + ${bms.length} hafta içi bonus` : ''}</b></div>${bms.map(m => `<div class="kv"><span class="mut">⚡ Hafta içi bonus maçı</span><b>${esc(m.home)} ${m.res ? esc(m.score || '') : '–'} ${esc(m.away)}</b></div>`).join('')}<div class="kv"><span class="mut">Birinci</span><b>${w.length ? esc(andJoin(w.map(nick))) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}${cahils(id).length ? `<div class="kv ck"><span class="mut">Futbol cahilleri</span><b>${cahils(id).map(x => esc(nick(x))).join(', ')}</b></div>` : ''}<div class="wcb">${VIDEOS[id] ? `<button type="button" class="btn" data-vid="${esc(id)}">▶ Videoyu izle</button>` : ''}${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
   }).join('') : '<div class="empty">Henüz hafta yok.</div>';
 }
 
@@ -829,9 +829,25 @@ function weekHistory(id, self) {
   return chips + vs + sum + `<div class="hist">${head}${rows || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>` + bonus + (!self ? '<p class="mut fine2">Arkadaşının tahminleri kupon kilitlenince (haftanın ilk maçı başlayınca) görünür; o zamana kadar 🔒 çıkar.</p>' : '');
 }
 
+// HAFTANIN VİDEOSU: video/ klasöründeki dosya; en yeni haftanınki en üstte kart olarak, hepsi Haftalar sekmesinde durur
+const VIDEOS = { 'h2026-12-18': { src: 'video/hafta-1.mp4', img: 'video/hafta-1.jpg', t: 'Hafta 1 videosu yayında', d: 'Kürsüde kim var, baraj altında kim kaldı? 1 dakikada izle.' } };
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
+{ const id = Object.keys(VIDEOS).sort().pop(), v = VIDEOS[id]; if (v) $('#vidc').innerHTML = `<button type="button" class="vdc" data-vid="${id}"><span class="vdt"><img src="${v.img}" alt="" width="92" height="116"><i>${PLAY}</i></span><span><b>${v.t}</b><span>${v.d}</span></span></button>` }
+let vdBack = null;
+function openVid(id) {
+  const v = VIDEOS[id], el = $('#vdv'); if (!v) return;
+  vdBack = document.activeElement; el.poster = v.img; el.src = v.src;
+  $('#vdm').hidden = false; document.body.classList.add('noscroll'); $('#vdm .vdx').focus();
+  el.play()?.catch(() => { }); // otomatik başlamazsa oynat düğmesi zaten görünür
+}
+function closeVid() { const el = $('#vdv'); if ($('#vdm').hidden) return; el.pause(); el.removeAttribute('src'); el.load(); $('#vdm').hidden = true; document.body.classList.remove('noscroll'); vdBack?.focus?.() }
+document.addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (b) return openVid(b.dataset.vid); if (e.target.closest('[data-vdx]') || e.target.id === 'vdm') closeVid() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVid() });
+
 function applyTab() {
   const w = showW();
   $('#welcome').hidden = !w; $('#main').hidden = w; $('#tabs').hidden = w;
+  $('#vidc').hidden = !Object.keys(VIDEOS).length || !(w || tab === 'kupon');
   if (tab === 'yonetim' && !owner) tab = 'kupon';
   $$('[data-p]').forEach(s => { s.hidden = s.dataset.p !== tab });
   $$('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
