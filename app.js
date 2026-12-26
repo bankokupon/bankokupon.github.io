@@ -213,8 +213,8 @@ const liveAdd = (r, p, burned) => Math.round(inPlay(r).reduce((t, m) => t + (pic
 // kilitten önce arkadaşların sadece kaç maç doldurduğu görünür (oyuncu belgesindeki pc sayacı)
 const pcOf = (id, rid) => { const n = regCount(rounds[rid], pickOf(id, rid)); return id === uid || wkLocked(rounds[rid]) ? n : Math.max(n, +pl(id).pc?.[rid] || 0) };
 const regCount = (r, p) => (r?.matches || []).filter(m => !m.bonus && p[m.id]).length;
-// futbol cahili: haftayı oynamış ama barajın altında kalmış oyuncu
-const cahil = (rid, id) => { const r = rounds[rid], p = pickOf(id, rid); return regCount(r, p) > 0 && score(r, p).burned };
+// futbol cahili: haftayı oynamış ama barajın altında kalmış oyuncu. Hafta bitmeden kimseye yazılmaz.
+const cahil = (rid, id) => { const r = rounds[rid], p = pickOf(id, rid); return weekDone(r) && regCount(r, p) > 0 && score(r, p).burned };
 const cahils = rid => Object.keys(players).filter(id => cahil(rid, id));
 const lastDone = () => Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id])) || null;
 const chTag = '<span class="chl">🤡 Futbol cahili</span>';
