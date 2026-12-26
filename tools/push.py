@@ -152,6 +152,9 @@ def when_de(dt):
     return f"{when(dt)}'{ek}"
 
 
+TWIN = {'X&Ü3.5': 'X&Ü2.5', 'X&A3.5': 'X&A2.5', 'Ü5.5': 'TG6+'}  # aynı sonucun iki adı (app.js ile aynı)
+
+
 def picks_of(rid, r):
     """Haftanın tahminleri: {uid: {maç: seçim}} (yeni düzen + eski arşiv)."""
     bon = {m['id'] for m in r.get('matches', []) if m.get('bonus')}
@@ -164,7 +167,8 @@ def picks_of(rid, r):
             x = out.setdefault(uid, {})
             for k in [k for k in x if (k in bon) == (part == 'b')]: del x[k]
             x.update({k: v for k, v in (d.get('r') or {}).items() if (k in bon) == (part == 'b')})
-    return out
+    od = {m['id']: m.get('o') or {} for m in r.get('matches', [])}
+    return {u: {k: TWIN[v] if v in TWIN and TWIN[v] in od.get(k, {}) else v for k, v in x.items()} for u, x in out.items()}
 
 
 _tok_cache = (0, {})

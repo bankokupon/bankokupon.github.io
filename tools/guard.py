@@ -3,9 +3,14 @@
 ligleri, saatleri, 🔥 ve bonus işareti değişirse ya da var olan bir maç/hafta silinirse eski hâli
 geri yükler. Sonuç alanlarına (res, score, ht, sak) ve yeni eklenen haftalara dokunmaz.
 Kullanım: guard.py <eski_rounds.json> <yeni_rounds.json>  -> değişiklik varsa dosyayı düzeltir, çıkış kodu 3."""
-import json, sys
+import json, math, sys
 
 LOCK = ('home', 'away', 'lg', 'ko', 'o', 'bbb', 'bonus')
+
+
+def soft(o):
+    """40'ın üstü 40-50 arasına sıkıştırılır (tools/xodds.py ile aynı): oyunda 50'den yüksek oran olmaz."""
+    return o if o <= 40 else round(40 + 10 * (1 - math.exp(-(o - 40) / 60)), 2)
 
 
 def main(old_p, new_p):
@@ -16,7 +21,10 @@ def main(old_p, new_p):
         om = {m['id']: m for m in old.get(rid, {}).get('matches', [])}
         for m in r.get('matches', []):
             o = om.get(m.get('id'))
-            if not o: continue
+            if not o:  # yeni açılan maç: uçuk oran varsa baştan yumuşat
+                for k, v in (m.get('o') or {}).items():
+                    if isinstance(v, (int, float)) and v > 50: m['o'][k] = soft(v); fixed.append(f"{rid} {m.get('id')} yeni maç: {k} {v} -> {m['o'][k]} (en yüksek oran 50)")
+                continue
             for k in LOCK:
                 if o.get(k) != m.get(k):
                     fixed.append(f"{rid} {m['id']} {o.get('home')}–{o.get('away')}: {k} {m.get(k)!r} -> {o.get(k)!r}")
@@ -36,7 +44,7 @@ def main(old_p, new_p):
     with open(new_p, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2); f.write('\n')
     json.load(open(new_p, encoding='utf-8'))
-    print('Geri alınan değişiklikler:'); print('\n'.join(fixed))
+    print('Düzeltilenler:'); print('\n'.join(fixed))
     return 3
 
 

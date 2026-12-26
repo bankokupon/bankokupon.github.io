@@ -9,6 +9,11 @@ Kullanım: python3 tools/xodds.py <hafta> [--yaz]
 """
 import json, math, sys
 
+def soft(o):
+    """40'ın üstündeki oranı 40-50 arasına sıkıştırır: sıralama korunur, hiçbir oran 50'yi geçmez."""
+    return o if o <= 40 else round(40 + 10 * (1 - math.exp(-(o - 40) / 60)), 2)
+
+
 MAXG = 8  # yarı başına en çok gol (olasılığın geri kalanı ihmal edilebilir)
 
 
@@ -42,7 +47,6 @@ def ou(s, n):
 # ---- marketler: site (app.js) ile aynı anahtarlar ve aynı sonuçlandırma ----
 MARKETS = {
     'İY alt/üst 1,5': ['İYÜ1.5', 'İYA1.5'], 'İY alt/üst 2,5': ['İYÜ2.5', 'İYA2.5'],
-    'MS alt/üst 5,5': ['Ü5.5', 'A5.5'],
     '2. yarı sonucu': ['2Y1', '2YX', '2Y2'],
     '2. yarı alt/üst': ['2YÜ1.5', '2YA1.5'],
     'Toplam gol': ['TG0-1', 'TG2-3', 'TG4-5', 'TG6+'],
@@ -55,8 +59,7 @@ MARKETS = {
     'En çok gol yarı': ['ÇGY1', 'ÇGYX', 'ÇGY2'],
     'Her iki yarıda gol': ['HYG-E', 'HYG-H'],
     'MS+2,5': [f'{r}&{u}2.5' for r in '1X2' for u in 'ÜA'],
-    'MS+3,5': [f'{r}&{u}3.5' for r in '1X2' for u in 'ÜA'],
-    'MS+4,5': [f'{r}&{u}4.5' for r in '1X2' for u in 'ÜA'],
+    'MS+3,5': [f'{r}&{u}3.5' for r in '1X2' for u in 'ÜA'],  # X olanlar 2,5 ile aynı sonuç, aşağıda atılır
     'MS+KG': [f'{r}&{k}' for r in '1X2' for k in ('KGV', 'KGY')],
     'İY+İY 1,5': [f'İY{r}&{u}1.5' for r in '1X2' for u in 'ÜA'],
 }
@@ -150,7 +153,17 @@ def odds_for(o):
             p = p / tot if tot > 0 else p
             od = 1 / max(p * (1 + marg), 1e-6)
             out[k] = round(min(max(od, 1.01), 250.0), 2)
-    return out, (lh, la, s, err)
+    # berabere biten maçta 2,5 ve 3,5 çizgisi aynı skorlarda tutar: ikinci kez sunulmaz
+    for k in ('X&Ü3.5', 'X&A3.5'): out.pop(k, None)
+    # aynı sonuç = aynı oran
+    if '0-0' in o: out['X&KGY'] = float(o['0-0'])
+    # geniş seçenek, içindeki kesin skordan fazla veremez (ör. X & üst 2,5 <= 2-2)
+    for k in out:
+        if k.startswith(('İY', '2Y', 'ÇGY', 'HYG')): continue
+        ins = [float(o[f'{h}-{a}']) for h in range(4) for a in range(4) if f'{h}-{a}' in o and hit(k, 0, 0, h, a)]
+        if ins: out[k] = min(out[k], min(ins))
+    for k, w in (('2&KGY', 'EVA0.5'), ('1&KGY', 'DEPA0.5')): out[k] = max(out[k], out[w])  # dar seçenek genişten az veremez
+    return {k: soft(v) for k, v in out.items()}, (lh, la, s, err)
 
 
 def main(rid, write):

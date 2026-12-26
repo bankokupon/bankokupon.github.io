@@ -36,27 +36,21 @@ const htOf = m => { const g = sc2(m?.ht); return g ? r3(...g) : null };
 const CSH = ['1-0', '2-0', '2-1', '3-0', '3-1', '3-2'], CSD = ['0-0', '1-1', '2-2', '3-3'], CSA = ['0-1', '0-2', '1-2', '0-3', '1-3', '2-3'], CS = [...CSH, ...CSD, ...CSA, 'Diğer'];
 const KG = ['KGV', 'KGY'], isKG = v => KG.includes(v), kgHit = (v, h, a) => (h > 0 && a > 0) === (v === 'KGV');
 // ek tahmin seçenekleri: hepsi maç sonu ve ilk yarı skorundan sonuçlanır (oranları tools/xodds.py hesaplar)
-const ou3 = l => [`Ü${l}`, `A${l}`], rx = (f) => ['1', 'X', '2'].flatMap(f);
-const XMS = [
-  ['İlk yarı alt / üst', ['İYÜ1.5', 'İYA1.5', 'İYÜ2.5', 'İYA2.5'], 'kgg'],
-  ['İlk yarı karşılıklı gol', ['İYKGV', 'İYKGY'], 'kgg'],
-  ['İlk yarı sonucu + ilk yarı alt / üst 1,5', rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]), 'kgg'],
-  ['2. yarı sonucu', ['2Y1', '2YX', '2Y2'], ''],
-  ['2. yarı alt / üst', ['2YÜ1.5', '2YA1.5'], 'kgg'],
-  ['En çok gol olacak yarı', ['ÇGY1', 'ÇGYX', 'ÇGY2'], ''],
-  ['Her iki yarıda da gol', ['HYG-E', 'HYG-H'], 'kgg'],
-  ['Toplam gol', ['TG0-1', 'TG2-3', 'TG4-5', 'TG6+'], 'kgg'],
-  ['Tek / çift', ['TEK', 'ÇİFT'], 'kgg'],
-  ['Handikaplı maç sonucu (0:1)', ['H0:1/1', 'H0:1/X', 'H0:1/2'], ''],
-  ['Handikaplı maç sonucu (1:0)', ['H1:0/1', 'H1:0/X', 'H1:0/2'], ''],
-  ['Ev sahibi gol alt / üst', ['EVÜ0.5', 'EVA0.5', 'EVÜ1.5', 'EVA1.5', 'EVÜ2.5', 'EVA2.5'], 'kgg'],
-  ['Deplasman gol alt / üst', ['DEPÜ0.5', 'DEPA0.5', 'DEPÜ1.5', 'DEPA1.5', 'DEPÜ2.5', 'DEPA2.5'], 'kgg'],
-  ['Maç sonucu + karşılıklı gol', rx(r => [`${r}&KGV`, `${r}&KGY`]), 'kgg'],
-  ['Maç sonucu + alt / üst 2,5', rx(r => [`${r}&Ü2.5`, `${r}&A2.5`]), 'kgg'],
-  ['Maç sonucu + alt / üst 3,5', rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), 'kgg'],
-  ['Maç sonucu + alt / üst 4,5', rx(r => [`${r}&Ü4.5`, `${r}&A4.5`]), 'kgg'],
+const rx = (f) => ['1', 'X', '2'].flatMap(f);
+const XM = [
+  'İYÜ1.5', 'İYA1.5', 'İYÜ2.5', 'İYA2.5', 'İYKGV', 'İYKGY', ...rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]),
+  '2Y1', '2YX', '2Y2', '2YÜ1.5', '2YA1.5', 'ÇGY1', 'ÇGYX', 'ÇGY2', 'HYG-E', 'HYG-H', 'TG0-1', 'TG2-3', 'TG4-5', 'TG6+', 'TEK', 'ÇİFT',
+  'H0:1/1', 'H0:1/X', 'H0:1/2', 'H1:0/1', 'H1:0/X', 'H1:0/2',
+  ...['EV', 'DEP'].flatMap(t => ['0.5', '1.5', '2.5'].flatMap(l => [`${t}Ü${l}`, `${t}A${l}`])),
+  ...rx(r => [`${r}&KGV`, `${r}&KGY`]), ...['2.5', '3.5', '4.5'].flatMap(l => rx(r => [`${r}&Ü${l}`, `${r}&A${l}`]))
 ];
-const XM = XMS.flatMap(x => x[1]), isXM = v => XM.includes(v);
+// Berabere biten maçta toplam gol hep çifttir: "X & üst 2,5" ile "X & üst 3,5" aynı skorlarda (2-2, 3-3...) tutar; "üst 5,5" de "6+ gol"dür.
+// Böyle ikizlerin tek adı gösterilir; eskisini seçmiş oyuncunun tahmini kendiliğinden ötekine geçer.
+const TWIN = { 'X&Ü3.5': 'X&Ü2.5', 'X&A3.5': 'X&A2.5', 'Ü5.5': 'TG6+' };
+const twin = (m, v) => TWIN[v] && m?.o?.[TWIN[v]] ? TWIN[v] : v;
+// artık sunulmayan seçenekler (oranı ya uçuk ya 1,01 gibi anlamsız); seçmiş olanın tahmini geçerli kalır
+const OLD = new Set(['A5.5', ...rx(r => [`${r}&Ü4.5`, `${r}&A4.5`])]);
+const isXM = v => XM.includes(v);
 const ouS = (s, n) => { const l = parseFloat(s.slice(1)); return s[0] === 'Ü' ? n > l : n < l };
 // h-a: maç sonu, ht: ilk yarı skoru [ev, dep] (gerekiyorsa ve yoksa null döner)
 function xmHit(v, h, a, ht) {
@@ -88,7 +82,7 @@ const xmLab = v => v.startsWith('İYKG') ? (v === 'İYKGV' ? 'İY KG Var' : 'İY
   : v.includes('&KG') ? `${v[0]} & KG ${v.endsWith('V') ? 'Var' : 'Yok'}` : v.includes('&') ? `${v[0]} & ${ouL(v.split('&')[1])}` : v;
 const xmName = v => v.startsWith('ÇGY') ? 'En çok gol: ' + xmLab(v) : v.startsWith('TG') ? 'Toplam ' + xmLab(v) : v.startsWith('H') && !v.startsWith('HYG') ? 'Handikaplı ' + xmLab(v) : xmLab(v);
 // her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
-const optsOf = m => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || m?.o?.[o]);
+const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !OLD.has(o) || o === pk)));
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
@@ -97,7 +91,6 @@ const optName = o => isXM(o) ? xmName(o) : isKG(o) ? (o === 'KGV' ? 'Karşılık
 const hit = (m, v) => { if (!v || !m?.res) return null; if (isXM(v)) { const g = sc2(m.score); return g ? xmHit(v, g[0], g[1], sc2(m.ht)) : null } if (isHT(v) || isHF(v)) { const h = htOf(m); return !h ? null : isHT(v) ? v.slice(2) === h : v === h + '/' + m.res } if (!isOU(v) && !isCS(v) && !isKG(v)) return v === m.res; const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''); return !g ? null : isKG(v) ? kgHit(v, +g[1], +g[2]) : isCS(v) ? csHit(v, +g[1], +g[2]) : ouHit(v, +g[1] + +g[2]) };
 const AV = ['#0b6b3e', '#a90432', '#0a1f6b', '#222222', '#7a1a33', '#e85d04', '#6a4c93', '#1982c4'];
 const FAV = ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Alanyaspor', 'Amed SFK', 'Başakşehir', 'Çaykur Rizespor', 'Çorum FK', 'Erzurumspor FK', 'Eyüpspor', 'Gaziantep FK', 'Gençlerbirliği', 'Göztepe', 'Kasımpaşa', 'Kocaelispor', 'Konyaspor', 'Samsunspor', 'Diğer'];
-const LGC = { 'Süper Lig': '#e30a17', 'Premier Lig': '#5b2a86', 'La Liga': '#ee8707', 'Serie A': '#008fd7', 'Bundesliga': '#d20515', 'Ligue 1': '#1b2a4e', 'Şampiyonlar Ligi': '#0b1d63', 'Avrupa Ligi': '#f68e00', 'Konferans Ligi': '#16a34a' };
 const KITS = [
   ['galatasaray', '#fdb912', '#a90432', 'halves'], ['fenerbah', '#0a1f6b', '#ffed00', 'stripes'], ['beşiktaş', '#111111', '#f2f2f2', 'stripes'], ['trabzon', '#7a1a33', '#6cace4', 'sleeves'],
   ['başakşehir', '#f26522', '#13294b', 'sleeves'], ['göztepe', '#ffd200', '#e30613', 'stripes'], ['samsun', '#e30613', '#f2f2f2', 'plain'], ['eyüp', '#5b2d8e', '#f5d000', 'plain'],
@@ -138,7 +131,7 @@ const kit = name => {
 };
 const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'], 'Belçika Ligi': ['BE', '#e8b500'], 'Portekiz Ligi': ['PT', '#2f9e5b'] };
 const lga = lg => LGA[lg] || [String(lg || '').slice(0, 2).toLocaleUpperCase('tr'), '#93ab9d'];
-const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.', 'auth/admin-restricted-operation': 'Misafir girişi Firebase\'de henüz açılmamış. Kuruluma haber ver.' };
+const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.' };
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
 
 let fb = null, auth = null, fs = null, user = null, uid = null, owner = false, authState = 'loading';
@@ -202,19 +195,17 @@ const score = (r, p) => {
 };
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
-const col = id => AV.includes(pl(id).color) ? pl(id).color : AV[0];
+const col = id => kitColor(pl(id).team) || AV[[...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % AV.length]; // resimsiz profil: takım rengi
 const AVS = Array.from({ length: 15 }, (_, i) => 'a' + String(i + 1).padStart(2, '0'));
 const AVSVG = {};
 const autoAv = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVS[h % AVS.length] };
 const avOf = id => { const p = pl(id).pic; return AVS.includes(p) ? p : p === 'none' || !players[id] ? '' : autoAv(id) };
 const avatar = (id, s) => avOf(id) && AVSVG[avOf(id)] ? `<span class="av avs" style="width:${s}px;height:${s}px;${kitColor(pl(id).team) ? '--kit:' + kitColor(pl(id).team) : ''}" aria-hidden="true">${AVSVG[avOf(id)]}</span>` : avOf(id) ? `<img class="av avi" src="av/${avOf(id)}.svg" width="${s}" height="${s}" alt="" loading="lazy" style="width:${s}px;height:${s}px">` : `<span class="av" style="width:${s}px;height:${s}px;background:${col(id)};font-size:${Math.round(s * .46)}px" aria-hidden="true">${esc(nick(id).slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const isReg = () => !!(uid && players[uid]);
-const PERFECT = true; // tam isabet: sadece rozet, ek puan yok
 // ilk yarı skoru olmadan sonuçlanamayan seçenekler; böyle bir tahmin beklerken hafta bitmiş sayılmaz (ödül erken dağıtılmasın)
 const needHT = v => isHT(v) || isHF(v) || (isXM(v) && /^(İY|2Y|ÇGY|HYG)/.test(v));
 const waitHT = (r, m) => !m.ht && Object.keys(players).some(id => { const v = pickOf(id, r.rid)[m.id]; return v && needHT(v) });
 const weekDone = r => (r?.matches || []).length > 0 && keep('d' + r.rid, () => r.matches.every(m => m.score === 'Ertelendi' || (m.res && !waitHT(r, m))));
-const allDone = weekDone;
 const prizeNum = v => { const x = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return x ? +x[1].replace(',', '.') : 0 };
 // canlı puan: oynanan maçlarda şu an tutan tahminlerin getireceği puan (maç bitince kesinleşir)
 const inPlay = r => (r?.matches || []).filter(m => m.lv?.state === 'in' && !m.res);
@@ -227,18 +218,21 @@ const cahil = (rid, id) => { const r = rounds[rid], p = pickOf(id, rid); return 
 const cahils = rid => Object.keys(players).filter(id => cahil(rid, id));
 const lastDone = () => Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id])) || null;
 const chTag = '<span class="chl">🤡 Futbol cahili</span>';
-const weekRows = rid => keep('w' + rid, () => { const r = rounds[rid]; return Object.keys(players).map(id => { const p = pickOf(id, rid), s = score(r, p), lv = liveAdd(r, p, s.burned); return { id, pts: Math.round((s.pts + lv) * 100) / 100, base: s.pts, lv, ok: s.ok, done: s.done, rok: s.rok, rdone: s.rdone, bok: s.bok, bdone: s.bdone } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok) });
+const weekRows = rid => keep('w' + rid, () => { const r = rounds[rid]; return rankIt(Object.keys(players).map(id => { const p = pickOf(id, rid), s = score(r, p), lv = liveAdd(r, p, s.burned); return { id, pts: Math.round((s.pts + lv) * 100) / 100, base: s.pts, lv, ok: s.ok, done: s.done, rok: s.rok, rdone: s.rdone, bok: s.bok, bdone: s.bdone } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok)) });
 const weekAwards = rid => keep('a' + rid, () => calcAwards(rid)), stats = id => keep('s' + id, () => calcStats(id));
+// aynı puan + aynı doğru sayısı = aynı sıra; sonraki sıra atlanır (1, 1, 3)
+function rankIt(rows) { rows.forEach((x, i) => { const p = rows[i - 1]; x.rk = p && p.pts === x.pts && p.ok === x.ok ? p.rk : i + 1 }); return rows }
+const andJoin = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' ve ' + l[l.length - 1] : l[0] || '';
 function calcAwards(rid) {
   const r = rounds[rid], out = {}; if (!weekDone(r)) return out;
   const all = weekRows(rid), rows = all.filter(x => x.pts > 0), pr = r.prizes || [];
-  rows.forEach((x, i) => { out[x.id] = { rank: i + 1, prize: i < 3 ? prizeNum(pr[i]) : 0 } });
+  rows.forEach(x => { out[x.id] = { rank: x.rk, prize: x.rk <= 3 ? prizeNum(pr[x.rk - 1]) : 0 } });
   // tam isabet: haftanın normal maçlarının hepsi (hafta içi bonus maçı haftadan ayrı sayılır)
   const n = r.matches.filter(m => m.res && !m.bonus).length;
-  if (n) for (const x of all) if (x.rok === n) (out[x.id] ||= { rank: 0, prize: 0 }).perfect = PERFECT;
+  if (n) for (const x of all) if (x.rok === n) (out[x.id] ||= { rank: 0, prize: 0 }).perfect = true;
   return out;
 }
-const winnerOf = rid => { const a = weekAwards(rid); return Object.keys(a).find(id => a[id].rank === 1) || null };
+const winnersOf = rid => { const a = weekAwards(rid); return Object.keys(a).filter(id => a[id].rank === 1) };
 function calcStats(id) {
   let pts = 0, ok = 0, done = 0, best = null, weeks = 0, wins = 0, bonus = 0, surprise = 0, perfect = 0, podium = 0, streak = 0, cur = 0, run = 0, maxRun = 0; const per = [];
   // uzun soluklu rozetler için ek sayaçlar
@@ -326,7 +320,7 @@ const showW = () => skip ? false : authState === 'loading' ? !wasIn() : (authSta
 function cdText() {
   const r = rounds[view]; const nx = (r?.matches || []).filter(m => !started(m)).sort((a, b) => kot(a) - kot(b))[0];
   if (r && !wkLocked(r) && lockAt(r) < Infinity) { let s = Math.max(0, Math.floor((lockAt(r) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const mi = Math.floor(s / 60), se = s % 60; return ['Kupon kilitlenmesine', d ? `${d} g ${h} sa` : h ? `${h} sa ${mi} dk` : `${mi} dk ${String(se).padStart(2, '0')} sn`] }
-  if (!nx) return ['Hafta durumu', r ? (allDone(r) ? 'Tamamlandı' : 'Maçlar sürüyor') : '—'];
+  if (!nx) return ['Hafta durumu', r ? (weekDone(r) ? 'Tamamlandı' : 'Maçlar sürüyor') : '—'];
   let s = Math.max(0, Math.floor((kot(nx) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const mi = Math.floor(s / 60), se = s % 60;
   return ['Sıradaki maça', d ? `${d} g ${h} sa` : h ? `${h} sa ${mi} dk` : `${mi} dk ${String(se).padStart(2, '0')} sn`];
 }
@@ -439,7 +433,7 @@ function renderKupon() {
   $('#rl').textContent = `${r.label || ''}${r.label ? ' · ' : ''}${rms.length} maç${nb ? ` + ${nb} hafta içi bonus maçı` : ''}`;
   $('#pbar').style.width = (rms.length ? rn / rms.length * 100 : 0) + '%';
   const la = lockAt(r), lk = la === Infinity ? '' : Date.now() < la ? `<span class="lki">🔒 Kupon <b>${esc(dayOf(new Date(la).toISOString()).split(' ').slice(0, 3).join(' '))} ${esc(hmDe(hm(new Date(la).toISOString())))}</b> ilk maçla kilitlenir</span>` : '<span class="lki on">🔒 Kupon kilitlendi</span>';
-  $('#pst').innerHTML = lk + (isReg() ? `<span>Tahmin <b>${rn}/${rms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.rdone ? `<span class="hsum"><b class="w">${sc.rok} tuttu</b><b class="l">${sc.rdone - sc.rok} yattı</b></span>` : ''}${sc.bdone && ms.some(m => m.bonus && m.res && my[m.id]) ? `<span>⚡ Bonus <b>${sc.bok ? `tuttu +${num(sc.bon)}` : 'yattı'}</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`);
+  $('#pst').innerHTML = lk + (isReg() ? `<span>Tahmin <b>${rn}/${rms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.rdone ? `<span class="hsum"><b class="w">${sc.rok} tuttu</b><b class="l">${sc.rdone - sc.rok} yattı</b></span>` : ''}${sc.bdone && ms.some(m => m.bonus && m.res && my[m.id]) ? `<span>⚡ Bonus <b>${sc.bok ? `tuttu +${num(sc.bon)}` : 'yattı'}</b></span>` : ''}${jkInfo(r)}` : `<span>${open} maç tahmine açık</span>`);
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxPts());
@@ -503,7 +497,7 @@ function row(m, my, locked) {
     const l = lab === undefined ? (!m.bonus && OPTS.includes(o) ? o : pkLab(o)) : lab;
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${mLocked(m, rounds[view]) ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}">${l === null ? '' : `<small>${esc(l)}</small>`}<span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.length - 3;
+  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !OLD.has(o)).length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(o => btn(o)).join('')}</div></div>` : '' };
   const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(o => btn(o)).join('')}</div>` : '' };
@@ -553,7 +547,7 @@ const MKS = [
   { k: 'hyg', t: 'Her iki yarıda da gol', c: 'yari', l: ['HYG-E', 'HYG-H'], b: o => o === 'HYG-E' ? 'Evet' : 'Hayır' },
   { k: 'iyx', t: 'İlk yarı sonucu + ilk yarı alt / üst 1,5', c: 'yari kmb', v: 'rx', l: rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]), h: ['Üst 1,5', 'Alt 1,5'] },
   { k: 'ms25', t: 'Maç sonucu + alt / üst 2,5', c: 'kmb', v: 'rx', l: rx(r => [`${r}&Ü2.5`, `${r}&A2.5`]), h: ['Üst 2,5', 'Alt 2,5'] },
-  { k: 'ms35', t: 'Maç sonucu + alt / üst 3,5', c: 'kmb', v: 'rx', l: rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), h: ['Üst 3,5', 'Alt 3,5'] },
+  { k: 'ms35', t: 'Maç sonucu + alt / üst 3,5', c: 'kmb', v: 'rx', n: 'Beraberlik burada yok: berabere biten maçta 3,5 ile 2,5 aynı skorlarda tutar, 2,5 tablosundan seçebilirsin.', l: rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), h: ['Üst 3,5', 'Alt 3,5'] },
   { k: 'ms45', t: 'Maç sonucu + alt / üst 4,5', c: 'kmb', v: 'rx', l: rx(r => [`${r}&Ü4.5`, `${r}&A4.5`]), h: ['Üst 4,5', 'Alt 4,5'] },
   { k: 'h01', t: 'Handikaplı maç sonucu (0:1)', c: 'hnd', l: ['H0:1/1', 'H0:1/X', 'H0:1/2'], b: o => o.split('/')[1] },
   { k: 'h10', t: 'Handikaplı maç sonucu (1:0)', c: 'hnd', l: ['H1:0/1', 'H1:0/X', 'H1:0/2'], b: o => o.split('/')[1] },
@@ -580,7 +574,7 @@ function mkPanel(m, opts, pk, btn) {
   const tbl = (cols, rows) => `<div class="mkt" style="--n:${cols.length}"><span></span>${cols.map(c => `<small>${esc(c)}</small>`).join('')}${rows.map(([lab, os]) => `<b>${esc(lab)}</b>${os.map(o => o && has(o) ? btn(o, null) : '<i></i>').join('')}`).join('')}</div>`;
   const body = d => {
     if (d.v === 'ou') { const ls = [...new Set(d.o.map(o => o.replace(/^(.*?)[ÜA](\d+\.\d)$/, '$2')))]; const p = d.o[0].replace(/[ÜA]\d+\.\d$/, ''); return tbl(['Üst', 'Alt'], ls.map(l => [lnum(l), [`${p}Ü${l}`, `${p}A${l}`]])) }
-    if (d.v === 'rx') return tbl(d.h, OPTS.map((r, i) => [r === '1' ? m.home : r === '2' ? m.away : 'Beraberlik', [d.l[i * 2], d.l[i * 2 + 1]]]));
+    if (d.v === 'rx') return tbl(d.h, OPTS.map((r, i) => [r === '1' ? m.home : r === '2' ? m.away : 'Beraberlik', [d.l[i * 2], d.l[i * 2 + 1]]]).filter(([, os]) => os.some(has))) + (d.n ? `<p class="mkno">${d.n}</p>` : '');
     if (d.v === 'cs') { const col = (t, l) => { const b = l.filter(has); return b.length ? `<div class="mkc"><small>${esc(t)}</small>${b.map(o => btn(o, o === 'Diğer' ? 'Diğer' : o)).join('')}</div>` : '' }; return `<div class="mkcs">${col(m.home, CSH)}${col('Beraberlik', [...CSD, 'Diğer'])}${col(m.away, CSA)}</div>` }
     const n = d.o.length, cols = n === 2 ? 2 : n === 4 ? 4 : 3;
     return `<div class="mkg${n === 2 ? ' ln' : ''}" style="--n:${cols}">${d.o.map(o => btn(o, d.b ? d.b(o) : pkLab(o))).join('')}</div>`;
@@ -593,7 +587,7 @@ function mkPanel(m, opts, pk, btn) {
   };
   const nav = tabs.length > 1 ? `<div class="mkn" role="tablist" aria-label="Market grupları">${tabs.map(([c, t]) => { const n = list.filter(d => inCat(d, c)).length, dot = pkM && inCat(pkM, c); return `<button type="button" role="tab" data-mkt="${c}" data-mid="${esc(m.id)}" aria-selected="${!q && c === tab}"${c === 'fav' ? ' class="fv"' : ''}>${c === 'fav' ? ISTAR : ''}${t}<small>${n}</small>${dot ? '<i aria-label="seçimin burada"></i>' : ''}</button>` }).join('')}</div>` : '';
   const srch = list.length > 4 ? `<label class="mks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-mks="${esc(m.id)}" value="${esc(q)}" placeholder="Ara: üst 2,5, kg var, 2-1…" aria-label="Market ara" autocomplete="off" enterkeyhint="search"></label>` : '';
-  const note = opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Alt/üst 5,5 ile ilk yarı alt/üst ve sonrasındaki ek seçeneklerin oranları, bu maçın maç sonucu, alt/üst ve ilk yarı oranlarından hesaplandı.</p>' : '';
+  const note = opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Toplam gol, yarı, handikap ve kombine seçeneklerinin oranları bu maçın maç sonucu, alt/üst ve ilk yarı oranlarından hesaplandı. En yüksek oran: 50.</p>' : '';
   const none = `<p class="mk0"${q && !list.some(d => trl(d.t + ' ' + d.o.map(o => pkLab(o) + ' ' + optName(o)).join(' ')).includes(trl(q))) ? '' : ' hidden'}>Bu aramaya uyan market yok.</p>`;
   return `<div class="xo mkp" data-mkp="${esc(m.id)}">${nav}${srch}${list.map(card).join('')}${none}${note}</div>`;
 }
@@ -620,12 +614,10 @@ $('#list').addEventListener('input', e => {
 /* ---------- maç altı araçlar: strateji, tüm oranlar, joker, laf atma ---------- */
 const xpOpen = new Set();
 const jkOn = rid => { const j = myJ[rid]; return j && mine[rid]?.[j] ? (rounds[rid]?.matches || []).find(m => m.id === j) || null : null };
-function jkInfo(r, my) {
+function jkInfo(r) {
   const j = jkOn(view); if (j) return `<span class="jki on">2x Joker: ${esc(j.home)} – ${esc(j.away)}</span>`;
   return !wkLocked(r) ? '<span class="jki">2x Joker hakkın duruyor</span>' : '';
 }
-const pct = x => '%' + Math.round(x * 100);
-const msName = (m, o) => o === '1' ? m.home : o === '2' ? m.away : 'Beraberlik';
 function formLine(m) {
   const f = form[view]?.[m.id] || {}, g = x => [...(x || '')].filter(c => c === 'G').length, S = { s: 'sakat', c: 'cezalı', q: 'şüpheli' };
   const L = x => (x || []).map(p => typeof p === 'string' ? p : `${p.n} (${S[p.s] || 'eksik'})`).join(', ');
@@ -637,7 +629,7 @@ function formLine(m) {
 }
 function rowTools(m, my, go, locked, extra) {
   const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), cs = cmOn(view, m.id), last = cs[cs.length - 1], jm = jkOn(view), isJ = hasJ(m, my);
-  let ins = '', str = '', jb = '';
+  let str = '', jb = '';
   if (!go) {
     // grubun tahminleri maç başlayana kadar hiçbir şekilde (eğilim ya da risk fırsatı) gösterilmez
     if (so) str = `<dl class="str"><div><dt>Form ve eksikler</dt><dd>${esc(formLine(m))}</dd></div></dl>`;
@@ -646,7 +638,7 @@ function rowTools(m, my, go, locked, extra) {
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
   const lc = last ? `<button type="button" class="cmp${last.to.includes(uid) ? ' tome' : ''}" data-cm="${esc(m.id)}" aria-label="${esc(m.home)} – ${esc(m.away)} lafları, ${cs.length} laf">${avatar(last.u, 30)}<span class="cmq"><b>${esc(nick(last.u))}</b><span class="cmx">${atTags(last)}${emo(esc(last.t))}</span></span>${cs.length > 1 ? `<i class="cmc">+${cs.length - 1}</i>` : ''}</button>` : '';
   const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}"><img src="emoji/1f4e3.webp" alt="" width="20" height="20" draggable="false">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
-  return jl + ins + bar + lc + str;
+  return jl + bar + lc + str;
 }
 $('#list').addEventListener('click', e => {
   const x = e.target.closest('[data-xp]'); if (x) { const k = `${view}:${x.dataset.mid}:${x.dataset.xp}`; xpOpen.has(k) ? xpOpen.delete(k) : xpOpen.add(k); renderKupon(); $(`#list [data-xp="${x.dataset.xp}"][data-mid="${x.dataset.mid}"]`)?.focus({ preventScroll: true }); return }
@@ -690,7 +682,7 @@ const formHtml = f => f.length ? `<span class="fm" aria-label="Son ${f.length} t
 function prevRanks() {
   const done = Object.keys(rounds).sort().filter(hasRes); if (done.length < 2) return null;
   const last = done[done.length - 1], o = {};
-  Object.keys(players).map(id => { const s = stats(id), x = s.per.find(q => q.rid === last); return { id, pts: Math.round((s.pts - (x ? x.pts + x.bonus : 0)) * 100) / 100, ok: s.ok - score(rounds[last], pickOf(id, last)).ok } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok).forEach((x, i) => { o[x.id] = i + 1 });
+  Object.keys(players).map(id => { const s = stats(id), x = s.per.find(q => q.rid === last); return { id, pts: Math.round((s.pts - (x ? x.pts + x.bonus : 0)) * 100) / 100, ok: s.ok - score(rounds[last], pickOf(id, last)).ok } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok).forEach((x, i, l) => { const p = l[i - 1]; x.rk = p && p.pts === x.pts && p.ok === x.ok ? p.rk : i + 1; o[x.id] = x.rk });
   return o;
 }
 function renderLB() {
@@ -701,9 +693,9 @@ function renderLB() {
   if (lbMode === 'w') {
     const cnt = (rounds[view]?.matches || []).filter(m => !m.bonus).length;
     rows = weekRows(view).map(x => ({ ...x, ch: cahil(view, x.id), sub: x.done || x.lv ? `${x.rok}/${x.rdone} doğru${x.bok ? ' ⚡' : ''}` : `${pcOf(x.id, view)}/${cnt} tahmin` }));
-    if (inPlay(rounds[view]).length) { const b = rows.slice().sort((p, q) => q.base - p.base || q.ok - p.ok).map(x => x.id); rows.forEach((x, i) => { x.mv = b.indexOf(x.id) - i }) }
+    if (inPlay(rounds[view]).length) { const b = rankIt(rows.map(x => ({ id: x.id, pts: x.base, ok: x.ok })).sort((p, q) => q.pts - p.pts || q.ok - p.ok)); rows.forEach(x => { x.mv = b.find(y => y.id === x.id).rk - x.rk }) }
     const r = rounds[view], pr = r?.prizes || [], fin = weekDone(r);
-    rows.forEach((x, i) => { const v = i < 3 && x.pts > 0 ? prizeNum(pr[i]) : 0; if (v) { x.pz = v; x.pzr = i + 1; x.pzf = fin } });
+    rows.forEach(x => { const v = x.rk <= 3 && x.pts > 0 ? prizeNum(pr[x.rk - 1]) : 0; if (v) { x.pz = v; x.pzr = x.rk; x.pzf = fin } });
     $('#prz').hidden = false;
     const lastM = (r?.matches || []).slice().sort((a, b) => kot(b) - kot(a))[0];
     $('#prz').innerHTML = [0, 1, 2].map(i => { const v = prizeNum(pr[i]); return `<div class="pz"><span class="md g${i + 1}">${i + 1}</span>${v ? coinPts(v) : `<span>${esc(pr[i] || 'Ödül yakında')}</span>`}</div>` }).join('') +
@@ -711,8 +703,8 @@ function renderLB() {
   } else {
     const pr0 = prevRanks();
     const lw = lastDone();
-    rows = Object.keys(players).map(id => { const s = stats(id), lv = Math.round(Object.keys(rounds).reduce((t, rid) => t + (inPlay(rounds[rid]).length ? liveAdd(rounds[rid], pickOf(id, rid), score(rounds[rid], pickOf(id, rid)).burned) : 0), 0) * 100) / 100; return { id, pts: Math.round((s.pts + lv) * 100) / 100, lv, ch: lw && cahil(lw, id), ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok);
-    if (pr0) rows.forEach((x, i) => { x.mv = pr0[x.id] ? pr0[x.id] - (i + 1) : 0 });
+    rows = rankIt(Object.keys(players).map(id => { const s = stats(id), lv = Math.round(Object.keys(rounds).reduce((t, rid) => t + (inPlay(rounds[rid]).length ? liveAdd(rounds[rid], pickOf(id, rid), score(rounds[rid], pickOf(id, rid)).burned) : 0), 0) * 100) / 100; return { id, pts: Math.round((s.pts + lv) * 100) / 100, lv, ch: lw && cahil(lw, id), ok: s.ok, sub: `${s.ok} doğru · ${s.wins} birincilik` } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok));
+    if (pr0) rows.forEach(x => { x.mv = pr0[x.id] ? pr0[x.id] - x.rk : 0 });
     $('#prz').hidden = true;
   }
   const liveM = Object.values(rounds).flatMap(inPlay);
@@ -722,10 +714,10 @@ function renderLB() {
   const chs = lbMode === 'w' ? rows.filter(x => x.ch) : [];
   $('#chb').hidden = !chs.length;
   $('#chb').innerHTML = chs.length ? `<h3>Haftanın futbol cahilleri</h3><p>Barajı (en az ${barOf(rounds[view])} doğru${pbOf(rounds[view]) ? ` ve ${pbOf(rounds[view])} puan` : ''}) geçemediler, bu haftanın maçlarından puan yok.</p><div class="chg">${chs.map(x => `<button type="button" data-u="${esc(x.id)}">${avatar(x.id, 30)}<b>${esc(nick(x.id))}</b><span>${score(rounds[view], pickOf(x.id, view)).rok} doğru</span></button>`).join('')}</div>` : '';
-  const top = rows.filter(x => x.pts > 0).slice(0, 3);
+  const top3 = rows.filter(x => x.pts > 0 && x.rk <= 3), top = top3.slice(0, 3), more = top3.slice(3);
   $('#pod').hidden = !top.length;
-  $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${i + 1}">${avatar(x.id, i ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${i + 1}</div></div>` }).join('');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${i + 1}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${x.ch ? chTag + ' ' : ''}${lvChip(x.id)} ${x.id === uid && authState === 'in' ? `<span class="gap">${i ? (rows[i - 1].pts - x.pts > .004 ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : `${esc(nick(rows[i - 1].id))} ile puanın eşit`) : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${(e => e.length ? ` <span class="mb">${e.slice(0, 4).map(x => bdg(x.b, 18, x.lv)).join('')}</span>` : '')(earned(x.id))}</small></span><span class="ok">${esc(x.sub)}</span><span class="ptc">${coinPts(x.pts, 'pt')}${x.lv ? `<span class="lvp">+${num(x.lv)} canlı</span>` : ''}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${x.rk}">${avatar(x.id, x.rk > 1 ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${x.rk}</div></div>` }).join('') + (more.length ? `<p class="podm">${more[0].rk}. sırayı paylaşan: ${esc(andJoin(more.map(x => nick(x.id))))}</p>` : '');
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${x.rk}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${x.ch ? chTag + ' ' : ''}${x.id === uid && authState === 'in' ? `<span class="gap">${i ? (rows[i - 1].pts - x.pts > .004 ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : `${esc(nick(rows[i - 1].id))} ile ${rows[i - 1].rk === x.rk ? 'aynı sıradasın' : 'puanın eşit, o daha çok bildi'}`) : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${(e => e.length ? ` <span class="mb">${e.slice(0, 4).map(x => bdg(x.b, 18, x.lv)).join('')}</span>` : '')(earned(x.id))}</small></span><span class="ok">${esc(x.sub)}</span><span class="ptc">${coinPts(x.pts, 'pt')}${x.lv ? `<span class="lvp">+${num(x.lv)} canlı</span>` : ''}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderHof() {
@@ -733,21 +725,21 @@ function renderHof() {
   const ids = Object.keys(players);
   if (!done.length || !ids.length) { $('#hof').innerHTML = `<section class="hof empty-hof"><h3>Şeref kürsüsü</h3><p>İlk hafta bitince haftanın ilk üçü buraya yazılır ve hep burada kalır.</p></section>`; return }
   const wins = {}; let bw = null;
-  const podium = done.map(id => { const rows = weekRows(id).filter(x => x.pts > 0).slice(0, 3); if (rows[0]) wins[rows[0].id] = (wins[rows[0].id] || 0) + 1; for (const x of rows) if (!bw || x.pts > bw.pts) bw = { ...x, rid: id }; return { id, rows } });
+  const podium = done.map(id => { const rows = weekRows(id).filter(x => x.pts > 0 && x.rk <= 3); for (const x of rows) if (x.rk === 1) wins[x.id] = (wins[x.id] || 0) + 1; for (const x of rows) if (!bw || x.pts > bw.pts) bw = { ...x, rid: id }; return { id, rows } });
   const king = Object.entries(wins).sort((a, b) => b[1] - a[1])[0];
   let sp = null; for (const id of ids) { const b = stats(id).best; if (b && (!sp || b.o > sp.o)) sp = { ...b, id } }
   const rec = (t, who, big, sub) => `<div class="rec"><small>${t}</small>${who ? `<span class="rw">${avatar(who, 22)}<b>${esc(nick(who))}</b></span><strong>${big}</strong><span class="rs">${sub}</span>` : '<strong>—</strong>'}</div>`;
   $('#hof').innerHTML = `<section class="hof"><h3>Şeref kürsüsü</h3>
 <div class="recs">${rec('Birincilik kralı', king?.[0], king ? king[1] + ' kez' : '', `${done.length} haftada`)}${rec('Haftalık rekor', bw?.id, bw ? num(bw.pts) : '', bw ? esc(rounds[bw.rid].title || '') : '')}${rec('En büyük sürpriz', sp?.id, sp ? num(sp.o) : '', sp ? esc(sp.m.home + ' – ' + sp.m.away) : '')}</div>
-<div class="hofl">${podium.map(p => `<div class="hw"><span class="hwt">${esc(rounds[p.id].title || p.id)}<small>${esc(rounds[p.id].label || '')}</small></span><span class="hwp">${p.rows.map((x, i) => `<button type="button" class="hm m${i + 1}" data-u="${esc(x.id)}"><i>${i + 1}</i>${esc(nick(x.id))}<small>${num(x.pts)}</small></button>`).join('') || '<span class="mut">Puan alan olmadı</span>'}</span></div>`).join('')}</div></section>`;
+<div class="hofl">${podium.map(p => `<div class="hw"><span class="hwt">${esc(rounds[p.id].title || p.id)}<small>${esc(rounds[p.id].label || '')}</small></span><span class="hwp">${p.rows.map(x => `<button type="button" class="hm m${x.rk}" data-u="${esc(x.id)}"><i>${x.rk}</i>${esc(nick(x.id))}<small>${num(x.pts)}</small></button>`).join('') || '<span class="mut">Puan alan olmadı</span>'}</span></div>`).join('')}</div></section>`;
 }
 function renderWeeks() {
   renderHof();
   const ids = Object.keys(rounds).sort().reverse();
   $('#wks').innerHTML = ids.length ? ids.map(id => {
-    const r = rounds[id], all = r.matches || [], ms = all.filter(m => !m.bonus), bms = all.filter(m => m.bonus), dn = ms.filter(m => m.res || m.score === 'Ertelendi').length, w = winnerOf(id), me = isReg() ? score(r, pickOf(uid, id)).pts : null;
+    const r = rounds[id], all = r.matches || [], ms = all.filter(m => !m.bonus), bms = all.filter(m => m.bonus), dn = ms.filter(m => m.res || m.score === 'Ertelendi').length, w = winnersOf(id), me = isReg() ? score(r, pickOf(uid, id)).pts : null;
     const stt = weekDone(r) ? 'Tamamlandı' : id === curId() ? 'Bu hafta' : `${dn}/${ms.length} sonuçlandı`;
-    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Maçlar</span><b>${ms.length} maç${bms.length ? ` + ${bms.length} hafta içi bonus` : ''}</b></div>${bms.map(m => `<div class="kv"><span class="mut">⚡ Hafta içi bonus maçı</span><b>${esc(m.home)} ${m.res ? esc(m.score || '') : '–'} ${esc(m.away)}</b></div>`).join('')}<div class="kv"><span class="mut">Birinci</span><b>${w ? esc(nick(w)) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}${cahils(id).length ? `<div class="kv ck"><span class="mut">Futbol cahilleri</span><b>${cahils(id).map(x => esc(nick(x))).join(', ')}</b></div>` : ''}<div class="wcb">${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
+    return `<div class="wc"><div class="tg"><span>${esc(r.label || '')}</span><span>${esc(stt)}</span></div><h3>${esc(r.title || id)}</h3><div class="bar"><i style="width:${ms.length ? dn / ms.length * 100 : 0}%"></i></div><div class="kv"><span class="mut">Maçlar</span><b>${ms.length} maç${bms.length ? ` + ${bms.length} hafta içi bonus` : ''}</b></div>${bms.map(m => `<div class="kv"><span class="mut">⚡ Hafta içi bonus maçı</span><b>${esc(m.home)} ${m.res ? esc(m.score || '') : '–'} ${esc(m.away)}</b></div>`).join('')}<div class="kv"><span class="mut">Birinci</span><b>${w.length ? esc(andJoin(w.map(nick))) : '—'}</b></div>${me != null ? `<div class="kv"><span class="mut">Senin puanın</span><b>${num(me)}</b></div>` : ''}${cahils(id).length ? `<div class="kv ck"><span class="mut">Futbol cahilleri</span><b>${cahils(id).map(x => esc(nick(x))).join(', ')}</b></div>` : ''}<div class="wcb">${weekDone(r) ? `<button type="button" class="btn" data-story="${esc(id)}">▶ Hikâyeyi izle</button>` : ''}<button type="button" class="ghost" data-w="${esc(id)}">Kuponu aç</button></div></div>`
   }).join('') : '<div class="empty">Henüz hafta yok.</div>';
 }
 
@@ -769,11 +761,10 @@ function badgeHtml(s) {
 }
 function renderProfile() {
   const id = prof && players[prof] ? prof : (isReg() ? uid : null);
-  if (!id) { $('#pfh').innerHTML = `<div class="empty">Profilin oyuna katılınca burada oluşur.<br><br><button type="button" class="btn" data-join>${authState === 'in' ? 'Profilini oluştur' : 'Üye ol / Giriş yap'}</button></div>`; $('#pfb').innerHTML = ''; $('#edf').hidden = true; $('#lnk').hidden = true; return }
+  if (!id) { $('#pfh').innerHTML = `<div class="empty">Profilin oyuna katılınca burada oluşur.<br><br><button type="button" class="btn" data-join>${authState === 'in' ? 'Profilini oluştur' : 'Üye ol / Giriş yap'}</button></div>`; $('#pfb').innerHTML = ''; $('#edf').hidden = true; return }
   const s = stats(id), p = pl(id), self = id === uid;
-  $('#lnk').hidden = !(self && user?.isAnonymous);
   const since = p.joined?.toDate ? p.joined.toDate() : (typeof p.joined === 'number' ? new Date(p.joined) : null);
-  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span>${lastDone() && cahil(lastDone(), id) ? `<div class="chw">${chTag} <small>${esc(rounds[lastDone()].title || '')} barajını geçemedi</small></div>` : ''}</div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>${owner ? `<button type="button" class="ghost danger" data-hide="${esc(id)}">Siteden çıkar</button>` : ''}`}</div>${lvBar(id)}`;
+  $('#pfh').innerHTML = `<div class="pf">${self ? `<button type="button" class="pfav" data-pic aria-label="Profil resmini değiştir">${avatar(id, 72)}<span>Değiştir</span></button>` : avatar(id, 72)}<div><h2>${esc(nick(id))}</h2><span class="mut">${esc(p.team || 'Takım seçilmedi')}${since ? ' · ' + esc(since.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })) + ' tarihinden beri' : ''}</span>${lastDone() && cahil(lastDone(), id) ? `<div class="chw">${chTag} <small>${esc(rounds[lastDone()].title || '')} barajını geçemedi</small></div>` : ''}</div><span class="sp"></span>${self ? '<button type="button" class="ghost" id="eopen">Profilini düzenle</button><button type="button" class="ghost" data-out>Çıkış yap</button>' : `<button type="button" class="ghost" data-me>Kendi profilim</button>${owner ? `<button type="button" class="ghost danger" data-hide="${esc(id)}">Siteden çıkar</button>` : ''}`}</div>`;
   const max = Math.max(1, ...s.per.map(x => x.pts));
   $('#pfb').innerHTML = `<div class="tiles">
 <div class="tile"><small>Toplam puan</small>${coinPts(s.pts, 'big')}</div>
@@ -795,7 +786,7 @@ ${badgeHtml(s)}
 /* ---------- profil: hafta hafta tahmin geçmişi + karşılaştırma ---------- */
 const hasRes = rid => (rounds[rid]?.matches || []).some(m => m.res);
 function defWeek() { const ids = Object.keys(rounds).sort().reverse(); return ids.find(hasRes) || curId() }
-function weekRank(rid, id) { const rows = weekRows(rid); const i = rows.findIndex(x => x.id === id); return i < 0 || !rows[i].done ? null : i + 1 }
+function weekRank(rid, id) { const x = weekRows(rid).find(x => x.id === id); return x?.done ? x.rk : null }
 function pickCell(m, p, show, mine) {
   const v = p[m.id], j = hasJ(m, p), jt = j ? '<i class="j2">2x</i>' : '', lg = v && !OPTS.includes(v) ? ' lg' : '';
   if (!show) return `<span class="pc2 lock" title="Kupon kilitlenince görünür">🔒</span>`;
@@ -827,7 +818,7 @@ function weekHistory(id, self) {
   const row = m => {
     const show = self || mLocked(m, r), [ab, lc] = lga(m.lg);
     const st = m.res ? `<b class="fs">${esc(m.score || '')}</b> · sonuç ${esc(m.res)}` : m.score === 'Ertelendi' ? 'Ertelendi' : `${esc(dayOf(m.ko).split(' ').slice(0, 2).join(' '))} ${esc(hm(m.ko))}`;
-    return `<div class="hr2${h2h ? ' two' : ''}${m.bbb ? ' isbbb' : ''}"><span class="mi"><b>${m.bbb ? '🔥 ' : ''}${esc(m.home)} – ${esc(m.away)}</b><span class="mut"><i class="lgd" style="--lc:${lc}">${esc(ab)}</i>${st}${m.bbb ? ' · ×1,5' : ''}</span>${rxHtml(rid, m, id, self)}</span>${pickCell(m, pk, show, self)}${h2h ? pickCell(m, my, true, true) : ''}</div>`;
+    return `<div class="hr2${h2h ? ' two' : ''}${m.bbb ? ' isbbb' : ''}"><span class="mi"><b>${m.bbb ? '🔥 ' : ''}${esc(m.home)} – ${esc(m.away)}</b><span class="mut"><i class="lgd" style="--lc:${lc}">${esc(ab)}</i>${st}${m.bbb ? ' · ×1,5' : ''}</span>${rxHtml(rid, m, id)}</span>${pickCell(m, pk, show, self)}${h2h ? pickCell(m, my, true, true) : ''}</div>`;
   };
   const rows = ms.map(row).join('');
   const bonus = bms.length ? `<div class="hbx"><div class="hbh"><span aria-hidden="true">⚡</span><div><b>Hafta içi bonus maçı</b><small>Haftanın ${ms.length} maçından ayrı, hafta içinde oynanan tek maç. Baraja ve doğru sayısına girmez; bilirsen puanı ayrıca eklenir${sc.bok ? ` (+${num(sc.bon)} eklendi)` : ''}.</small></div></div><div class="hist">${head}${bms.map(row).join('')}</div></div>` : '';
@@ -855,7 +846,7 @@ $('#peek').addEventListener('click', () => { skip = true; render(); go('kupon') 
 const toJoin = () => requestAnimationFrame(() => authState === 'in' ? scrollTo(0, 0) : $('#authBox').scrollIntoView({ block: 'center' }));
 $('#tojoin').addEventListener('click', () => { skip = false; render(); toJoin() });
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-out]')) { if (user?.isAnonymous && isReg() && !confirm('Misafir hesabından çıkarsan bu hesaba bir daha giremezsin; puanların ve tahminlerin kaybolur. Önce profilinden hesabını kaydetmeni öneririz. Yine de çıkılsın mı?')) return; try { await fb.auth.signOut(auth) } catch { } skip = false; return }
+  if (e.target.closest('[data-out]')) { try { await fb.auth.signOut(auth) } catch { } skip = false; return }
   if (e.target.closest('[data-join]')) { skip = false; render(); return }
   const pwb = e.target.closest('[data-pw]'); if (pwb) { pw = pwb.dataset.pw; renderProfile(); return }
   if (e.target.closest('[data-me]')) { prof = uid; render(); return }
@@ -867,9 +858,8 @@ const pickWeek = e => { view = e.target.value; picked = true; render() };
 $('#rsel').addEventListener('change', pickWeek); $('#lsel').addEventListener('change', pickWeek);
 
 function fillSel(sel, val) { sel.innerHTML = FAV.map(t => `<option${t === val ? ' selected' : ''}>${t}</option>`).join('') }
-function fillSw(box, name, val) { box.innerHTML = AV.map((c, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${c}"${c === val ? ' checked' : ''}><label for="${name}${i}" style="background:${c}" aria-label="Renk ${i + 1}"></label>`).join('') }
 function fillPics(box, name, val) { box.innerHTML = ['none', ...AVS].map((a, i) => `<input type="radio" name="${name}" id="${name}${i}" value="${a}"${a === (val || 'none') ? ' checked' : ''}><label for="${name}${i}" aria-label="${a !== 'none' ? 'Resim ' + i : 'Resimsiz, baş harf'}">${a !== 'none' ? (AVSVG[a] ? AVSVG[a] : `<img src="av/${a}.svg" alt="" width="52" height="52" loading="lazy">`) : '<span>Aa</span>'}</label>`).join('') }
-fillSel($('#team'), 'Galatasaray'); fillSw($('#sw'), 'av', AV[0]); fillPics($('#pics'), 'pa', 'a01');
+fillSel($('#team'), 'Galatasaray'); fillPics($('#pics'), 'pa', 'a01');
 
 /* ---------- tahmin kaydı ---------- */
 async function save() {
@@ -891,8 +881,6 @@ async function save() {
   } catch (e) {
     if (e?.code === 'permission-denied' && kpState === 'on') { toast('Kupon kilitlendi, son değişiklik kaydedilmedi.'); saving = false; syncMine(true); render(); if (again) save(); return }
     todo.forEach(k => dirty.add(k));
-    // kurallar sayfa açıkken yenilendiyse yeni düzene geç ve tekrar dene
-    if (e?.code === 'permission-denied' && kpState !== 'on' && await probeKp(true)) { for (const rid of Object.keys(mine)) for (const part of ['u', 'b']) if (Date.now() < (part === 'u' ? lockAt(rounds[rid]) : bonusAt(rounds[rid]))) dirty.add(rid + ':' + part); saving = false; save(); return }
     toast(e?.code === 'permission-denied' ? 'Kaydetme izni yok. Sayfayı yenileyip tekrar dene.' : 'Kaydedilemedi, birazdan tekrar denenecek.');
     if (e?.code !== 'permission-denied') setTimeout(() => { if (dirty.size && !saving && !tmr) save() }, 8000);
   }
@@ -1026,17 +1014,6 @@ function renderRemindBox() {
 }
 $('#remind').addEventListener('click', () => { renderRemindBox(); $('#rmm').hidden = false });
 $('#ntgo').addEventListener('click', async () => { try { await Notification.requestPermission() } catch { } renderRemindBox(); if (Notification.permission === 'granted') { const ok = await registerPush(true); renderRemindBox(); toast(ok ? 'Bildirimler açıldı. Uygulama kapalıyken de gelecek.' : 'Bildirimler açıldı.'); checkNotify() } });
-$('#ics').addEventListener('click', () => {
-  const r = rounds[view], ms = myMatches().filter(m => !mLocked(m, r)); if (!ms.length) { toast('Bu haftanın kuponu kilitlendi.'); return }
-  const days = {}; for (const m of ms) (days[dlOf(m, r)] ||= []).push(m);
-  const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const escI = t => String(t).replace(/[\\,;]/g, x => '\\' + x).replace(/\n/g, '\\n');
-  const url = location.origin + location.pathname;
-  const ev = Object.values(days).map((list, i) => { const st = dlOf(list[0], r) - 60 * 60000; return ['BEGIN:VEVENT', `UID:banko-${view}-${i}@bankokupon`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(st)}`, `DTEND:${z(st + 30 * 60000)}`, `SUMMARY:${escI(list[0].bonus ? 'Banko: bonus tahminini yap' : 'Banko: kupon 1 saat sonra kilitleniyor')}`, `DESCRIPTION:${escI(list.map(m => `${hm(m.ko)} ${m.home} – ${m.away}`).join('\n') + '\n' + url)}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT0M', `DESCRIPTION:${escI('Banko kuponunu tamamla')}`, 'END:VALARM', 'END:VEVENT'].join('\r\n') });
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Banko//TR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `banko-${(r?.title || 'hafta').replace(/\s+/g, '-').toLocaleLowerCase('tr')}.ics`; document.body.appendChild(a); a.click(); a.remove();
-  toast('Takvim dosyası indirildi. Açınca hatırlatıcılar takvimine eklenir.');
-});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r }).catch(() => { });
 setInterval(() => { renderRemind(); checkNotify() }, 60000);
 
@@ -1058,52 +1035,36 @@ $('#gbtn').addEventListener('click', async () => {
   catch (err) { if (err?.code === 'auth/popup-blocked') { try { await fb.auth.signInWithRedirect(auth, p) } catch (e2) { $('#amsg').textContent = aerr(e2) } } else $('#amsg').textContent = aerr(err) }
 });
 $('#tomail').addEventListener('click', () => { $('#authBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#email').focus({ preventScroll: true }), 400) });
-$('#guest').addEventListener('click', async () => {
-  if (!fb) return; const msg = $('#gmsg'); msg.textContent = 'Misafir girişi yapılıyor…';
-  try { await fb.auth.signInAnonymously(auth); msg.textContent = '' } catch (err) { msg.textContent = aerr(err) }
-});
-const LINKERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten bir hesap var. Başka bir e-posta dene.', 'auth/credential-already-in-use': 'Bu Google hesabı zaten başka bir Banko hesabına bağlı.', 'auth/provider-already-linked': 'Hesabın zaten kayıtlı.' };
-async function linked() { try { await user.reload() } catch { } user = auth.currentUser; toast('Hesabın kaydedildi. Artık her cihazdan girebilirsin.'); render() }
-$('#lnk').addEventListener('submit', async e => {
-  e.preventDefault(); if (!fb || !user?.isAnonymous) return; const msg = $('#lmsg'); msg.textContent = 'Kaydediliyor…';
-  try { await fb.auth.linkWithCredential(user, fb.auth.EmailAuthProvider.credential($('#lem').value.trim(), $('#lpw').value)); msg.textContent = ''; await linked() }
-  catch (err) { msg.textContent = LINKERR[err?.code] || aerr(err) }
-});
-$('#lgo').addEventListener('click', async () => {
-  if (!fb || !user?.isAnonymous) return; const msg = $('#lmsg'); msg.textContent = '';
-  try { await fb.auth.linkWithPopup(user, new fb.auth.GoogleAuthProvider()); await linked() }
-  catch (err) { msg.textContent = LINKERR[err?.code] || aerr(err) }
-});
 $('#forgot').addEventListener('click', async () => {
   const em = $('#email').value.trim(); if (!em) { $('#amsg').textContent = 'Önce e-posta adresini yaz.'; return }
   try { await fb.auth.sendPasswordResetEmail(auth, em); $('#amsg').textContent = 'Şifre sıfırlama bağlantısı e-postana gönderildi.' } catch (err) { $('#amsg').textContent = aerr(err) }
 });
 
 const nickTaken = v => Object.entries(players).some(([id, p]) => id !== uid && String(p.nick || '').toLocaleLowerCase('tr') === v.toLocaleLowerCase('tr'));
-async function saveProfile(v, team, color, msg, pic) {
+async function saveProfile(v, team, msg, pic) {
   v = v.trim().replace(/\s+/g, ' ');
   if (v.length < 2) { msg('Takma ad en az 2 harf olmalı.'); return false }
   if (nickTaken(v)) { msg('Bu takma ad alınmış, başka bir tane dene.'); return false }
   if (!uid) { msg('Önce giriş yap.'); return false }
   try {
-    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', color: AV.includes(color) ? color : AV[0], pic: AVS.includes(pic) ? pic : 'none', joined: players[uid]?.joined || fb.fs.serverTimestamp() }, { merge: true });
+    await fb.fs.setDoc(fb.fs.doc(fs, 'players', uid), { nick: v, team: FAV.includes(team) ? team : 'Diğer', pic: AVS.includes(pic) ? pic : 'none', joined: players[uid]?.joined || fb.fs.serverTimestamp() }, { merge: true });
     return true;
   } catch (err) { msg(err?.code === 'permission-denied' ? 'Kayıt izni yok. Çıkış yapıp tekrar gir.' : 'Kayıt olmadı, tekrar dene.'); return false }
 }
 $('#join').addEventListener('submit', async e => {
   e.preventDefault(); const m = t => { $('#welmsg').textContent = t };
   const n = $('#nick').value.trim();
-  if (await saveProfile(n, $('#team').value, document.querySelector('input[name=av]:checked')?.value, m, document.querySelector('input[name=pa]:checked')?.value)) { tab = 'kupon'; toast(`Hoş geldin ${n}! Şimdi kupondaki maçları seç.`) }
+  if (await saveProfile(n, $('#team').value, m, document.querySelector('input[name=pa]:checked')?.value)) { tab = 'kupon'; toast(`Hoş geldin ${n}! Şimdi kupondaki maçları seç.`) }
 });
 document.addEventListener('click', e => {
   if (!e.target.closest('#eopen, [data-pic]')) return;
-  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillSw($('#esw'), 'eav', col(uid)); fillPics($('#epics'), 'epa', avOf(uid)); paintPics($('#epics'), p.team); $('#edf').hidden = false;
+  const p = pl(uid); $('#enick').value = p.nick || ''; fillSel($('#eteam'), p.team); fillPics($('#epics'), 'epa', avOf(uid)); paintPics($('#epics'), p.team); $('#edf').hidden = false;
   if (e.target.closest('[data-pic]')) $('#epics').scrollIntoView({ behavior: 'smooth', block: 'center' }); else $('#enick').focus();
 });
 $('#ecan').addEventListener('click', () => { $('#edf').hidden = true });
 $('#edf').addEventListener('submit', async e => {
   e.preventDefault();
-  if (await saveProfile($('#enick').value, $('#eteam').value, document.querySelector('input[name=eav]:checked')?.value, toast, document.querySelector('input[name=epa]:checked')?.value)) { $('#edf').hidden = true; toast('Profilin güncellendi.') }
+  if (await saveProfile($('#enick').value, $('#eteam').value, toast, document.querySelector('input[name=epa]:checked')?.value)) { $('#edf').hidden = true; toast('Profilin güncellendi.') }
 });
 
 /* ---------- yönetim: ödüller ve sonuç düzeltme ---------- */
@@ -1182,9 +1143,8 @@ function withLive(m, rid) {
   return m;
 }
 const ymd = iso => new Date(iso).toISOString().slice(0, 10).replace(/-/g, '');
-let liveBusy = false, direct = true, via = 0, directTry = 0;
+let liveBusy = false, direct = true;
 const LIVE_REPO = 'bankokupon/bankokupon.github.io';
-const PROX = [u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)];
 async function tryJSON(url, opt = {}) {
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
@@ -1208,9 +1168,9 @@ async function espn(k) {
   const [dj, f] = await Promise.all([direct ? tryJSON(u + '&_=' + Date.now()) : null, liveFile()]);
   if (!dj?.events) direct = false;
   const out = [...(dj?.events || []), ...(f?.ev?.[k] && Date.now() - (f.t || 0) < 15 * 60000 ? f.ev[k] : [])];
-  if (out.length) { liveSrc = (dj?.events ? 'espn ' : '') + (f?.ev?.[k] ? 'github' : ''); return out }
-  for (let i = 0; i < PROX.length; i++) { const n = (via + i) % PROX.length, j = await tryJSON(PROX[n](u)); if (j?.events) { via = n; liveSrc = 'proxy'; return j.events } }
-  liveSrc = 'yok'; return null;
+  if (out.length) return out;
+  return null;
+
 }
 // gol listesinden ilk yarı skoru: liste maçın skoruyla birebir tutuyorsa ve ilk yarı bitmişse güvenilir
 function htFrom(e, H, A, l) {
@@ -1222,8 +1182,6 @@ function htFrom(e, H, A, l) {
   return n.h === l.h && n.a === l.a ? `${n.h1}-${n.a1}` : null;
 }
 const stRank = e => { const t = (e.status || e.competitions?.[0]?.status || {}).type || {}; return t.state === 'post' ? 3 : t.state === 'in' ? 2 : 1 };
-let liveSrc = '';
-window.bankoLive = () => ({ src: liveSrc, direct, file: lf.j?.t ? new Date(lf.j.t).toLocaleTimeString('tr-TR') : null, live });
 async function loadForm() {
   const j = await tryJSON(`https://raw.githubusercontent.com/${LIVE_REPO}/form/form.json?_=${Date.now()}`) || await tryJSON(`https://api.github.com/repos/${LIVE_REPO}/contents/form.json?ref=form&_=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' } });
   if (j?.f) { form = j.f; render() }
@@ -1302,7 +1260,7 @@ let legacy = {}, kpU = {}, kpB = {}, kpState = 'wait', kpSubs = {}, ownWait = ne
 const KP = (rid, part, id) => fb.fs.doc(fs, 'kp', rid, part, id);
 const isBon = (rid, mid) => !!(rounds[rid]?.matches || []).find(m => m.id === mid)?.bonus;
 function mergePicks() {
-  const o = {}, keep = (w, rid, bon) => Object.fromEntries(Object.entries(w || {}).filter(([k]) => isBon(rid, k) === bon));
+  const o = {}, keep = (w, rid, bon) => Object.fromEntries(Object.entries(w || {}).filter(([k]) => isBon(rid, k) === bon).map(([k, v]) => [k, twin((rounds[rid]?.matches || []).find(m => m.id === k), v)]));
   for (const [id, d] of Object.entries(legacy)) o[id] = { r: clone(d.r), j: clone(d.j) };
   // yeni belge varsa o kısım için eskisinin yerine geçer; her belgeden sadece kendi kısmının maçları alınır
   for (const [rid, us] of Object.entries(kpU)) for (const [id, d] of Object.entries(us)) { const x = (o[id] ||= { r: {}, j: {} }); x.r[rid] = { ...keep(x.r[rid], rid, true), ...keep(d.r, rid, false) }; if (d.j && x.r[rid][d.j] && !isBon(rid, d.j)) x.j[rid] = d.j; else delete x.j[rid] }
@@ -1329,9 +1287,9 @@ function kpSync() {
   }
   checkReady();
 }
-// yönetici: kilit saatlerini Firestore'a yazar ve eski düzende kalmış açık hafta tahminlerini yeni düzene taşır
+// yönetici: kilit saatlerini Firestore'a yazar (bildirim işi de yarım saatte bir yazar)
 async function adminSync() {
-  if (!owner || kpState !== 'on' || !got.rounds || !legacyOk || adminDone) return; adminDone = true;
+  if (!owner || kpState !== 'on' || !got.rounds || adminDone) return; adminDone = true;
   const f = fb.fs, now = Date.now();
   try {
     const cur = {}; (await f.getDocs(f.collection(fs, 'locks'))).forEach(d => { cur[d.id] = d.data() });
@@ -1341,24 +1299,12 @@ async function adminSync() {
       const want = { at: ms(c?.at) != null && ms(c.at) <= now ? ms(c.at) : (at < Infinity ? at : bt), bt: bt < Infinity ? (ms(c?.bt) != null && ms(c.bt) <= now ? ms(c.bt) : bt) : null }; // geçmiş kilit asla ileri alınmaz
       if (ms(c?.at) !== want.at || ms(c?.bt) !== want.bt) await f.setDoc(f.doc(fs, 'locks', rid), { at: new Date(want.at), bt: want.bt == null ? null : new Date(want.bt) });
     }
-    for (const [id, d] of Object.entries(legacy)) for (const rid of Object.keys(d.r || {})) {
-      const r = rounds[rid]; if (!r) continue;
-      const w = d.r[rid] || {}, del = [];
-      for (const part of ['u', 'b']) {
-        if (now >= (part === 'u' ? lockAt(r) : bonusAt(r)) - 120000) continue; // kilitlenmiş kısım eski arşivde kalır
-        const o = Object.fromEntries(Object.entries(w).filter(([k]) => isBon(rid, k) === (part === 'b'))); if (!Object.keys(o).length && !(part === 'u' && d.j?.[rid])) continue;
-        const data = part === 'u' ? { r: o, j: d.j?.[rid] && o[d.j[rid]] ? d.j[rid] : null, at: f.serverTimestamp() } : { r: o, at: f.serverTimestamp() };
-        let ok = true; try { await f.setDoc(KP(rid, part, id), data) } catch (e) { ok = e?.code === 'permission-denied' } // izin yoksa oyuncu zaten yeni düzende kaydetmiş
-        if (ok) { for (const k of Object.keys(o)) del.push(new f.FieldPath('r', rid, k), f.deleteField()); if (part === 'u' && d.j?.[rid]) del.push(new f.FieldPath('j', rid), f.deleteField()) }
-      }
-      if (del.length) await f.updateDoc(f.doc(fs, 'picks', id), ...del);
-    }
   } catch (e) { console.warn('Banko kilit eşitleme:', e) }
 }
-function probeKp(retry) {
+function probeKp() {
   const me = uid;
-  return fb.fs.getDoc(KP('_probe', 'u', me)).then(() => { if (uid !== me) return; kpState = 'on'; kpSync(); checkReady(); adminSync(); return true },
-    e => { if (uid !== me) return; if (e?.code === 'permission-denied') { kpState = 'off'; checkReady(); render() } else if (!retry) setTimeout(() => probeKp(), 5000); return false });
+  return fb.fs.getDoc(KP('_probe', 'u', me)).then(() => { if (uid !== me) return; kpState = 'on'; kpSync(); checkReady(); adminSync() },
+    e => { if (uid !== me) return; if (e?.code === 'permission-denied') { kpState = 'off'; checkReady(); render() } else setTimeout(probeKp, 5000) });
 }
 function listen() {
   const f = fb.fs, fail = () => toast('Veriye ulaşılamadı. Sayfayı yenilemeyi dene.');
@@ -1389,13 +1335,7 @@ async function boot() {
   } catch { authState = 'out'; toast('Bağlantı kurulamadı. Sayfayı yenilemeyi dene.'); render(); return }
   fb.auth.getRedirectResult(auth).catch(err => { $('#amsg').textContent = aerr(err) });
   fb.auth.onAuthStateChanged(auth, async u => {
-    // misafir üyelik kapatıldı: açık kalmış misafir oturumunun verisini ve hesabını sil, çıkış yap
-    if (u?.isAnonymous) {
-      for (const c of ['players', 'picks', 'reacts']) { try { await fb.fs.deleteDoc(fb.fs.doc(fs, c, u.uid)) } catch { } }
-      try { await u.delete() } catch { try { await fb.auth.signOut(auth) } catch { } }
-      toast('Misafir girişi kapatıldı. E-postayla ya da Google ile üye olabilirsin.');
-      return;
-    }
+    if (u?.isAnonymous) { fb.auth.signOut(auth).catch(() => { }); return } // misafir girişi yok; tarayıcıda kalmış eski oturum kapanır
     stop();
     user = u; uid = u?.uid || null; owner = !!(u?.email && ADMIN_EMAIL && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     authState = u ? 'in' : 'out';
@@ -1403,19 +1343,6 @@ async function boot() {
     if (u) { listen(); registerPush().then(() => renderRemindBox()); if (!$('#nick').value && u.displayName) $('#nick').value = u.displayName.split(' ')[0].slice(0, 20) }
     render();
   });
-}
-
-/* ===================== seviye sistemi ===================== */
-const LEVELS = [[0, 'Çaylak'], [100, 'Amatör'], [250, 'Kuponcu'], [500, 'Usta Tahminci'], [900, 'Banko Ustası'], [1500, 'Efsane']];
-const xpOf = s => s.ok * 10 + s.weeks * 20 + s.wins * 100 + s.podium * 40 + s.surprise * 15 + s.perfect * 200;
-function levelOf(id) {
-  const xp = xpOf(stats(id)); let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
-  return { xp, n: i + 1, name: LEVELS[i][1], from: LEVELS[i][0], to: LEVELS[i + 1]?.[0] ?? null, next: LEVELS[i + 1]?.[1] ?? null };
-}
-const lvChip = id => { const l = levelOf(id); return `<span class="lvc l${l.n}" title="${l.xp} XP">${esc(l.name)}</span>` };
-function lvBar(id) {
-  const l = levelOf(id), p = l.to ? Math.min(100, (l.xp - l.from) / (l.to - l.from) * 100) : 100;
-  return `<div class="lvb l${l.n}"><div class="lvt"><span class="lvn">${l.n}</span><div><b>${esc(l.name)}</b><small>${l.to ? `${fmtP(l.xp)} / ${fmtP(l.to)} XP · sıradaki seviye: ${esc(l.next)}` : `${fmtP(l.xp)} XP · en üst seviye`}</small></div></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
 }
 
 /* ===================== konfeti, titreşim ===================== */
@@ -1471,7 +1398,7 @@ function reactsOn(k) {
   for (const u of new Set([...Object.keys(reacts), uid].filter(Boolean))) { const e = (u === uid ? myR : reacts[u]?.r || {})[k]; if (EMO.includes(e) && (players[u] || u === uid)) (out[e] ||= []).push(u) }
   return out;
 }
-function rxHtml(rid, m, to, self) {
+function rxHtml(rid, m, to) {
   const k = rKey(rid, m.id, to), on = reactsOn(k), can = isReg() && to !== uid && started(m) && !!pickOf(to, rid)[m.id];
   const chips = Object.entries(on).map(([e, us]) => `<button type="button" class="rxc${us.includes(uid) ? ' me' : ''}" ${can ? `data-rx="${esc(k)}" data-e="${e}"` : 'disabled'} title="${esc(us.map(nick).join(', '))}">${e}<b>${us.length}</b></button>`).join('');
   if (!chips && !can) return '';
@@ -1605,7 +1532,7 @@ $('#cml').addEventListener('click', async e => {
 let st = null, stTmr = null, storyChecked = false;
 function storyData(rid) {
   const r = rounds[rid], ms = (r.matches || []).slice().sort((a, b) => kot(a) - kot(b)), ids = Object.keys(players);
-  const rows = weekRows(rid).filter(x => x.pts > 0), top = rows.slice(0, 3), aw = weekAwards(rid);
+  const rows = weekRows(rid).filter(x => x.pts > 0), top = rows.filter(x => x.rk <= 3).slice(0, 3), aw = weekAwards(rid);
   let sp = null;
   for (const id of ids) { const p = pickOf(id, rid); for (const m of ms) if (hit(m, p[m.id])) { const v = p[m.id], o = +m.o?.[v] || 0; if (!sp || o > sp.o) sp = { o, m, v, who: [id] }; else if (o === sp.o && sp.m.id === m.id && !sp.who.includes(id)) sp.who.push(id) } }
   const bb = ms.find(m => m.bbb), bbWho = bb?.res ? ids.filter(id => hit(bb, pickOf(id, rid)[bb.id])) : [];
@@ -1617,7 +1544,7 @@ const who = (us, s = 30) => us.map(u => `<span class="sw1">${avatar(u, s)}<b>${e
 function slides(rid) {
   const d = storyData(rid), S = [], me = isReg() && Object.keys(pickOf(uid, rid)).length;
   S.push({ c: 's-cover', h: `<small>${esc(d.r.label || '')}</small><h2>${esc(d.r.title || '')} bitti.</h2><p>${d.nreg} maç${d.bn.length ? ` (+${d.bn.length} hafta içi bonus maçı)` : ''}, ${d.played} oyuncu. Bakalım kim ne yaptı.</p><span class="tap">Devam etmek için dokun</span>` });
-  S.push({ c: 's-pod', cf: true, h: d.top.length ? `<small>Haftanın kürsüsü</small><div class="spod">${[1, 0, 2].map(i => { const x = d.top[i]; if (!x) return '<div></div>'; const pz = d.aw[x.id]?.prize; return `<div class="sp${i + 1}">${avatar(x.id, i ? 64 : 88)}<b>${esc(nick(x.id))}</b><span>${num(x.pts)} puan</span>${pz ? `<em>+${fmtP(pz)} ödül</em>` : ''}<i>${i + 1}</i></div>` }).join('')}</div><p>${esc(nick(d.top[0].id))} haftayı ${d.top[0].rok} doğruyla kazandı.</p>` : `<small>Haftanın kürsüsü</small><h2>Bu hafta kimse puan alamadı.</h2>` });
+  S.push({ c: 's-pod', cf: true, h: d.top.length ? `<small>Haftanın kürsüsü</small><div class="spod">${[1, 0, 2].map(i => { const x = d.top[i]; if (!x) return '<div></div>'; const pz = d.aw[x.id]?.prize; return `<div class="sp${x.rk}">${avatar(x.id, x.rk > 1 ? 64 : 88)}<b>${esc(nick(x.id))}</b><span>${num(x.pts)} puan</span>${pz ? `<em>+${fmtP(pz)} ödül</em>` : ''}<i>${x.rk}</i></div>` }).join('')}</div><p>${(w => `${esc(andJoin(w.map(x => nick(x.id))))} haftayı ${d.top[0].rok} doğruyla ${w.length > 1 ? 'birlikte ' : ''}kazandı.`)(d.rows.filter(x => x.rk === 1))}</p>` : `<small>Haftanın kürsüsü</small><h2>Bu hafta kimse puan alamadı.</h2>` });
   const ch = cahils(rid); if (ch.length) S.push({ c: 's-ch', h: `<small>Haftanın futbol cahilleri</small><h2>🤡 ${ch.length} kişi barajın altında</h2><p>${barOf(d.r)} doğru${pbOf(d.r) ? ` ve ${pbOf(d.r)} puan` : ''} barajını geçemediler, haftanın maçlarından puan alamadılar.</p><div class="swho">${who(ch)}</div>` });
   if (d.sp) S.push({ c: 's-sur', h: `<small>Haftanın sürprizi</small><div class="big">${num(d.sp.o)}</div><h3>${esc(d.sp.m.home)} ${esc(d.sp.m.score || '')} ${esc(d.sp.m.away)}</h3><p>${!OPTS.includes(d.sp.v) ? esc(optName(d.sp.v)) + ' tuttu' : 'Sonuç ' + esc(d.sp.m.res) + ' oldu'}. Bunu bilen${d.sp.who.length > 1 ? 'ler' : ''}:</p><div class="swho">${who(d.sp.who)}</div>` });
   if (d.bb) S.push({ c: 's-bbb', h: `<small>🔥 Bu boku ben bilirim maçı</small><h3>${esc(d.bb.home)} ${esc(d.bb.score || '–')} ${esc(d.bb.away)}</h3>${!d.bb.res ? '<p>Bu maç sonuçlanmadı.</p>' : d.bbWho.length ? `<p>Bildi, ×1,5 puanı kaptı:</p><div class="swho">${who(d.bbWho)}</div>` : '<h2>Kimse bilemedi 🤡</h2>'}` });
@@ -1625,7 +1552,7 @@ function slides(rid) {
   if (me) {
     const sc = score(d.r, pickOf(uid, rid)), rk = weekRank(rid, uid), p = pickOf(uid, rid);
     const best = d.ms.filter(m => hit(m, p[m.id])).sort((a, b) => pp(b, p) - pp(a, p))[0];
-    S.push({ c: 's-me', cf: rk && rk <= 3, h: `<small>Senin haftan</small><div class="smh">${avatar(uid, 72)}<div><b>${esc(nick(uid))}</b>${lvChip(uid)}</div></div><div class="sgrid"><div><b>${num(sc.pts)}</b><span>puan</span></div><div><b>${rk ? rk + '.' : '—'}</b><span>sıra</span></div><div><b>${sc.rok}/${sc.rdone}</b><span>doğru</span></div></div>${best ? `<p>En iyi tahminin: <b>${esc(best.home)} – ${esc(best.away)}</b>, ${esc(sLab(p[best.id]))} · +${num(pp(best, p))}${hasJ(best, p) ? ' (2x Joker)' : ''}</p>` : '<p>Bu hafta tutan tahminin olmadı. Haftaya!</p>'}` });
+    S.push({ c: 's-me', cf: rk && rk <= 3, h: `<small>Senin haftan</small><div class="smh">${avatar(uid, 72)}<div><b>${esc(nick(uid))}</b></div></div><div class="sgrid"><div><b>${num(sc.pts)}</b><span>puan</span></div><div><b>${rk ? rk + '.' : '—'}</b><span>sıra</span></div><div><b>${sc.rok}/${sc.rdone}</b><span>doğru</span></div></div>${best ? `<p>En iyi tahminin: <b>${esc(best.home)} – ${esc(best.away)}</b>, ${esc(sLab(p[best.id]))} · +${num(pp(best, p))}${hasJ(best, p) ? ' (2x Joker)' : ''}</p>` : '<p>Bu hafta tutan tahminin olmadı. Haftaya!</p>'}` });
   }
   S.push({ c: 's-share', share: true, h: `<small>Paylaş</small><h2>Grubun görsün.</h2><img class="sshot" alt="Haftanın özeti görseli"><div class="sbtn"><button type="button" class="btn" data-ssh>Paylaş</button><a class="ghost" data-sdl download="banko-hafta.png">Görseli indir</a></div>` });
   return S;
@@ -1690,10 +1617,10 @@ async function storyImage(rid) {
   const PX = [W / 2, W / 2 - 330, W / 2 + 330], PY = [560, 640, 680], PS = [230, 180, 170], MED = ['#ffd23f', '#d7dde0', '#d99559'];
   for (let i = 0; i < 3; i++) {
     const x = d.top[i]; if (!x) continue;
-    g.beginPath(); g.arc(PX[i], PY[i], PS[i] / 2 + 10, 0, Math.PI * 2); g.fillStyle = MED[i]; g.fill();
+    g.beginPath(); g.arc(PX[i], PY[i], PS[i] / 2 + 10, 0, Math.PI * 2); g.fillStyle = MED[x.rk - 1]; g.fill();
     await face(x.id, PX[i], PY[i], PS[i]);
     g.textAlign = 'center'; g.font = '800 54px "Big Shoulders Display", sans-serif'; g.fillStyle = '#fff'; g.fillText(fit(nick(x.id), 300), PX[i], PY[i] + PS[i] / 2 + 80);
-    g.font = '700 40px Archivo, sans-serif'; g.fillStyle = MED[i]; g.fillText(`${i + 1}. · ${num(x.pts)} puan`, PX[i], PY[i] + PS[i] / 2 + 132); g.textAlign = 'left';
+    g.font = '700 40px Archivo, sans-serif'; g.fillStyle = MED[x.rk - 1]; g.fillText(`${x.rk}. · ${num(x.pts)} puan`, PX[i], PY[i] + PS[i] / 2 + 132); g.textAlign = 'left';
   }
   if (!d.top.length) ctr('Bu hafta kimse puan alamadı', 640, '700 48px Archivo, sans-serif', '#fff');
   let y = 960;
@@ -1712,7 +1639,6 @@ async function storyImage(rid) {
   ctr('Sen de katıl, haftaya kürsüye çık.', H - 60, '600 32px Archivo, sans-serif', '#6f857a');
   return new Promise(res => { try { c.toBlob(res, 'image/png') } catch { res(null) } });
 }
-window.bankoDemo = { goal: showGoal, confetti, story: openStory };
 
 
 /* ===================== sürüm kontrolü: eski kod önbellekte kalmasın ===================== */
