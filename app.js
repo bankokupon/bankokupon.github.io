@@ -361,6 +361,20 @@ function renderWelcome() {
 }
 
 // haftanın barajı: kuponun ve haftalık tablonun üstünde herkese açık şerit
+/* ---------- Boxing Day teması: 24 Aralık – 29 Aralık 03:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
+const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < Date.parse('2026-12-29T03:00:00+03:00') })();
+const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
+const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#F4C430" stroke="#B8860B" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#E9384F"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#C81E3A"/><rect x="11" y="32" width="42" height="4" fill="#A3152D" opacity=".55"/><rect x="28" y="20" width="8" height="38" fill="#F4C430"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
+try { if (BXD_ON) { document.body.classList.add('bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>') } } catch { }
+function bxdCard(r) {
+  const ms = (r?.matches || []).filter(isBx).sort((a, b) => kot(a) - kot(b)); if (!ms.length) return '';
+  const today = ymdTR(Date.now()) === BXD_DAY, live = ms.filter(m => m.lv?.state === 'in' && !m.res).length, done = ms.filter(m => m.res).length;
+  const sub = today ? `İngiltere'nin 26 Aralık geleneği: bugün Premier Lig'de ${ms.length} maç var. İlk düdük ${hm(ms[0].ko)}'da, son maç ${hm(ms[ms.length - 1].ko)}'da.` : `26 Aralık'ta Premier Lig'de ${ms.length} maç oynandı${done < ms.length ? `, ${ms.length - done} maçın sonucu bekleniyor` : ''}.`;
+  const st = live ? `<span class="bxs on">${live} maç şu an oynanıyor</span>` : today && done < ms.length && Date.now() < kot(ms[0]) ? '<span class="bxs">Hediye paketleri birazdan açılıyor</span>' : '';
+  const chips = ms.map(m => { const g = sc2(m.score), on = m.lv?.state === 'in' && !m.res, sh = g && (on || m.res); return `<li class="${on ? 'on' : m.res ? 'ok' : ''}"><b>${sh ? `${g[0]}-${g[1]}` : esc(hm(m.ko))}</b><span>${esc(m.home)}</span><span>${esc(m.away)}</span>${on ? `<i>${esc(liveLabel(m.lv) || 'CANLI')}</i>` : m.res ? '<i>MS</i>' : ''}</li>` }).join('');
+  return `<section class="bxcard" aria-label="Boxing Day"><i class="bxl" aria-hidden="true"></i>${BXGIFT}<small>Premier Lig · 26 Aralık</small><h3>Boxing Day</h3><p>${sub}</p>${st}<ul class="bxch">${chips}</ul></section>`;
+}
 function barHtml(r, sc) {
   const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
   const pb = pbOf(r), pbt = pb ? ` + ${pb} puan` : '';
@@ -385,7 +399,7 @@ function renderKupon() {
   $('#pbar').style.width = (rms.length ? rn / rms.length * 100 : 0) + '%';
   const la = lockAt(r), lk = la === Infinity ? '' : Date.now() < la ? `<span class="lki">🔒 Kupon <b>${esc(dayOf(new Date(la).toISOString()).split(' ').slice(0, 3).join(' '))} ${esc(hm(new Date(la).toISOString()))}</b>'da ilk maçla kilitlenir</span>` : '<span class="lki on">🔒 Kupon kilitlendi</span>';
   $('#pst').innerHTML = lk + (isReg() ? `<span>Tahmin <b>${rn}/${rms.length}</b></span><span>Şu an <b>${num(sc.pts)}</b> puan</span>${sc.rdone ? `<span class="hsum"><b class="w">${sc.rok} tuttu</b><b class="l">${sc.rdone - sc.rok} yattı</b></span>` : ''}${sc.bdone && ms.some(m => m.bonus && m.res && my[m.id]) ? `<span>⚡ Bonus <b>${sc.bok ? `tuttu +${num(sc.bon)}` : 'yattı'}</b></span>` : ''}${jkInfo(r, my)}` : `<span>${open} maç tahmine açık</span>`);
-  $('#brb').innerHTML = barHtml(r, isReg() ? sc : null);
+  $('#brb').innerHTML = bxdCard(r) + barHtml(r, isReg() ? sc : null);
   $('#sct').textContent = `${n}/${ms.length}`;
   $('#sst').textContent = `${open} açık maç`;
   $('#smx').textContent = num(maxp);
@@ -396,7 +410,7 @@ function renderKupon() {
   const tdy = dayOf(new Date().toISOString());
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
-  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">🎁 Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
   { const d = L.querySelector('.dstr'), t = document.querySelector('.top'); document.documentElement.style.setProperty('--mkn-top', ((t?.offsetHeight || 58) + (d?.offsetHeight || 0)) + 'px') }
   syncDays();
@@ -437,7 +451,7 @@ function row(m, my, locked) {
   const ll = liveLabel(m.lv);
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
-  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
+  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small>${isBx(m) ? '<i class="bxg" title="Boxing Day maçı" aria-label="Boxing Day maçı">🎁</i>' : ''}</div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
   // bonus (hafta içi) maçı: varsayılan küçük kart, tıklanınca açılır
   const bkey = view + ':' + m.id, bopen = m.bonus && bonusOpen.has(bkey);
   if (m.bonus && !bopen) {
@@ -474,7 +488,7 @@ function row(m, my, locked) {
   const xo = m.bonus || xpOpen.has(view + ':' + m.id + ':o');
   const chip = !m.bonus && pk && !OPTS.includes(pk) ? `<div class="xpk"><span>Seçimin: <b>${esc(optName(pk))}</b></span><b class="xpo">${num(m.o?.[pk])}</b></div>` : '';
   const xtras = xo ? (m.bonus ? htb + csb : mkPanel(m, opts, pk, btn)) : '';
-  return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
+  return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}${isBx(m) ? ' isbx' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
 
 /* ---------- tüm oranlar paneli: büyük bahis sitelerinin maç detay ekranı gibi ----------
