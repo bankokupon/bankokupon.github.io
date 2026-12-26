@@ -688,11 +688,13 @@ function prevRanks() {
 function renderLB() {
   $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === lbMode));
   $('#lbt').hidden = lbMode !== 'w'; weekOpts($('#lsel'));
-  let rows;
+  let rows, pre = false, cnt = 0; // pre: haftada daha sonuç yok; puan yerine kuponların doluluğu gösterilir
   const earned = id => badgesOf(stats(id));
   if (lbMode === 'w') {
-    const cnt = (rounds[view]?.matches || []).filter(m => !m.bonus).length;
-    rows = weekRows(view).map(x => ({ ...x, ch: cahil(view, x.id), sub: x.done || x.lv ? `${x.rok}/${x.rdone} doğru${x.bok ? ' ⚡' : ''}` : `${pcOf(x.id, view)}/${cnt} tahmin` }));
+    cnt = (rounds[view]?.matches || []).filter(m => !m.bonus).length;
+    rows = weekRows(view).map(x => ({ ...x, ch: cahil(view, x.id), sub: x.done || x.lv ? (x.rdone || x.bok ? `${x.rok}/${x.rdone} doğru${x.bok ? ' ⚡' : ''}` : '') : `${pcOf(x.id, view)}/${cnt} tahmin` }));
+    pre = cnt > 0 && !rows.some(x => x.done || x.lv) && !inPlay(rounds[view]).length;
+    if (pre) { rows.forEach(x => { x.pc = Math.min(cnt, pcOf(x.id, view)) }); rows.sort((a, b) => b.pc - a.pc || nick(a.id).localeCompare(nick(b.id), 'tr')) }
     if (inPlay(rounds[view]).length) { const b = rankIt(rows.map(x => ({ id: x.id, pts: x.base, ok: x.ok })).sort((p, q) => q.pts - p.pts || q.ok - p.ok)); rows.forEach(x => { x.mv = b.find(y => y.id === x.id).rk - x.rk }) }
     const r = rounds[view], pr = r?.prizes || [], fin = weekDone(r);
     rows.forEach(x => { const v = x.rk <= 3 && x.pts > 0 ? prizeNum(pr[x.rk - 1]) : 0; if (v) { x.pz = v; x.pzr = x.rk; x.pzf = fin } });
@@ -709,7 +711,7 @@ function renderLB() {
   }
   const liveM = Object.values(rounds).flatMap(inPlay);
   $('#lvs').className = 'lvs' + (liveM.length ? ' on' : '');
-  $('#lvs').textContent = liveM.length ? `Canlı: ${liveM.map(m => `${m.home} ${m.score} ${m.away}`).join(', ')}. Puanlar maç bitince kesinleşir.` : lbMode === 'w' ? 'Seçili haftanın puanları. Maç oynanırken sıralama canlı değişir.' : 'Bütün haftaların ve ödüllerin toplamı.';
+  $('#lvs').textContent = liveM.length ? `Canlı: ${liveM.map(m => `${m.home} ${m.score} ${m.away}`).join(', ')}. Puanlar maç bitince kesinleşir.` : pre && authState === 'in' && rows.length ? (n => `Kuponu tam: ${n(x => x.pc >= cnt)} · Eksik: ${n(x => x.pc > 0 && x.pc < cnt)} · Hiç yapmayan: ${n(x => !x.pc)}`)(f => rows.filter(f).length) : lbMode === 'w' ? 'Seçili haftanın puanları. Maç oynanırken sıralama canlı değişir.' : 'Bütün haftaların ve ödüllerin toplamı.';
   $('#brl').innerHTML = lbMode === 'w' && rounds[view] ? barHtml(rounds[view], null) : '';
   const chs = lbMode === 'w' ? rows.filter(x => x.ch) : [];
   $('#chb').hidden = !chs.length;
@@ -717,7 +719,7 @@ function renderLB() {
   const top3 = rows.filter(x => x.pts > 0 && x.rk <= 3), top = top3.slice(0, 3), more = top3.slice(3);
   $('#pod').hidden = !top.length;
   $('#pod').innerHTML = [1, 0, 2].map(i => { const x = top[i]; if (!x) return '<div></div>'; return `<div class="pc p${x.rk}">${avatar(x.id, x.rk > 1 ? 48 : 60)}<span class="nm">${esc(nick(x.id))}</span>${coinPts(x.pts, 'pp')}<div class="blk">${x.rk}</div></div>` }).join('') + (more.length ? `<p class="podm">${more[0].rk}. sırayı paylaşan: ${esc(andJoin(more.map(x => nick(x.id))))}</p>` : '');
-  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${x.rk}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${x.ch ? chTag + ' ' : ''}${x.id === uid && authState === 'in' ? `<span class="gap">${i ? (rows[i - 1].pts - x.pts > .004 ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : `${esc(nick(rows[i - 1].id))} ile ${rows[i - 1].rk === x.rk ? 'aynı sıradasın' : 'puanın eşit, o daha çok bildi'}`) : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${(e => e.length ? ` <span class="mb">${e.slice(0, 4).map(x => bdg(x.b, 18, x.lv)).join('')}</span>` : '')(earned(x.id))}</small></span><span class="ok">${esc(x.sub)}</span><span class="ptc">${coinPts(x.pts, 'pt')}${x.lv ? `<span class="lvp">+${num(x.lv)} canlı</span>` : ''}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
+  $('#lb').innerHTML = authState !== 'in' ? '<p class="mut" style="padding:16px;margin:0">Sıralamayı görmek için giriş yap.</p>' : rows.length ? rows.map((x, i) => `<button type="button" class="row${x.id === uid ? ' me-row' : ''}" data-u="${esc(x.id)}"><span class="rk">${pre ? '–' : x.rk}${x.mv ? `<i class="mv ${x.mv > 0 ? 'up' : 'dn'}">${x.mv > 0 ? '▲' : '▼'}${Math.abs(x.mv)}</i>` : ''}</span>${avatar(x.id, 36)}<span class="nk">${esc(nick(x.id))}${formHtml(formOf(x.id))}<small>${x.ch ? chTag + ' ' : ''}${x.id === uid && authState === 'in' && !pre ? `<span class="gap">${i ? (rows[i - 1].pts - x.pts > .004 ? `Üstündeki ${esc(nick(rows[i - 1].id))} ${num(rows[i - 1].pts - x.pts)} puan önde` : `${esc(nick(rows[i - 1].id))} ile ${rows[i - 1].rk === x.rk ? 'aynı sıradasın' : 'puanın eşit, o daha çok bildi'}`) : 'Zirvedesin'}</span>` : esc(pl(x.id).team || '')}${(e => e.length ? ` <span class="mb">${e.slice(0, 4).map(x => bdg(x.b, 18, x.lv)).join('')}</span>` : '')(earned(x.id))}</small></span><span class="ok">${pre ? '' : esc(x.sub)}</span><span class="ptc">${pre ? `<span class="kpd ${x.pc >= cnt ? 'tam' : x.pc ? 'eks' : 'bos'}"><b>${x.pc}/${cnt}</b>${x.pc >= cnt ? 'Tamam' : x.pc ? `${cnt - x.pc} maç eksik` : 'Kupon yok'}</span>` : coinPts(x.pts, 'pt')}${x.lv ? `<span class="lvp">+${num(x.lv)} canlı</span>` : ''}${x.pz ? `<span class="pzb g${x.pzr}${x.pzf ? '' : ' on'}" title="${x.pzf ? `${x.pzr}. olduğu için toplam puanına eklendi` : `Hafta bitince ${x.pzr}. olursa toplam puanına eklenir`}">+${fmtP(x.pz)} ödül</span>` : ''}</span></button>`).join('') : '<p class="mut" style="padding:16px;margin:0">Henüz katılan yok. İlk sen ol.</p>';
 }
 
 function renderHof() {

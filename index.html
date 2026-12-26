@@ -439,7 +439,7 @@ body.noscroll{overflow:hidden}
 .nk small{display:block;font-weight:500;color:var(--mut);font-size:13px}
 .ok{color:var(--mut);font-size:14px;text-align:right}
 .pt{font-family:"Big Shoulders Display",sans-serif;font-size:22px;font-weight:800;text-align:right;min-width:58px}
-@media(max-width:480px){.row{grid-template-columns:28px auto minmax(0,1fr) auto}.row .ok{display:none}}
+@media(max-width:480px){.row{grid-template-columns:28px auto minmax(0,1fr) auto}.row .ok{grid-column:3/4;grid-row:2;text-align:left;font-size:13px;margin-top:2px}.row>.rk{grid-area:1/1/3/2}.row>.av{grid-area:1/2/3/3}.row>.nk{grid-area:1/3/2/4}.row>.ptc{grid-area:1/4/3/5}.row{row-gap:0}.row .ok:empty{display:none}}
 </style>
 <section data-p="siralama" hidden><div class="wrap pad">
 <div class="ph"><h2>Canlı Liderlik Tablosu</h2><div class="seg"><button type="button" data-s="w" aria-pressed="true">Haftalık</button><button type="button" data-s="a" aria-pressed="false">Sezon geneli</button></div></div>
@@ -880,6 +880,7 @@ img.emo{width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em}.cmr span.b
 .mkc button[data-o]{height:44px}
 .mkc button[data-o] small{font:600 13px/1 "IBM Plex Mono",monospace;color:var(--ink)}
 .pics{position:relative}.pics input[type=radio]{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;opacity:0}
+.kpd{display:grid;justify-items:end;gap:2px;font:600 12.5px/1.2 Archivo,sans-serif;white-space:nowrap}.kpd b{font:700 19px/1 "IBM Plex Mono",monospace}.kpd.tam{color:#1D7A47}.kpd.eks{color:#9A5A00}.kpd.bos{color:#B3261E}
 .mkno{margin:8px 0 0;color:var(--mut);font-size:12.5px;line-height:1.4}
 .podm{grid-column:1/-1;margin:8px 0 0;text-align:center;color:var(--mut);font-size:14px}
 .mk0{margin:14px 0 4px;text-align:center;color:var(--mut);font-size:14px}
@@ -944,6 +945,6 @@ body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8
 @media(max-width:520px){.bxcard h3{font-size:33px}.bxcard .bxgift{width:58px;height:58px;right:12px}.bxcard p{max-width:calc(100% - 68px);font-size:14px}}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 </style>
-<script type="module" src="app.js?v=20261226-4"></script>
+<script type="module" src="app.js?v=20261226-5"></script>
 </body>
 </html>
