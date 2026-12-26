@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Banko oran kilidi: data/rounds.json'da var olan maçların oranları, takımları,
-ligleri ve 🔥 işareti değişirse eski değerleri geri yükler. Sonuç alanlarına (res, score)
-ve yeni eklenen maç/haftalara dokunmaz.
+ligleri, saatleri, 🔥 ve bonus işareti değişirse ya da var olan bir maç/hafta silinirse eski hâli
+geri yükler. Sonuç alanlarına (res, score, ht, sak) ve yeni eklenen haftalara dokunmaz.
 Kullanım: guard.py <eski_rounds.json> <yeni_rounds.json>  -> değişiklik varsa dosyayı düzeltir, çıkış kodu 3."""
 import json, sys
 
-LOCK = ('home', 'away', 'lg', 'o', 'bbb')
+LOCK = ('home', 'away', 'lg', 'ko', 'o', 'bbb', 'bonus')
 
 
 def main(old_p, new_p):
@@ -22,6 +22,15 @@ def main(old_p, new_p):
                     fixed.append(f"{rid} {m['id']} {o.get('home')}–{o.get('away')}: {k} {m.get(k)!r} -> {o.get(k)!r}")
                     if k in o: m[k] = o[k]
                     else: m.pop(k, None)
+    # silinen maç ve haftalar geri gelir (maç sırası eski dosyadaki gibi kalır)
+    for rid, r in old.items():
+        cur = data.setdefault('rounds', {}).get(rid)
+        if cur is None:
+            data['rounds'][rid] = r; fixed.append(f'{rid}: silinen hafta geri geldi'); continue
+        have = {m.get('id') for m in cur.get('matches', [])}
+        for i, m in enumerate(r.get('matches', [])):
+            if m['id'] not in have:
+                cur.setdefault('matches', []).insert(i, m); fixed.append(f"{rid} {m['id']} {m.get('home')}–{m.get('away')}: silinen maç geri geldi")
     if not fixed:
         print('Oranlar ve maç bilgileri değişmemiş.'); return 0
     with open(new_p, 'w', encoding='utf-8') as f:

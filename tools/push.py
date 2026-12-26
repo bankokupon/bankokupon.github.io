@@ -133,13 +133,23 @@ def bonus_at(r):
 
 def week_done(r):
     ms = r.get('matches', [])
-    return bool(ms) and all(m.get('res') or m.get('score') == 'Ertelendi' for m in ms)
+    if not ms or not all(m.get('res') or m.get('score') == 'Ertelendi' for m in ms): return False
+    # ilk yarı skoru eksikse ilk yarı tahminleri daha sonuçlanmamıştır: en çok 36 saat bekle
+    eksik = any(m.get('res') and 'İY1' in m.get('o', {}) and not m.get('ht') for m in ms)
+    return not eksik or datetime.now(timezone.utc) > max(ko(m) for m in ms) + timedelta(hours=36)
 
 
 def when(dt):
     d = dt.astimezone(TR)
     gun = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'][d.weekday()]
     return f"{gun} {d.strftime('%H:%M')}"
+
+
+def when_de(dt):
+    """Okunuşa göre ek: 'Cumartesi 15:30'da', 'Cuma 20:00'de'."""
+    d = dt.astimezone(TR); n = d.minute or d.hour
+    ek = 'da' if n == 0 else {1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da'}[n % 10] if n % 10 else {1: 'da', 2: 'de', 3: 'da', 4: 'ta', 5: 'de'}[n // 10]
+    return f"{when(dt)}'{ek}"
 
 
 def picks_of(rid, r):
@@ -216,27 +226,23 @@ def label(v):
     return 'Skor ' + v
 
 
-def r3_(h, a):
-    return '1' if h > a else '2' if h < a else 'X'
-
-
 def holds(v, h, a):
     """Seçim şu anki skorla tutuyor mu (ilk yarıya bağlıysa ya da bilinmiyorsa None)."""
     ou = lambda x, n: n > float(x[1:]) if x[0] == 'Ü' else n < float(x[1:])
     t = h + a
-    if v in ('1', 'X', '2'): return v == r3_(h, a)
+    if v in ('1', 'X', '2'): return v == r3(h, a)
     if v in ('KGV', 'KGY'): return (h > 0 and a > 0) == (v == 'KGV')
     if v[:1] in ('Ü', 'A') and v[1:2].isdigit(): return ou(v, t)
     if v.startswith(('İY', '2Y', 'ÇGY', 'HYG')) or ('/' in v and not v.startswith('H')): return None
     if v.startswith('TG'):
         r = v[2:]; return t >= 6 if r == '6+' else int(r.split('-')[0]) <= t <= int(r.split('-')[1])
     if v.startswith('H') and '/' in v:
-        hc, r = v[1:].split('/'); x, y = map(int, hc.split(':')); return r3_(h + x, a + y) == r
+        hc, r = v[1:].split('/'); x, y = map(int, hc.split(':')); return r3(h + x, a + y) == r
     if v in ('TEK', 'ÇİFT'): return (t % 2 == 1) == (v == 'TEK')
     if v.startswith('EV'): return ou(v[2:], h)
     if v.startswith('DEP'): return ou(v[3:], a)
-    if '&KG' in v: p, q = v.split('&'); return r3_(h, a) == p and ((h > 0 and a > 0) == (q == 'KGV'))
-    if '&' in v: p, q = v.split('&'); return r3_(h, a) == p and ou(q, t)
+    if '&KG' in v: p, q = v.split('&'); return r3(h, a) == p and ((h > 0 and a > 0) == (q == 'KGV'))
+    if '&' in v: p, q = v.split('&'); return r3(h, a) == p and ou(q, t)
     if '-' in v and v.replace('-', '').isdigit(): return v == f'{h}-{a}'
     return None
 
@@ -311,7 +317,7 @@ def main():
         at, bt = lock_at(r), bonus_at(r)
         # yeni hafta
         if at and at > now:
-            for u in toks: out.append((f'N|{rid}|{u}', u, f'🆕 {title} açıldı', f"{r.get('label', '')} · Kupon {when(at)}'da ilk maçla kilitleniyor. Kuponunu doldur!", './#kupon', f'yeni-{rid}'))
+            for u in toks: out.append((f'N|{rid}|{u}', u, f'🆕 {title} açıldı', f"{r.get('label', '')} · Kupon {when_de(at)} ilk maçla kilitleniyor. Kuponunu doldur!", './#kupon', f'yeni-{rid}'))
         # kupon kilidi hatırlatma: eksik kuponu olanlara ~6 saat ve ~1 saat kala
         reg = [m for m in r.get('matches', []) if not m.get('bonus')]
         if at and now < at <= now + timedelta(hours=6):
@@ -332,7 +338,7 @@ def main():
             for m in [m for m in r.get('matches', []) if m.get('bonus') and ko(m) == bt]:
                 for u in toks:
                     if (pk.get(u) or {}).get(m['id']): continue
-                    out.append((f"B|{rid}|{m['id']}|{u}", u, '⚡ Bonus maçı başlıyor', f"{m['home']} – {m['away']} {when(bt)}'da. Bonus tahminini yapmadın.", './#kupon', f'bonus-{rid}'))
+                    out.append((f"B|{rid}|{m['id']}|{u}", u, '⚡ Bonus maçı başlıyor', f"{m['home']} – {m['away']} {when_de(bt)}. Bonus tahminini yapmadın.", './#kupon', f'bonus-{rid}'))
         # hafta bitti
         if week_done(r) and max(ko(m) for m in r['matches']) > now - timedelta(days=4):
             for u in toks: out.append((f'W|{rid}|{u}', u, f'🏁 {title} bitti!', 'Kürsü, futbol cahilleri ve haftanın hikâyesi hazır. Bakalım kaçıncı oldun?', './#haftalar', f'bitti-{rid}'))

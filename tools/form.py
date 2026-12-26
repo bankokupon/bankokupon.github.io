@@ -9,8 +9,9 @@ import json, os, re, subprocess, time, unicodedata, urllib.request
 from datetime import datetime, timezone, timedelta
 
 ESPN = {'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1',
-        'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf'}
-DOMESTIC = {'tur.1', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1'}
+        'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf',
+        'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1'}
+DOMESTIC = {'tur.1', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'bel.1', 'por.1'}
 REPO, TOKEN = os.environ.get('GITHUB_REPOSITORY', 'bankokupon/bankokupon.github.io'), os.environ.get('GH_TOKEN', '')
 WORK = '/tmp/formbranch'
 DAYS = 90
@@ -129,7 +130,7 @@ def absent(lst, when):
     out = []
     for n, s, b in lst:
         if b and s != 'q':
-            y = when.year + (1 if b[0] < when.month - 6 else 0)
+            y = when.year + (1 if b[0] < when.month - 6 else -1 if b[0] > when.month + 6 else 0)  # aralıkta 'ocak' gelecek yıl, ocakta 'aralık' geçen yıl
             r = datetime(y, b[0], b[1]).date()
             if r < when.date(): continue
             if r == when.date():

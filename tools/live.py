@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Banko canlı skor: ESPN'den skorları alıp 'live' dalındaki live.json'a yazar.
 Site bu dosyayı okur (tarayıcı ESPN'e doğrudan ulaşamadığında)."""
-import json, os, subprocess, time, urllib.request
+import json, os, re, subprocess, time, unicodedata, urllib.request
 from datetime import datetime, timezone, timedelta
 
 ESPN = {'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1',
-        'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf'}
+        'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf',
+        'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1'}
 REPO, TOKEN = os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN']
 START, RUN = time.time(), float(os.environ.get('RUN_MIN', '345')) * 60
 WORK = '/tmp/livebranch'
@@ -25,11 +26,38 @@ def get(url):
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
+def is_break(ty):
+    return ty.get('name') == 'STATUS_HALFTIME' or (ty.get('state') == 'in' and str(ty.get('shortDetail') or '').upper() == 'HT')
+
+def ht_of(e):
+    """İlk yarı skoru ('ev-dep') ya da None. ESPN 'linescores' alanını futbolda boş yolluyor; bu yüzden
+    devre arasındaysa o anki skor, değilse gol listesindeki dakikalar kullanılır. Gol listesi maçın
+    skoruyla birebir tutmuyorsa (eksik ya da ters yazılmış gol) sonuç verilmez."""
+    try:
+        c = e['competitions'][0]; ty = (e.get('status') or c.get('status') or {}).get('type') or {}
+        H = next(x for x in c['competitors'] if x.get('homeAway') == 'home'); A = next(x for x in c['competitors'] if x.get('homeAway') == 'away')
+        h, a = int(H.get('score') or 0), int(A.get('score') or 0)
+        if is_break(ty): return f'{h}-{a}'
+        clock = re.match(r'\d+', str((e.get('status') or {}).get('displayClock') or ''))
+        if ty.get('state') == 'in' and (not clock or int(clock[0]) <= 45): return None
+        if ty.get('state') not in ('in', 'post'): return None
+        hl, al = H.get('linescores') or [], A.get('linescores') or []
+        if hl and al: return f"{int(float(hl[0]['value']))}-{int(float(al[0]['value']))}"
+        if not isinstance(c.get('details'), list): return None
+        ids = {str(H['team'].get('id')): 0, str(A['team'].get('id')): 1}; tot, fh = [0, 0], [0, 0]
+        for d in c['details']:
+            if not d.get('scoringPlay') or d.get('shootout'): continue
+            i = ids[str((d.get('team') or {}).get('id'))]; tot[i] += 1
+            if int(re.match(r'\d+', d['clock']['displayValue'])[0]) <= 45: fh[i] += 1
+        return f'{fh[0]}-{fh[1]}' if tot == [h, a] else None
+    except Exception:
+        return None
+
 def slim(e):
     c = (e.get('competitions') or [{}])[0]
     st = e.get('status') or c.get('status') or {}
     ty = st.get('type') or {}
-    return {'date': e.get('date'), 'status': {'displayClock': st.get('displayClock', ''), 'type': {k: ty.get(k) for k in ('state', 'completed', 'name', 'shortDetail', 'detail')}},
+    return {'date': e.get('date'), 'ht': ht_of(e), 'status': {'displayClock': st.get('displayClock', ''), 'type': {k: ty.get(k) for k in ('state', 'completed', 'name', 'shortDetail', 'detail')}},
             'competitions': [{'competitors': [{'homeAway': t.get('homeAway'), 'score': t.get('score'),
                                                'linescores': [{'value': x.get('value')} for x in (t.get('linescores') or [])[:1]],
                                                'team': {k: (t.get('team') or {}).get(k) for k in ('displayName', 'shortDisplayName', 'name', 'location')}}
@@ -37,7 +65,6 @@ def slim(e):
 
 STOP = {'fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol'}
 ALIAS = {'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus', 'kizilyildiz': 'belgrade zvezda'}
-import re, unicodedata
 def norm(t):
     t = str(t or '').replace('I', 'ı').lower().replace('ı', 'i').replace('i̇', 'i')
     t = ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c))
@@ -77,19 +104,13 @@ def final_of(m, events):
     if not best: return None
     e, H, A = best; ty = e['status']['type']
     if ty.get('state') == 'post' and ty.get('completed') and ty.get('name') in FINAL:
-        ht = None
-        try:
-            hl, al = H.get('linescores') or [], A.get('linescores') or []
-            if hl and al: ht = f"{int(float(hl[0]['value']))}-{int(float(al[0]['value']))}"
-        except Exception:
-            ht = None
-        return int(H.get('score') or 0), int(A.get('score') or 0), ht
+        return int(H.get('score') or 0), int(A.get('score') or 0), e.get('ht')
     return None
 
-def old_fin():
+def old_live():
     try:
         sh('git', 'fetch', '-q', 'origin', 'live')
-        return json.loads(sh('git', 'show', 'FETCH_HEAD:live.json')).get('fin', {})
+        return json.loads(sh('git', 'show', 'FETCH_HEAD:live.json'))
     except Exception:
         return {}
 
@@ -132,9 +153,10 @@ def goals(active, ev, keyof):
         except Exception as ex:
             print('gol bildirimi hatası:', ex)
 
-last, last_push, rs, rs_at, fin, swept = None, 0, {}, 0, old_fin(), 0
+old = old_live()
+last, last_push, rs, rs_at, fin, hts, swept = None, 0, {}, 0, old.get('fin') or {}, old.get('ht') or {}, 0
 cutoff = (datetime.now(timezone.utc) - timedelta(days=10)).strftime('h%Y-%m-%d')
-fin = {k: v for k, v in fin.items() if k >= cutoff}
+fin, hts = ({k: v for k, v in d.items() if k >= cutoff} for d in (fin, hts))
 while time.time() - START < RUN:
     now = datetime.now(timezone.utc)
     if time.time() - rs_at > 600:
@@ -143,8 +165,8 @@ while time.time() - START < RUN:
         except Exception as e:
             print('rounds.json okunamadı:', e)
     ms = [dict(m, rid=rid) for rid, r in rs.items() for m in r.get('matches', []) if m.get('ko') and ESPN.get(m.get('lg'))]
-    active = [m for m in ms if not m.get('res') and ko(m) - timedelta(minutes=10) <= now <= ko(m) + timedelta(hours=3, minutes=30)]
-    upcoming = [m for m in ms if not m.get('res') and now < ko(m) <= now + timedelta(seconds=RUN - (time.time() - START))]
+    active = [m for m in ms if not m.get('res') and m.get('score') != 'Ertelendi' and ko(m) - timedelta(minutes=10) <= now <= ko(m) + timedelta(hours=3, minutes=30)]
+    upcoming = [m for m in ms if not m.get('res') and m.get('score') != 'Ertelendi' and now < ko(m) <= now + timedelta(seconds=RUN - (time.time() - START))]
     # bitmiş ama sonucu henüz yazılmamış maçlar (son 3 gün): yarım saatte bir bak
     late = [m for m in ms if not m.get('res') and m.get('score') != 'Ertelendi' and ko(m) + timedelta(hours=1, minutes=45) <= now <= ko(m) + timedelta(days=3)
             and m['id'] not in fin.get(m['rid'], {}) and m not in active]
@@ -163,17 +185,20 @@ while time.time() - START < RUN:
         except Exception as e:
             print('ESPN hatası', key, e)
     for m in look:
+        b = find_ev(m, ev.get(keyof(m), []))
+        if b and b[0].get('ht'): hts.setdefault(m['rid'], {})[m['id']] = b[0]['ht']  # ilk yarı skoru; iş yeniden başlasa da kaybolmaz
         r = final_of(m, ev.get(keyof(m), []))
+        if r: r = (r[0], r[1], r[2] or hts.get(m['rid'], {}).get(m['id']))
         if r: fin.setdefault(m['rid'], {})[m['id']] = dict({'h': r[0], 'a': r[1]}, **({'ht': r[2]} if r[2] else {}))
     live_ev = {k: v for k, v in ev.items() if any(keyof(m) == k for m in active)}
     if PUSH and active: goals(active, ev, keyof)
     if active or sweep:
-        body = json.dumps([live_ev, fin], sort_keys=True)
+        body = json.dumps([live_ev, fin, hts], sort_keys=True)
         if body != last or time.time() - last_push > 300:
             try:
-                push({'t': int(time.time() * 1000), 'ev': live_ev, 'fin': fin})
+                push({'t': int(time.time() * 1000), 'ev': live_ev, 'fin': fin, 'ht': hts})
                 last, last_push = body, time.time()
-                print(now.strftime('%H:%M:%S'), 'yazıldı:', ', '.join(live_ev) or '-', '| biten:', sum(len(v) for v in fin.values()))
+                print(now.strftime('%H:%M:%S'), 'yazıldı:', ', '.join(live_ev) or '-', '| biten:', sum(len(v) for v in fin.values()), '| ilk yarısı bilinen:', sum(len(v) for v in hts.values()))
             except Exception as e:
                 print('push hatası:', getattr(e, 'stderr', e))
     if active:
