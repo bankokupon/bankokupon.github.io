@@ -958,50 +958,65 @@ img.emo{width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em}.cmr span.b
 .mk0{margin:14px 0 4px;text-align:center;color:var(--mut);font-size:14px}
 .mkp .xcn{margin-top:10px}
 @media(max-width:520px){.mkn{margin-inline:-8px}.mkb{padding:0 8px 8px}.mkg,.mkt,.mkcs,.mkc{gap:5px}.mkp button[data-o] span{font-size:14.5px}.mkt>b{font-size:13px}}
-/* ===== Boxing Day teması (body.bxd; app.js 29 Aralık 03:00'te kendiliğinden kapatır) ===== */
-.bxd .wk{background:radial-gradient(55% 80% at 10% -20%,rgba(233,0,82,.38),transparent 62%),radial-gradient(50% 80% at 92% -25%,rgba(4,245,255,.22),transparent 60%),linear-gradient(180deg,#46074f 0%,#2c0536 55%,#100313 100%)}
-.bxd .wk::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;background-image:radial-gradient(2px 2px at 14px 22px,#fff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 70px 90px,#fff 50%,transparent 52%),radial-gradient(2.4px 2.4px at 130px 40px,#fff 50%,transparent 52%),radial-gradient(1.4px 1.4px at 170px 150px,#fff 50%,transparent 52%),radial-gradient(1.8px 1.8px at 40px 170px,#fff 50%,transparent 52%),radial-gradient(1.4px 1.4px at 100px 130px,rgba(255,255,255,.8) 50%,transparent 52%);background-size:200px 200px;animation:bxsnow 14s linear infinite}
-@keyframes bxsnow{from{background-position:0 0}to{background-position:40px 200px}}
-.bxd .wk .wrap{padding-top:30px}
-.bxd #rt::before{content:"🎁 BOXING DAY · 26 ARALIK";display:table;margin:0 0 9px;padding:5px 10px 4px;border-radius:99px;background:#E90052;color:#fff;font:800 12px/1 Archivo,sans-serif;letter-spacing:.6px;text-transform:none;box-shadow:0 4px 14px rgba(233,0,82,.45)}
-.bxd .wk p{color:#f1d6f3}
-.bxd .cd{background:rgba(20,0,26,.45);border-color:rgba(233,0,82,.45)}
-.bxd .cd small{color:#f1d6f3}
+/* ===== Boxing Day teması (body.bxd; app.js 29 Aralık 03:00'te kendiliğinden kapatır) =====
+   gece laciverti + çelik grisi + az miktarda mat altın; yanıp sönen hiçbir şey yok, kar içeriğin arkasında */
+body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8;--line:#25364E;--deep:#0A1422;--acc:#D9B24C;--pick:#D9B24C;
+ --paper:#F8F9FB;--pink:#14233B;--pmut:#566274;--pline:#D2D9E2;
+ min-height:100vh;background:radial-gradient(900px 420px at 50% -120px,rgba(120,160,214,.28),transparent 70%) 0 0/100% 640px no-repeat,linear-gradient(180deg,#16305A 0,#0F2140 240px,#0A111C 640px) 0 0/100% 640px no-repeat var(--bg)}
+.bxd .prize{background:linear-gradient(135deg,#1B3358,#111E33 65%)}.bxd .goal{background:linear-gradient(135deg,#1D3F70,#12213A)}.bxd .vs{background:#111E33}
+#bxsnow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.bxd .top{background:rgba(9,17,30,.9)}
+.bxd .wk{background:none}
+.bxd .wk::before{opacity:.55}
+.bxd .wk .wrap{padding-top:32px}
+.bxd #rt::before{content:"BOXING DAY · 26 ARALIK";display:table;margin:0 0 10px;padding:5px 10px 4px;border-radius:4px;border:1px solid rgba(217,178,76,.6);color:#E6C66E;font:700 12px/1 Archivo,sans-serif;letter-spacing:1px}
+.bxd .wk p,.bxd .cd small,.bxd .slip small{color:#B9C6D8}
+.bxd .pst{color:#DCE4EE}
+.bxd .cd{background:rgba(8,16,29,.55);border-color:rgba(152,162,179,.28)}
+.bxd .wel{background:radial-gradient(60% 60% at 50% -10%,rgba(120,160,214,.3),transparent 70%),linear-gradient(180deg,#16305A 0%,#0F2140 45%,#0A111C 100%)}
 .bxd .top .logo{position:relative}
-.bxd .top .logo::before{content:"";position:absolute;left:-7px;top:-12px;width:32px;height:25px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M5 25C9 11 19 2 30 5c5 1.5 8 6 8.5 11L33 13c-5-3-12 0-16 12z' fill='%23D62839'/%3E%3Cpath d='M17 25c4-12 11-15 16-12' fill='none' stroke='%23A3152D' stroke-width='1.6' opacity='.6'/%3E%3Crect x='2' y='22' width='30' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='38.5' cy='17' r='4.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-/* ışık zinciri */
-.bxl{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:1;background:radial-gradient(70% 14px at 50% -6px,transparent 96%,rgba(30,30,30,.55) 97% 100%,transparent 101%) 0 0/48px 22px repeat-x}
-.bxl::before,.bxl::after{content:"";position:absolute;inset:0;background-repeat:repeat-x;background-size:96px 22px}
-.bxl::before{background-image:radial-gradient(4px 5.5px at 24px 12px,#ff4d6d 85%,transparent 100%),radial-gradient(4px 5.5px at 72px 12px,#ffd23f 85%,transparent 100%);filter:drop-shadow(0 0 5px rgba(255,210,63,.9));animation:bxtw 1.6s ease-in-out infinite}
-.bxl::after{background-image:radial-gradient(4px 5.5px at 0px 12px,#2ee088 85%,transparent 100%),radial-gradient(4px 5.5px at 48px 12px,#04F5FF 85%,transparent 100%),radial-gradient(4px 5.5px at 96px 12px,#2ee088 85%,transparent 100%);filter:drop-shadow(0 0 5px rgba(4,245,255,.9));animation:bxtw 1.6s ease-in-out .8s infinite}
-@keyframes bxtw{0%,100%{opacity:1}50%{opacity:.35}}
+.bxd .top .logo::before{content:"";position:absolute;left:-6px;top:-11px;width:30px;height:23px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M5 25C9 11 19 2 30 5c5 1.5 8 6 8.5 11L33 13c-5-3-12 0-16 12z' fill='%239E2F36'/%3E%3Cpath d='M17 25c4-12 11-15 16-12' fill='none' stroke='%236F1D24' stroke-width='1.6' opacity='.6'/%3E%3Crect x='2' y='22' width='30' height='9' rx='4.5' fill='%23EDF1F6'/%3E%3Ccircle cx='38.5' cy='17' r='4.5' fill='%23EDF1F6'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);pointer-events:none}
+/* ışık zinciri: sabit, sıcak beyaz */
+.bxl{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:1;background:radial-gradient(3px 4px at 24px 13px,#FFE9BC 80%,transparent 100%) 0 0/48px 22px repeat-x,radial-gradient(11px 11px at 24px 13px,rgba(255,214,140,.34),transparent 100%) 0 0/48px 22px repeat-x,radial-gradient(70% 14px at 50% -4px,transparent 95%,rgba(154,167,184,.45) 97% 100%,transparent 101%) 0 0/48px 22px repeat-x}
+/* gün şeridi, alt çubuk, menü */
+.bxd .dstr button{background:#13213A;border-color:#2A3D5A;color:#E3EAF3}.bxd .dstr span{color:#94A5BC}.bxd .dstr small{color:#B4C1D2}
+.bxd .dstr button[aria-current=true]{background:var(--paper);border-color:var(--paper);color:var(--pink)}.bxd .dstr button[aria-current=true] span,.bxd .dstr button[aria-current=true] small{color:var(--pmut)}
+.bxd .dstr small.em{color:var(--acc)}.bxd .dstr button[aria-current=true] small.em{color:#7A5A12}
+.bxd .dstr small.ok{color:#7BD3A0}.bxd .dstr small.no{color:#F0A0A2}.bxd .dstr button[aria-current=true] small.ok{color:var(--pok)}.bxd .dstr button[aria-current=true] small.no{color:var(--pbad)}
+.bxd .slip{background:#12213A;border-color:rgba(217,178,76,.4)}
+@media(max-width:759px){.bxd .tabs{background:rgba(12,21,36,.97)}}
+/* baraj kartı: büyük sarı blok yerine lacivert, altın sadece rakamda */
+.bxd .brs{background:#111E33;color:#E8EDF4;box-shadow:inset 0 0 0 1px #2A3D5A}.bxd .brs p{color:#B4C1D2}
+.bxd .brs .bn2{background:var(--acc);color:#14233B}.bxd .brs .bs{background:#22344F}.bxd .brs .bs.ok{background:#1C5B40}.bxd .brs .bs.no{background:#83302F}
+/* laf düğmesi ve balonu */
+.bxd .tb.cm{background:#1D3557;box-shadow:none}.bxd .tb.cm:hover{background:#274570;box-shadow:none}.bxd .tb.cm b{color:#1D3557}
+.bxd .cmq{background:#EDF1F6;border-color:#CBD5E1;box-shadow:none}.bxd .cmq b{color:#1D3557}.bxd .cmp:hover .cmq{box-shadow:none}.bxd .cmc{background:#1D3557;box-shadow:none}
 /* kupon üstündeki Boxing Day kartı */
-.bxcard{position:relative;overflow:hidden;margin:0 0 14px;padding:26px 16px 14px;border-radius:8px;color:#fff;background:radial-gradient(90% 120% at 100% 0,rgba(233,0,82,.55),transparent 55%),radial-gradient(60% 90% at 0 110%,rgba(4,245,255,.18),transparent 60%),linear-gradient(135deg,#3a003f,#5a0b63 60%,#2b0030);box-shadow:0 10px 26px rgba(58,0,63,.28)}
-.bxcard .bxl{top:0}
-.bxcard .bxgift{position:absolute;right:12px;top:24px;width:74px;height:74px;transform:rotate(9deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:bxbob 3.2s ease-in-out infinite}
-@keyframes bxbob{0%,100%{transform:rotate(9deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
-.bxcard small{display:block;color:#ffb3d1;font:700 12px/1 Archivo,sans-serif;letter-spacing:.7px;text-transform:uppercase}
-.bxcard h3{margin:4px 0 4px;font:800 38px/1 "Big Shoulders Display",sans-serif;letter-spacing:.4px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
-.bxcard p{margin:0;max-width:calc(100% - 84px);font-size:14.5px;line-height:1.4;color:#f6e3f7}
-.bxs{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);font:700 12.5px/1 Archivo,sans-serif;color:#fff}
-.bxs.on{background:#E90052}.bxs.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
-.bxch{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px 2px;list-style:none}
+.bxcard{position:relative;overflow:hidden;margin:0 0 14px;padding:18px 16px 14px;border-radius:8px;color:#E8EDF4;background:linear-gradient(160deg,#1B3358 0%,#13233D 55%,#0F1B30 100%);box-shadow:inset 0 0 0 1px #2F4567,inset 0 2px 0 var(--acc)}
+.bxcard .bxgift{position:absolute;right:14px;top:18px;width:66px;height:66px}
+.bxcard>small{display:block;color:#E0C06A;font:700 12.5px/1.2 Archivo,sans-serif}
+.bxcard h3{margin:3px 0 5px;font:800 36px/1 "Big Shoulders Display",sans-serif;letter-spacing:.3px;color:#fff}
+.bxcard p{margin:0;max-width:calc(100% - 84px);font-size:14.5px;line-height:1.45;color:#C3CEDD}
+.bxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.bxs,.bxk{display:inline-flex;align-items:center;gap:7px;border-radius:4px;font:600 13px/1 Archivo,sans-serif}
+.bxs{padding:8px 10px;background:rgba(255,255,255,.07);color:#DCE4EE}
+.bxs.on{background:#8F3236;color:#fff}.bxs.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.bxk{height:32px;margin-left:auto;padding:0 10px;border:1px solid #3A5277;background:none;color:#C3CEDD;cursor:pointer}.bxk:hover{border-color:#5B769F;color:#fff}
+.bxk svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bxch{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px;list-style:none}
 .bxch::-webkit-scrollbar{display:none}
-.bxch li{position:relative;flex:none;display:grid;grid-template-columns:auto;gap:1px;min-width:112px;padding:7px 10px 8px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
-.bxch li b{font:600 14px/1.2 "IBM Plex Mono",monospace;color:#ffd23f}
-.bxch li span{font:600 12.5px/1.25 Archivo,sans-serif;color:#fff;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.bxch li i{position:absolute;top:7px;right:8px;font:700 10.5px/1 Archivo,sans-serif;font-style:normal;color:#ffb3d1}
-.bxch li.on{background:rgba(233,0,82,.35);border-color:#E90052}.bxch li.on b{color:#fff}.bxch li.on i{color:#fff}
-.bxch li.ok b{color:#fff}
+.bxch li{position:relative;flex:none;display:grid;gap:1px;min-width:112px;padding:7px 10px 8px;border-radius:6px;background:rgba(8,16,29,.42);border:1px solid #2F4567}
+.bxch li b{font:600 14px/1.25 "IBM Plex Mono",monospace;color:#E0C06A}
+.bxch li span{font:600 12.5px/1.3 Archivo,sans-serif;color:#E8EDF4;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.bxch li i{position:absolute;top:8px;right:8px;font:700 11px/1 Archivo,sans-serif;font-style:normal;color:#9AA7B8}
+.bxch li.bxlv{background:rgba(143,50,54,.38);border-color:#B5555A}.bxch li.bxlv b,.bxch li.bxlv i,.bxch li.bxms b{color:#fff}
 /* günün başlığı ve maç satırları */
-.bxt{display:inline-block;margin-left:8px;padding:3px 8px 2px;border-radius:99px;background:#5a0b63;color:#fff;font:700 11.5px/1.2 Archivo,sans-serif;font-style:normal;vertical-align:2px}
-.bxg{display:block;font-style:normal;font-size:13px;line-height:1;margin-top:2px}
-.mr.isbx{box-shadow:inset 3px 0 0 #8a1a95}
-.mr.isbx.isjk{box-shadow:inset 0 0 0 2px var(--acc),inset 5px 0 0 #8a1a95}
-@media(prefers-reduced-motion:reduce){.bxd .wk::after,.bxl::before,.bxl::after,.bxcard .bxgift{animation:none}}
-@media(max-width:520px){.bxcard h3{font-size:34px}.bxcard .bxgift{width:62px;height:62px;right:8px}.bxcard p{max-width:calc(100% - 66px);font-size:14px}}
+.bxt{display:inline-block;margin-left:8px;padding:4px 8px 3px;border-radius:4px;background:#14233B;color:#E6C66E;font:700 11.5px/1.2 Archivo,sans-serif;font-style:normal;vertical-align:2px}
+.mr.isbx{box-shadow:inset 3px 0 0 #1D3557}.bxd .mr.isbx .mt small{color:#1D3557}
+.mr.isbx.isjk{box-shadow:inset 0 0 0 2px var(--acc),inset 5px 0 0 #1D3557}
+@media(max-width:520px){.bxcard h3{font-size:33px}.bxcard .bxgift{width:58px;height:58px;right:12px}.bxcard p{max-width:calc(100% - 68px);font-size:14px}}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 </style>
-<script type="module" src="app.js?v=20261226-1"></script>
+<script type="module" src="app.js?v=20261226-2"></script>
 </body>
 </html>

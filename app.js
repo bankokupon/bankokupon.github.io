@@ -365,15 +365,47 @@ function renderWelcome() {
 const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < Date.parse('2026-12-29T03:00:00+03:00') })();
 const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
-const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#F4C430" stroke="#B8860B" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#E9384F"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#C81E3A"/><rect x="11" y="32" width="42" height="4" fill="#A3152D" opacity=".55"/><rect x="28" y="20" width="8" height="38" fill="#F4C430"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
-try { if (BXD_ON) { document.body.classList.add('bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>') } } catch { }
+const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#D9B24C" stroke="#A9842C" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#2C4C7C"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#213C64"/><rect x="11" y="32" width="42" height="4" fill="#14233B" opacity=".5"/><rect x="28" y="20" width="8" height="38" fill="#D9B24C"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
+/* kar: içeriğin arkasında tek canvas. Az tane, yavaş, yarı saydam; sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
+const bxSnow = (() => {
+  let cv = null, g = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const mk = y => { const z = Math.random(); return { x: R(0, W), y: y ?? -8, r: .9 + z * 1.7, v: 13 + z * 20, a: .2 + z * .34, s: R(5, 14), w: R(.25, .6), p: R(0, 6.28) } };
+  const size = () => {
+    const w = innerWidth, h = innerHeight; if (w === W && h <= H) return; // telefonda adres çubuğu açılıp kapanınca sıçramasın
+    const k = 1 /* taneler bulanık, yüksek çözünürlük pil harcar */, first = !W; W = w; H = h; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
+    const n = Math.round(Math.min(70, Math.max(30, W * H / 13000))); if (first) fl = []; while (fl.length < n) fl.push(mk(R(0, H))); fl.length = n;
+  };
+  const step = t => {
+    raf = requestAnimationFrame(step); if (t - last < 38) return; const d = Math.min(.1, (t - last) / 1000); last = t;
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < fl.length; i++) { const f = fl[i]; f.y += f.v * d; f.p += f.w * d; if (f.y > H + 8) { fl[i] = mk(); continue } g.globalAlpha = f.a; const r = f.r * 2; g.drawImage(dot, f.x + Math.sin(f.p) * f.s - r, f.y - r, r * 2, r * 2) }
+  };
+  const run = () => { cancelAnimationFrame(raf); raf = 0; if (on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(step) } };
+  const init = () => {
+    cv = document.createElement('canvas'); cv.id = 'bxsnow'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); if (!g) return false;
+    dot = document.createElement('canvas'); dot.width = dot.height = 32; const q = dot.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, 'rgba(240,246,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
+    document.body.prepend(cv); size(); addEventListener('resize', size); document.addEventListener('visibilitychange', run); return true;
+  };
+  return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; run() } };
+})();
+try {
+  if (BXD_ON) {
+    document.body.classList.add('bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0B1626');
+    let v = null; try { v = localStorage.getItem('bk_snow') } catch { }
+    bxSnow.set(v === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1');
+    document.addEventListener('click', e => { const b = e.target.closest('[data-snow]'); if (!b) return; bxSnow.set(!bxSnow.on); try { localStorage.setItem('bk_snow', bxSnow.on ? '1' : '0') } catch { } b.lastChild.textContent = snowLab() });
+  }
+} catch { }
+function snowLab() { return bxSnow.on ? 'Karı durdur' : 'Karı başlat' }
 function bxdCard(r) {
   const ms = (r?.matches || []).filter(isBx).sort((a, b) => kot(a) - kot(b)); if (!ms.length) return '';
   const today = ymdTR(Date.now()) === BXD_DAY, live = ms.filter(m => m.lv?.state === 'in' && !m.res).length, done = ms.filter(m => m.res).length;
-  const sub = today ? `İngiltere'nin 26 Aralık geleneği: bugün Premier Lig'de ${ms.length} maç var. İlk düdük ${hm(ms[0].ko)}'da, son maç ${hm(ms[ms.length - 1].ko)}'da.` : `26 Aralık'ta Premier Lig'de ${ms.length} maç oynandı${done < ms.length ? `, ${ms.length - done} maçın sonucu bekleniyor` : ''}.`;
-  const st = live ? `<span class="bxs on">${live} maç şu an oynanıyor</span>` : today && done < ms.length && Date.now() < kot(ms[0]) ? '<span class="bxs">Hediye paketleri birazdan açılıyor</span>' : '';
-  const chips = ms.map(m => { const g = sc2(m.score), on = m.lv?.state === 'in' && !m.res, sh = g && (on || m.res); return `<li class="${on ? 'on' : m.res ? 'ok' : ''}"><b>${sh ? `${g[0]}-${g[1]}` : esc(hm(m.ko))}</b><span>${esc(m.home)}</span><span>${esc(m.away)}</span>${on ? `<i>${esc(liveLabel(m.lv) || 'CANLI')}</i>` : m.res ? '<i>MS</i>' : ''}</li>` }).join('');
-  return `<section class="bxcard" aria-label="Boxing Day"><i class="bxl" aria-hidden="true"></i>${BXGIFT}<small>Premier Lig · 26 Aralık</small><h3>Boxing Day</h3><p>${sub}</p>${st}<ul class="bxch">${chips}</ul></section>`;
+  const sub = today ? `İngiltere'nin 26 Aralık geleneği: bugün Premier Lig'de ${ms.length} maç var. Son maç ${hm(ms[ms.length - 1].ko)}'da.` : `26 Aralık'ta Premier Lig'de ${ms.length} maç oynandı${done < ms.length ? `, ${ms.length - done} maçın sonucu bekleniyor` : ''}.`;
+  const st = live ? `<span class="bxs on">${live} maç şu an oynanıyor</span>` : today && done < ms.length && Date.now() < kot(ms[0]) ? `<span class="bxs">İlk maç ${esc(hm(ms[0].ko))}'da</span>` : '';
+  const chips = ms.map(m => { const g = sc2(m.score), on = m.lv?.state === 'in' && !m.res, sh = g && (on || m.res); return `<li class="${on ? 'bxlv' : m.res ? 'bxms' : ''}"><b>${sh ? `${g[0]}-${g[1]}` : esc(hm(m.ko))}</b><span>${esc(m.home)}</span><span>${esc(m.away)}</span>${on ? `<i>${esc(liveLabel(m.lv) || 'CANLI')}</i>` : m.res ? '<i>MS</i>' : ''}</li>` }).join('');
+  return `<section class="bxcard" aria-label="Boxing Day">${BXGIFT}<small>Premier Lig · 26 Aralık</small><h3>Boxing Day</h3><p>${sub}</p><div class="bxr">${st}<button type="button" class="bxk" data-snow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>${snowLab()}</span></button></div><ul class="bxch">${chips}</ul></section>`;
 }
 function barHtml(r, sc) {
   const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
@@ -410,7 +442,7 @@ function renderKupon() {
   const tdy = dayOf(new Date().toISOString());
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
-  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">🎁 Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
   { const d = L.querySelector('.dstr'), t = document.querySelector('.top'); document.documentElement.style.setProperty('--mkn-top', ((t?.offsetHeight || 58) + (d?.offsetHeight || 0)) + 'px') }
   syncDays();
@@ -451,7 +483,7 @@ function row(m, my, locked) {
   const ll = liveLabel(m.lv);
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
-  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small>${isBx(m) ? '<i class="bxg" title="Boxing Day maçı" aria-label="Boxing Day maçı">🎁</i>' : ''}</div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
+  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
   // bonus (hafta içi) maçı: varsayılan küçük kart, tıklanınca açılır
   const bkey = view + ':' + m.id, bopen = m.bonus && bonusOpen.has(bkey);
   if (m.bonus && !bopen) {
