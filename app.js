@@ -218,7 +218,9 @@ const cahil = (rid, id) => { const r = rounds[rid], p = pickOf(id, rid); return 
 const cahils = rid => Object.keys(players).filter(id => cahil(rid, id));
 const lastDone = () => Object.keys(rounds).sort().reverse().find(id => weekDone(rounds[id])) || null;
 const chTag = '<span class="chl">🤡 Futbol cahili</span>';
-const weekRows = rid => keep('w' + rid, () => { const r = rounds[rid]; return rankIt(Object.keys(players).map(id => { const p = pickOf(id, rid), s = score(r, p), lv = liveAdd(r, p, s.burned); return { id, pts: Math.round((s.pts + lv) * 100) / 100, base: s.pts, lv, ok: s.ok, done: s.done, rok: s.rok, rdone: s.rdone, bok: s.bok, bdone: s.bdone } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok)) });
+// biten haftanın tablosunda sadece o hafta tahmin yapanlar durur (sonradan üye olanlar 0/15 diye görünmesin)
+const weekIds = rid => { const all = Object.keys(players); if (!weekDone(rounds[rid])) return all; const on = all.filter(id => Object.keys(pickOf(id, rid)).length); return on.length ? on : all };
+const weekRows = rid => keep('w' + rid, () => { const r = rounds[rid]; return rankIt(weekIds(rid).map(id => { const p = pickOf(id, rid), s = score(r, p), lv = liveAdd(r, p, s.burned); return { id, pts: Math.round((s.pts + lv) * 100) / 100, base: s.pts, lv, ok: s.ok, done: s.done, rok: s.rok, rdone: s.rdone, bok: s.bok, bdone: s.bdone } }).sort((a, b) => b.pts - a.pts || b.ok - a.ok)) });
 const weekAwards = rid => keep('a' + rid, () => calcAwards(rid)), stats = id => keep('s' + id, () => calcStats(id));
 // aynı puan + aynı doğru sayısı = aynı sıra; sonraki sıra atlanır (1, 1, 3)
 function rankIt(rows) { rows.forEach((x, i) => { const p = rows[i - 1]; x.rk = p && p.pts === x.pts && p.ok === x.ok ? p.rk : i + 1 }); return rows }
