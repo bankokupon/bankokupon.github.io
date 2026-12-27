@@ -403,9 +403,10 @@
             "İY2&Ü1.5": 8.48,
             "İY2&A1.5": 4.98
           },
-          "res": null,
-          "score": "",
-          "bbb": true
+          "res": "1",
+          "score": "2-0",
+          "bbb": true,
+          "ht": "2-0"
         },
         {
           "id": "m02",
@@ -526,8 +527,9 @@
             "İY2&Ü1.5": 15.05,
             "İY2&A1.5": 6.21
           },
-          "res": null,
-          "score": ""
+          "res": "2",
+          "score": "0-2",
+          "ht": "0-1"
         },
         {
           "id": "m03",
@@ -648,8 +650,9 @@
             "İY2&Ü1.5": 5.65,
             "İY2&A1.5": 4.14
           },
-          "res": null,
-          "score": ""
+          "res": "2",
+          "score": "0-4",
+          "ht": "0-1"
         },
         {
           "id": "m04",
@@ -770,8 +773,9 @@
             "İY2&Ü1.5": 4.31,
             "İY2&A1.5": 4.06
           },
-          "res": null,
-          "score": ""
+          "res": "X",
+          "score": "0-0",
+          "ht": "0-0"
         },
         {
           "id": "m05",
@@ -892,8 +896,9 @@
             "İY2&Ü1.5": 9.02,
             "İY2&A1.5": 5.25
           },
-          "res": null,
-          "score": ""
+          "res": "1",
+          "score": "1-0",
+          "ht": "1-0"
         },
         {
           "id": "m06",
@@ -1014,8 +1019,9 @@
             "İY2&Ü1.5": 3.73,
             "İY2&A1.5": 3.9
           },
-          "res": null,
-          "score": ""
+          "res": "X",
+          "score": "1-1",
+          "ht": "0-1"
         },
         {
           "id": "m07",
@@ -1136,8 +1142,9 @@
             "İY2&Ü1.5": 4.26,
             "İY2&A1.5": 4.23
           },
-          "res": null,
-          "score": ""
+          "res": "2",
+          "score": "1-2",
+          "ht": "1-2"
         },
         {
           "id": "m08",
@@ -1624,8 +1631,8 @@
             "İY2&Ü1.5": 14.83,
             "İY2&A1.5": 9.21
           },
-          "res": null,
-          "score": "",
+          "res": "X",
+          "score": "2-2",
           "sak": {
             "h": [
               "Joel Ordóñez (sakat)"
@@ -1633,7 +1640,8 @@
             "a": [
               "Nzita (sakat)"
             ]
-          }
+          },
+          "ht": "1-0"
         },
         {
           "id": "m12",
@@ -1754,8 +1762,8 @@
             "İY2&Ü1.5": 4.05,
             "İY2&A1.5": 3.8
           },
-          "res": null,
-          "score": "",
+          "res": "2",
+          "score": "0-3",
           "sak": {
             "h": [
               "Andi Zeqiri (sakat)",
@@ -1766,7 +1774,8 @@
               "Mac Allister (sakat)",
               "Mateo Biondic (sakat)"
             ]
-          }
+          },
+          "ht": "0-0"
         },
         {
           "id": "m13",
@@ -2020,7 +2029,18 @@
             "İY2&A1.5": 3.84
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Raphael Guzzo (şüpheli)",
+              "Ibrahim Alani (şüpheli)"
+            ],
+            "a": [
+              "Jonas Wind (sakat)",
+              "Sikou Niakaté (sakat)",
+              "Gustaf Lagerbielke (sakat)"
+            ]
+          }
         },
         {
           "id": "m15",
@@ -2142,7 +2162,16 @@
             "İY2&A1.5": 19.77
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Santiago Giménez (sakat)",
+              "Vasco Sousa (şüpheli)"
+            ],
+            "a": [
+              "Léo Santos (sakat)"
+            ]
+          }
         }
       ],
       "xcalc": true
