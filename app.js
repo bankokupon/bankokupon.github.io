@@ -849,7 +849,7 @@ function applyTab() {
   $('#welcome').hidden = !w; $('#main').hidden = w; $('#tabs').hidden = w;
   $('#vidc').hidden = !Object.keys(VIDEOS).length || !(w || tab === 'kupon');
   if (tab === 'yonetim' && !owner) tab = 'kupon';
-  $$('[data-p]').forEach(s => { s.hidden = s.dataset.p !== tab });
+  $$('section[data-p]').forEach(s => { s.hidden = s.dataset.p !== tab });
   $$('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
   applySlip(); if (tab === 'kupon' && !w) syncDays();
 }
