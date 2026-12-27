@@ -234,7 +234,7 @@ const SAHNE = {
         g.globalAlpha = gir; g.translate((gir - 1) * 200, 0); dolu(96, yy, W - 166, h, h / 2, 'rgba(2,14,9,.6)'); const q = g.createLinearGradient(96, 0, 96 + w, 0); q.addColorStop(0, on ? '#c98f10' : '#0d5e39'); q.addColorStop(1, on ? SARI : '#22b06b'); dolu(96, yy, w + h, h, h / 2, q);
         yuvar(id, 96 + h / 2, yy + h / 2, h / 2 + 3, { cizgi: on ? '#fff' : '#0b2a1b', kalin: 5 }); yazi(Z.kisi[id].ad, 96 + h + 20, yy + h * .66, F.b(h * .5), on ? '#1a1400' : '#fff', { en: Math.max(230, w - 30) });
         yazi(say(p), W - 98, yy + h * .67, F.b(h * .52), on ? SARI : INK, { al: 'right' });
-        const art = basladi && A[i].art[id]; if (art && !bitti) { const z = kis(ic / .85); g.globalAlpha = Math.sin(kis(z * 1.15) * Math.PI) ** .5 || 0; const tx = Math.min(W - 330, 96 + w + h + 14); dolu(tx, yy + h * .2 - z * 10, 128, h * .6, 10, YSL); ort('+' + say(art), tx + 64, yy + h * .65 - z * 10, F.b(h * .42), '#04140c') }
+        const art = basladi && A[i].art[id]; if (art && !bitti) { const z = kis(ic / .85); g.globalAlpha = Math.sin(kis(z * 1.15) * Math.PI) ** .5 || 0; const tx = Math.min(W - 372, 96 + w + h + 14); dolu(tx, yy + h * .2 - z * 10, 128, h * .6, 10, YSL); ort('+' + say(art), tx + 64, yy + h * .65 - z * 10, F.b(h * .42), '#04140c') }
       });
     }
   },
