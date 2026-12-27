@@ -178,20 +178,21 @@ const hasJ = (m, p) => !!p && p[JK] === m.id, pp = (m, p) => pv(m, p?.[m.id], ha
 // Baraj, 8'e ulaşmak artık imkânsız olunca (ya da hafta bitince) uygulanır; o zamana kadar puan geçici görünür.
 const BARAJ = 8, barOf = r => +r?.baraj || BARAJ; // haftaya özel baraj: rounds.json'da "baraj" alanı
 // PUAN BARAJI: doğru sayısına ek olarak normal maçlardan (🔥 ve joker dahil, bonus hariç) en az 15 puan gerekir.
-// Bütün tahminlerin sonuçlanınca (artık puan gelemeyecekken) uygulanır. Haftaya özel: rounds.json'da "pbaraj" (0 = yok).
+// Bekleyen bütün tahminleri tutsa bile 15'e ulaşamayacağı kesinleşince uygulanır, haftanın bitmesi beklenmez.
+// mx: ulaşabileceği en yüksek puan (kupon kilitlenmeden tahmin değişebildiği için sınırsız sayılır). Haftaya özel: rounds.json'da "pbaraj" (0 = yok).
 const PBARAJ = 15, pbOf = r => r?.pbaraj != null ? +r.pbaraj || 0 : PBARAJ;
 const score = (r, p) => {
-  let reg = 0, bon = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0, rdone = 0, bok = 0, bdone = 0;
+  let reg = 0, bon = 0, pend = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0, rdone = 0, bok = 0, bdone = 0;
   for (const m of r?.matches || []) {
-    if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !mLocked(m, r))) left++ }
+    if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !mLocked(m, r))) { left++; pend += mLocked(m, r) ? pp(m, p) : Infinity } }
     if (!m.res) continue;
-    const h = hit(m, p?.[m.id]); if (p?.[m.id] && h === null) { if (!m.bonus) left++; continue } // ilk yarı skoru bekleniyor
+    const h = hit(m, p?.[m.id]); if (p?.[m.id] && h === null) { if (!m.bonus) { left++; pend += pp(m, p) } continue } // ilk yarı skoru bekleniyor
     done++; if (m.bonus) bdone++; else rdone++;
     if (h) { ok++; if (m.bonus) { bok++; bon += pp(m, p) } else { rok++; reg += pp(m, p) } }
   }
-  const bar = barOf(r), pb = pbOf(r), rp = Math.round(reg * 100) / 100;
-  const bd = cnt >= bar && rok + left < bar, bp = cnt >= bar && pb > 0 && left === 0 && rp < pb, burned = bd || bp;
-  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, rdone, bok, bdone, bon: Math.round(bon * 100) / 100, rp, pb, bd, bp, burned, safe: rok >= bar && rp >= pb, lost: burned ? rp : 0 };
+  const bar = barOf(r), pb = pbOf(r), rp = Math.round(reg * 100) / 100, mx = Math.round((reg + pend) * 100) / 100;
+  const bd = cnt >= bar && rok + left < bar, bp = cnt >= bar && pb > 0 && mx < pb, burned = bd || bp;
+  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, rdone, bok, bdone, bon: Math.round(bon * 100) / 100, rp, mx, left, pb, bd, bp, burned, safe: rok >= bar && rp >= pb, lost: burned ? rp : 0 };
 };
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
@@ -416,7 +417,7 @@ function bxdCard(r) {
 function barHtml(r, sc) {
   const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
   const pb = pbOf(r), pbt = pb ? ` + ${pb} puan` : '';
-  const st = !sc ? '' : sc.burned ? `<span class="bs no">Baraj altında kaldın${sc.bd ? '' : `, ${num(sc.rp)} puanla ${pb} puana ulaşamadın`}${sc.lost ? `, ${num(sc.lost)} puan yandı` : ''}</span>` : sc.safe ? `<span class="bs ok">Barajı geçtin, ${sc.rok} doğru${pb ? `, ${num(sc.rp)} puan` : ''}</span>` : sc.done ? `<span class="bs">Şu an ${sc.rok}/${b} doğru${pb ? `, ${num(sc.rp)}/${pb} puan` : ''}</span>` : '';
+  const st = !sc ? '' : sc.burned ? `<span class="bs no">Baraj altında kaldın${sc.bd ? '' : sc.left ? `, kalan tahminlerin tutsa da en fazla ${num(sc.mx)} puan oluyor` : `, ${num(sc.rp)} puanla ${pb} puana ulaşamadın`}${sc.lost ? `, ${num(sc.lost)} puan yandı` : ''}</span>` : sc.safe ? `<span class="bs ok">Barajı geçtin, ${sc.rok} doğru${pb ? `, ${num(sc.rp)} puan` : ''}</span>` : sc.done ? `<span class="bs">Şu an ${sc.rok}/${b} doğru${pb ? `, ${num(sc.rp)}/${pb} puan` : ''}</span>` : '';
   return `<div class="brs"><b class="bn2">${b}</b><div><strong>${r === rounds[curId()] ? 'Bu haftanın' : 'Haftanın'} barajı ${b} doğru${pbt}</strong><p>${n} maçta en az ${b} doğru${pb ? ` ve bu maçlardan en az ${pb} puan` : ''} yapamayan 0 puan alır, futbol cahili olur.</p>${st}</div></div>`;
 }
 function renderKupon() {
@@ -810,7 +811,7 @@ function weekHistory(id, self) {
   const sc = score(r, pk), rk = weekRank(rid, id), aw = weekAwards(rid)[id];
   const lost = ms.filter(m => hit(m, pk[m.id]) === false).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
   const chips = `<div class="wkc" role="tablist">${ids.map(x => `<button type="button" data-pw="${esc(x)}" aria-pressed="${x === rid}">${esc(rounds[x].title || x)}<small>${esc(rounds[x].label || '')}</small></button>`).join('')}</div>`;
-  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.bd ? `${sc.rok}/${barOf(r)} doğru` : `${num(sc.rp)}/${sc.pb} puan`})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.rok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
+  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.bd ? `${sc.rok}/${barOf(r)} doğru` : `${sc.left ? 'en fazla ' : ''}${num(sc.mx)}/${sc.pb} puan`})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.rok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
   let vs = '';
   if (h2h) {
     const me = score(r, my), oth = sc.pts, mp = me.pts;
