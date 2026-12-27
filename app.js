@@ -829,14 +829,27 @@ function weekHistory(id, self) {
   return chips + vs + sum + `<div class="hist">${head}${rows || '<p class="mut" style="padding:14px;margin:0">Maç yok.</p>'}</div>` + bonus + (!self ? '<p class="mut fine2">Arkadaşının tahminleri kupon kilitlenince (haftanın ilk maçı başlayınca) görünür; o zamana kadar 🔒 çıkar.</p>' : '');
 }
 
-// HAFTANIN VİDEOSU: video/ klasöründeki dosya; en yeni haftanınki en üstte kart olarak, hepsi Haftalar sekmesinde durur
-const VIDEOS = { 'h2026-12-18': { src: 'video/hafta-1.mp4', img: 'video/hafta-1.jpg', kapak: 'video/hafta-1-kapak.jpg', t: '1. hafta özeti yayında ⚽️', d: 'Kürsüde kim var, baraj altında kim kaldı?' } };
+// HAFTANIN VİDEOSU: listesi data/videos.json'da; hafta bitince GitHub otomasyonu (tools/video) üretip ekler.
+// En yeni haftanınki en üstte kart olarak, hepsi Haftalar sekmesinde durur.
+let VIDEOS = {}, vidKey = '';
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
-{ const id = Object.keys(VIDEOS).sort().pop(), v = VIDEOS[id]; if (v) $('#vidc').innerHTML = `<button type="button" class="vdc" data-vid="${id}"><img src="${v.kapak || v.img}" alt=""><span class="vdh"><b>${v.t}</b><span>${v.d}</span></span><span class="vdp">${PLAY}1 dakikada izle</span></button>` }
+const vUrl = (v, k) => v[k] ? v[k] + (v.v ? '?v=' + encodeURIComponent(v.v) : '') : '';
+const vSure = s => !s ? 'İzle' : Math.abs(s - 60) <= 5 ? '1 dakikada izle' : `İzle · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function renderVid() {
+  const id = Object.keys(VIDEOS).sort().pop(), v = VIDEOS[id]; if (!v) { $('#vidc').innerHTML = ''; return }
+  $('#vidc').innerHTML = `<button type="button" class="vdc" data-vid="${esc(id)}"><img src="${esc(vUrl(v, 'kapak') || vUrl(v, 'img'))}" alt=""><span class="vdh"><b>${esc(v.t)}</b><span>${esc(v.d)}</span></span><span class="vdp">${PLAY}${vSure(+v.sn)}</span></button>`;
+}
+async function loadVideos() {
+  try {
+    const r = await fetch('data/videos.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(), k = JSON.stringify(j); if (k === vidKey) return;
+    vidKey = k; VIDEOS = j; renderVid(); render();
+  } catch { }
+}
 let vdBack = null;
 function openVid(id) {
   const v = VIDEOS[id], el = $('#vdv'); if (!v) return;
-  vdBack = document.activeElement; el.poster = v.img; el.src = v.src;
+  vdBack = document.activeElement; el.poster = vUrl(v, 'img'); el.src = vUrl(v, 'src');
   $('#vdm').hidden = false; document.body.classList.add('noscroll'); $('#vdm .vdx').focus();
   el.play()?.catch(() => { }); // otomatik başlamazsa oynat düğmesi zaten görünür
 }
@@ -1344,7 +1357,7 @@ function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {};
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
   render();
-  loadRounds().then(pollLive); loadForm(); loadAvs(); setInterval(loadForm, 30 * 60000); setInterval(loadRounds, 120000); let lkSeen = ''; setInterval(() => { kpSync(); const r = rounds[view], k = r ? `${view}:${wkLocked(r)}:${Date.now() >= bonusAt(r)}` : ''; if (k !== lkSeen) { lkSeen = k; render() } }, 15000); setInterval(pollLive, 45000);
+  loadRounds().then(pollLive); loadVideos(); setInterval(loadVideos, 5 * 60000); loadForm(); loadAvs(); setInterval(loadForm, 30 * 60000); setInterval(loadRounds, 120000); let lkSeen = ''; setInterval(() => { kpSync(); const r = rounds[view], k = r ? `${view}:${wkLocked(r)}:${Date.now() >= bonusAt(r)}` : ''; if (k !== lkSeen) { lkSeen = k; render() } }, 15000); setInterval(pollLive, 45000);
   if (!firebaseConfig) { authState = 'out'; render(); return }
   try {
     const [app, a, f] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);

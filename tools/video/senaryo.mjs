@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/* Banko haftalık video, 2. adım: hafta verisinden senaryo.
+   node senaryo.mjs <veri.json> <senaryo.json>
+   Puanlar app.js'in kendi hesabıyla çıkar (ilgili bölümler dosyadan okunur); böylece video siteyle hep aynı sonucu söyler. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..', '..');
+
+export function engine(v) {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error(`app.js değişmiş, bulunamadı: ${i < 0 ? a : b}`); return src.slice(i, j) };
+  const code = [
+    cut('const esc = ', 'const COIN = '), cut('const fmtP = ', 'const AUTHERR = '),
+    cut('let base = {}, current', 'const got = '), 'let mine = {};',
+    cut('let memo = ', 'let toastT;'), cut('function merge() {', 'const curId = '),
+    cut('const JK = ', 'const AVS = '), "const AVS = Array.from({ length: 15 }, (_, i) => 'a' + String(i + 1).padStart(2, '0'));",
+    cut('const autoAv = ', 'const avatar = '),
+    cut('const needHT = ', '/* ---------- rozetler'), cut('let legacy = {}, kpU', 'const KP = '), cut('const isBon = ', 'function syncMine('),
+    `const kitColor = t => t && t !== 'Diğer' ? kitOf(t).a : '';
+     base = V.rounds; cfg = V.cfg || {}; rawPl = V.players;
+     hidNicks = V.hidden?.nicks || []; hidUids = V.hidden?.uids || []; hidKeep = V.hidden?.keep || []; hidBefore = Date.parse(V.hidden?.before || '') || 0;
+     applyHidden(); merge(); legacy = V.picks || {}; kpU = V.kpU || {}; kpB = V.kpB || {}; mergePicks();
+     return { rounds, players, pickOf, hit, pp, hasJ, score, weekRows, weekAwards, weekDone, cahil, cahils, stats, rankIt, nick, avOf, col, kitColor, kit, lga, optName, OPTS, barOf, pbOf, kot, num, prizeNum };`
+  ].join('\n').replace('const waitHT = (r, m) => ', 'const waitHT = (r, m) => !V.zorla && ');
+  return new Function('V', 'uid', 'withLive', code)(v, null, m => m);
+}
+
+/* ---------- Türkçe okunuş ---------- */
+const BIR = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], ON = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+export const oku = n => { n = Math.trunc(n); if (!n) return 'sıfır'; const p = []; const b = Math.floor(n / 1000), y = Math.floor(n % 1000 / 100); if (b) p.push(b > 1 ? oku(b) : '', 'bin'); if (y) p.push(y > 1 ? BIR[y] : '', 'yüz'); p.push(ON[Math.floor(n % 100 / 10)], BIR[n % 10]); return p.filter(Boolean).join(' ') };
+const SIRA = ['', 'birinci', 'ikinci', 'üçüncü', 'dördüncü', 'beşinci', 'altıncı', 'yedinci', 'sekizinci', 'dokuzuncu'], ONS = ['', 'onuncu', 'yirminci', 'otuzuncu', 'kırkıncı', 'ellinci'];
+export const sira = n => n % 10 ? [ON[Math.floor(n / 10)], SIRA[n % 10]].filter(Boolean).join(' ') : ONS[n / 10] || String(n);
+export const okuPuan = p => { const t = Math.floor(p + 1e-9), f = Math.round((p - t) * 100); return f < 5 ? oku(t) : f > 95 ? oku(t + 1) : f >= 45 && f <= 55 ? (t ? oku(t) + ' buçuk' : 'yarım') : t ? oku(t) + ' küsur' : 'bir puandan az' };
+export const okuOran = o => { const t = Math.floor(o + 1e-9), f = Math.round((o - t) * 100); return oku(t) + (f ? (f < 10 ? ' sıfır ' : ' ') + oku(f) : '') };
+const buyuk = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+
+// yabancı takımların Türkçe okunuşu (yalnız ses için; ekranda asıl ad yazar)
+const OKUNUS = { 'Manchester United': 'Mançester Yunaytıd', 'Manchester City': 'Mançester Siti', 'Newcastle': 'Nivkasıl', 'Chelsea': 'Çelsi', 'Arsenal': 'Arsınıl', 'Liverpool': 'Livırpul', 'Tottenham': 'Totınım', 'Brighton': 'Braytın', 'Bournemouth': 'Bornmut', 'Crystal Palace': 'Kristıl Palas', 'Nottingham Forest': 'Notingım Forest', 'Leeds United': 'Liyds Yunaytıd', 'Hull City': 'Hal Siti', 'Coventry City': 'Kovıntri Siti', 'Ipswich Town': 'İpsviç Tavn', 'Sunderland': 'Sandırlınd', 'Everton': 'Evırtın', 'Fulham': 'Fulım', 'Brentford': 'Brentfırd', 'West Ham': 'Vest Hem', 'Wolverhampton': 'Vulvırhemptın', 'Juventus': 'Yuventus', 'Barcelona': 'Barselona', 'Celta Vigo': 'Selta Vigo', 'Real Sociedad': 'Real Sosyedad', 'Sevilla': 'Seviya', 'Villarreal': 'Viyareal', 'Lecce': 'Leçe', 'RB Leipzig': 'Laypzig', 'Leverkusen': 'Leverkuzen', 'Bayer Leverkusen': 'Bayer Leverkuzen', 'Werder Bremen': 'Verder Bremen', 'Wolfsburg': 'Volfsburg', 'Stuttgart': 'Ştutgart', 'PSG': 'Pe Se Je', 'Lyon': 'Liyon', 'Club Brugge': 'Klub Brüj', 'Charleroi': 'Şarlerua', 'Standard Liège': 'Standar Liyej', 'Union Saint-Gilloise': 'Ünyon Sen Jiluaz', 'Antwerp': 'Antverp', 'Atlético Madrid': 'Atletiko Madrid', 'Nacional': 'Nasyonal', 'Marítimo': 'Maritimo' };
+const tk = t => OKUNUS[t] ? `{${t}|${OKUNUS[t]}}` : t;
+const sk = s => { const [a, b] = String(s).split('-').map(Number); return `{${a}-${b}|${a === b ? `${oku(a)} ${oku(b)}` : `${oku(a)} ${oku(b)}`}}` };
+
+const okuSecim = (v, ad) => {
+  const R = { '1': 'ev sahibi kazanır', 'X': 'beraberlik', '2': 'deplasman kazanır' };
+  if (R[v]) return R[v];
+  return ad.replace(/^([12X]) & /, (_, r) => ({ '1': 'ev sahibi ve ', 'X': 'beraberlik ve ', '2': 'deplasman ve ' })[r]).replace(/^İY ([12X])\b/, (_, r) => 'ilk yarı ' + ({ '1': 'ev sahibi', 'X': 'beraberlik', '2': 'deplasman' })[r])
+    .replace(/^İY\/MS ([12X])\/([12X])/, (_, a, b) => `ilk yarı ${({ '1': 'ev', 'X': 'beraberlik', '2': 'deplasman' })[a]}, maç sonu ${({ '1': 'ev', 'X': 'beraberlik', '2': 'deplasman' })[b]}`)
+    .replace(/\bİY\b/g, 'ilk yarı').replace(/\b2Y\b/g, 'ikinci yarı').replace(/KG /g, 'karşılıklı gol ').replace(/&/g, 've').replace(/\bDep\b/g, 'deplasman').replace(/H\((\d):(\d)\) ?/, 'handikaplı ')
+    .replace(/(\d+),5/g, (_, d) => +d ? oku(+d) + ' buçuk' : 'sıfır buçuk').replace(/(\d+)-(\d+)/g, (_, a, b) => `${oku(+a)} ${oku(+b)}`).replace(/\d+/g, d => oku(+d)).replace(/[+()]/g, ' ').replace(/\bX\b/g, 'beraberlik');
+};
+
+export function senaryo(v) {
+  const E = engine(v), rid = v.rid, r = E.rounds[rid];
+  if (!r) throw new Error('hafta yok: ' + rid);
+  if (!E.weekDone(r)) throw new Error('hafta bitmemiş: ' + rid);
+  const ids = Object.keys(E.rounds).sort(), N = ids.indexOf(rid) + 1;
+  const sec = (l, k = 0) => l[(N - 1 + k) % l.length]; // haftadan haftaya sıradaki söz
+  const adlar = Object.fromEntries(Object.entries(v.adlar || {}).map(([k, x]) => [k.trim().toLocaleLowerCase('tr'), x]));
+  const temiz = s => s.replace(/[_=.\-|/\\]+/g, ' ').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'gizemli oyuncu';
+  const ad = id => adlar[E.nick(id).trim().toLocaleLowerCase('tr')] || buyuk(temiz(E.nick(id)));
+  const adlarS = l => { const a = l.map(ad); return a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a.at(-1) : a[0] || '' };
+  const B = (t, o) => ({ kim: 'banu', t, ...o }), K = (t, o) => ({ kim: 'koray', t, ...o });
+  const sy = n => `{${n}|${oku(n)}}`, pu = p => `{${E.num(p)}|${okuPuan(p)}}`;
+
+  const ms = r.matches.slice().sort((a, b) => E.kot(a) - E.kot(b)), reg = ms.filter(m => m.res && !m.bonus);
+  const rows = E.weekRows(rid).filter(x => Object.keys(E.pickOf(x.id, rid)).length), oyn = rows.map(x => x.id);
+  if (oyn.length < 2) throw new Error('bu hafta video için yeterli oyuncu yok');
+  const S = [], ekle = (tip, veri, soz, o) => S.push({ tip, veri, soz: soz.filter(Boolean), ...o });
+  const mac = m => ({ ev: m.home, dep: m.away, skor: m.score, evK: E.kit(m.home), depK: E.kit(m.away), lig: m.lg, renk: E.lga(m.lg)[1] });
+  const yanan = oyn.filter(id => E.cahil(rid, id));
+
+  // 1) açılış
+  ekle('acilis', { baslik: r.title, etiket: r.label, n: oyn.length, mac: ms.filter(m => m.res).length }, [
+    B(sec(["Selam gençler, Banko Stüdyo'ya hoş geldiniz!", 'Banko Stüdyo açıldı, yerinizi alın!', 'İyi akşamlar gençler, burası Banko Stüdyo!', 'Kuponları hazırlayın, Banko Stüdyo başlıyor!'])),
+    B(`{${N}.|${buyuk(sira(N))}} hafta bitti, ${sy(oyn.length)} kişi kapıştı.`),
+    yanan.length ? K(sec([`${buyuk(sy(yanan.length))} kişi baraja çakıldı. İsimler birazdan!`, `${buyuk(sy(yanan.length))} kişi barajda boğuldu. Kim olduklarını söyleyeceğim!`, `Baraj ${sy(yanan.length)} kurban aldı. Kaçış yok, hepsini açıklıyoruz!`]), { yakin: 1, yuz: 'sinsi' })
+      : K(sec(['Barajda kalan yok. Gözlerime inanamıyorum!', 'Herkes barajı geçmiş. Bu grup futboldan anlıyor galiba!']), { yakin: 1, yuz: 'saskin' })]);
+
+  // 2) haftanın yıkımı: en az kişinin bildiği maçlar
+  const zor = reg.map(m => { const t = oyn.filter(id => E.pickOf(id, rid)[m.id]); const b = t.filter(id => E.hit(m, E.pickOf(id, rid)[m.id])); return { m, n: t.length, k: b.length, kim: b } }).filter(x => x.n >= 3).sort((a, b) => a.k / a.n - b.k / b.n || (+b.m.o[b.m.res] || 0) - (+a.m.o[a.m.res] || 0));
+  if (zor.length && zor[0].k / zor[0].n <= .5) {
+    const z = zor[0];
+    ekle('yikim', { ana: { ...mac(z.m), k: z.k, n: z.n }, diger: zor.slice(1, 3).filter(x => x.k / x.n <= .5).map(x => ({ ...mac(x.m), k: x.k, n: x.n })) }, [
+      B(`${sec(['Haftanın yıkımı bu maç', 'Kuponları yakan maç belli', 'En çok can yakan maç'])}: ${tk(z.m.home)}, ${tk(z.m.away)}. Skor ${sk(z.m.score)}.`),
+      z.k ? K(`${buyuk(sy(z.n))} kişiden sadece ${z.k === 1 ? '{1|bir}' : sy(z.k)} kişi bildi. ${sec(['Gerisi çöp!', 'Kalanlar sınıfta kaldı!', 'Kuponlar yırtıldı!'])}`, { yuz: 'kizgin' })
+        : K(`${buyuk(sy(z.n))} kişi tahmin yaptı, bilen yok! ${sec(['Topluca battınız!', 'Hep birlikte uçurumdan atladınız!', 'Bu kadar uyum koroda olur!'])}`, { yuz: 'saskin' })]);
+  }
+
+  // 3) puan yarışı: maç maç toplam (baraj uygulanmadan); son iki maç kürsüye saklanır
+  const oynanan = ms.filter(m => m.res), son = Math.min(2, Math.max(0, oynanan.length - 4)), top = Object.fromEntries(oyn.map(id => [id, 0])), adim = [], lider = [];
+  for (const m of oynanan.slice(0, oynanan.length - son)) {
+    const art = {}; for (const id of oyn) { const p = E.pickOf(id, rid); if (E.hit(m, p[m.id])) { art[id] = E.pp(m, p); top[id] = Math.round((top[id] + art[id]) * 100) / 100 } }
+    adim.push({ ...mac(m), bonus: !!m.bonus, art, top: { ...top } });
+    const mx = Math.max(...Object.values(top)), l = oyn.filter(id => top[id] === mx); if (mx > 0) lider.push(lider.length && l.includes(lider.at(-1)) ? lider.at(-1) : l[0]);
+  }
+  const deg = lider.filter((x, i) => i && x !== lider[i - 1]).length, on = lider.at(-1);
+  if (adim.length >= 3 && on) ekle('yaris', { adim, son }, [
+    B(sec(['Şimdi puan yarışını baştan izleyelim!', 'Gelin bütün haftayı baştan saralım!', 'Haftanın yarışı başlıyor, gözünüzü ayırmayın!'])),
+    K(deg >= 4 ? `Zirve tam ${sy(deg)} kez el değiştirdi. ${sec(['Buna kalp dayanmaz!', 'Dizi gibi hafta!'])}` : deg ? `Zirve ${deg === 1 ? 'bir' : sy(deg)} kez el değiştirdi. ${sec(['Kimse rahat uyuyamadı!', 'Ortalık karıştı!'])}` : `${ad(on)} öne geçti, bir daha arkasına bakmadı!`),
+    B(`${son ? `Son ${sy(son)} maça ${ad(on)} önde girdi.` : `${ad(on)} zirvede bitirdi.`} ${sec(['Peki kürsüde kim var? Az sonra!', 'Ama hesap daha kapanmadı!'])}`)], { enAz: 1.6 + adim.length * .72 });
+
+  // 4) haftanın tahmini: tutan en yüksek oran
+  let sp = null;
+  for (const id of oyn) { const p = E.pickOf(id, rid); for (const m of ms) if (E.hit(m, p[m.id])) { const o = +m.o[p[m.id]] || 0; if (!sp || o > sp.o) sp = { o, m, v: p[m.id], kim: [id] }; else if (o === sp.o && sp.m.id === m.id && sp.v === p[m.id]) sp.kim.push(id) } }
+  if (sp && sp.o >= 2) {
+    const adS = E.optName(sp.v), kucuk = /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]/.test(adS) ? adS.charAt(0).toLocaleLowerCase('tr') + adS.slice(1) : adS, tekil = sp.kim.length === 1;
+    ekle('tahmin', { ...mac(sp.m), oran: sp.o, secim: { '1': 'Ev sahibi kazanır', 'X': 'Beraberlik', '2': 'Deplasman kazanır' }[sp.v] || adS, kim: sp.kim }, [
+      B(`${sec(['Haftanın tahmini', 'Haftanın bombası', 'Günün değil, haftanın kahini'])}: ${sp.kim.length <= 3 ? adlarS(sp.kim) : sy(sp.kim.length) + ' kişi birden'}!`),
+      K(`${tk(sp.m.home)}, ${tk(sp.m.away)} maçına {${E.OPTS.includes(sp.v) ? { '1': 'ev sahibi', 'X': 'beraberlik', '2': 'deplasman' }[sp.v] : kucuk}|${E.OPTS.includes(sp.v) ? { '1': 'ev sahibi', 'X': 'beraberlik', '2': 'deplasman' }[sp.v] : okuSecim(sp.v, adS)}} ${tekil ? 'dedi' : 'dediler'}, {${E.num(sp.o)}|${okuOran(sp.o)}} oranı ${tekil ? 'kaptı' : 'kaptılar'}! ${sec(tekil ? ['Falcı mısın mübarek?', 'Bize de söyleseydin ya!', 'Bu nasıl göz böyle?'] : ['Aynı kahveden mi bakıyorsunuz?', 'Bize de söyleseydiniz ya!'])}`, { yuz: 'saskin' })]);
+  }
+
+  // 5) bu boku ben bilirim
+  const bb = ms.find(m => m.bbb && m.res);
+  if (bb) {
+    const kim = oyn.filter(id => E.hit(bb, E.pickOf(id, rid)[bb.id]));
+    ekle('bbb', { ...mac(bb), kim }, [
+      B(`Sıra bu boku ben bilirim maçında: ${tk(bb.home)}, ${tk(bb.away)}.`),
+      kim.length ? K(`${kim.length <= 3 ? adlarS(kim) : `Tam ${sy(kim.length)} kişi`} bildi, puanı bir buçukla çarptı! ${kim.length > 1 ? 'Bu boku biliyorlarmış.' : 'Bu boku gerçekten biliyormuş.'}`)
+        : K('Kimse bilemedi! Demek ki o boku bilen yokmuş.', { yuz: 'sinsi' })]);
+  }
+
+  // 6) futbol cahilleri
+  if (yanan.length) {
+    const L = yanan.map(id => ({ id, s: E.score(r, E.pickOf(id, rid)) })).sort((a, b) => a.s.rok - b.s.rok || a.s.rp - b.s.rp), goster = L.slice(0, 4), an = L.slice(0, L.length > 3 ? 2 : 3);
+    const LAF = ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha çok tuttururdun!', 'Bu kuponu gözün kapalı mı yaptın?', 'Kuponu kediye mi doldurttun?', 'Bir dahakine tersini oyna!', 'O kuponu çerçeveletip as!', 'Falcıya gitsen daha iyiydi!'];
+    ekle('cahil', { kim: goster.map(x => ({ id: x.id, dogru: x.s.rok, toplam: x.s.rdone, puan: x.s.pts, yanan: x.s.lost })), fazla: L.length - goster.length }, [
+      B(sec(['Şimdi gelelim haftanın futbol cahillerine!', 'Ve utanç köşesi: haftanın futbol cahilleri!', 'Palyaço burunlarını hazırlayın, futbol cahilleri geliyor!'])),
+      ...an.map((x, i) => K(`${ad(x.id)}! ${x.s.bd ? `${buyuk(sy(x.s.rdone))} maçta ${sy(x.s.rok)} doğru.` : `${buyuk(sy(x.s.rok))} doğru var ama puan yetmedi.`} ${sec(LAF, i * 3)}`, { odak: x.id, yuz: ['kizgin', 'sinsi', 'saskin'][i] })),
+      L.length > an.length ? K(`${adlarS(L.slice(an.length, an.length + 3).map(x => x.id))}${L.length > an.length + 3 ? ' ve diğerleri' : ''}, siz de kaçamazsınız!`, { odak: '*' }) : null], { karanlik: 1 });
+  }
+
+  // 7) kürsü
+  const kr = rows.filter(x => x.pts > 0 && x.rk <= 3).slice(0, 4), g = n => kr.filter(x => x.rk === n);
+  const odul = E.weekAwards(rid);
+  if (kr.length) {
+    const soz = [], bir = g(1), iki = g(2), uc = g(3), T = l => adlarS(l.map(x => x.id));
+    if (uc.length) soz.push(B(`Ve kürsü! ${uc.length > 1 ? 'Üçüncülüğü paylaşanlar' : 'Üçüncü sırada'} ${T(uc)}, ${pu(uc[0].pts)} puan.`, { ac: 3 }));
+    if (iki.length) { const f = Math.round((bir[0].pts - iki[0].pts) * 100) / 100; soz.push(K(`İkinci ${T(iki)}, ${pu(iki[0].pts)} puan. ${f < 3 ? 'Zirveyi kıl payı kaçırdı!' : 'Eli boş dönmüyor!'}`, { ac: 2 })) }
+    soz.push(B('Ve haftanın birincisi...', { trampet: 1 }));
+    soz.push(B(`${T(bir)}! ${bir[0].rok ? `${buyuk(sy(bir[0].rok))} doğru, ` : ''}${pu(bir[0].pts)} puan!`, { ac: 1 }));
+    soz.push(K(sec(bir.length > 1 ? ['Zirveyi paylaştılar, kavga yok!', 'İki kaptan, tek gemi!'] : ['Abi sen bu maçları önceden mi izledin?', 'Heykelini dikin, ben parasını veririm!', 'Diğerleri not alsın, ders bedava!', 'Bu haftanın hocası belli oldu!']), { yuz: 'saskin' }));
+    ekle('kursu', { kim: kr.map(x => ({ id: x.id, rk: x.rk, puan: x.pts, dogru: x.rok, toplam: x.rdone, odul: odul[x.id]?.prize || 0 })) }, soz);
+  }
+
+  // 8) genel sıralama (ikinci haftadan itibaren)
+  if (N > 1) {
+    const st = Object.keys(E.players).map(id => { const s = E.stats(id), w = s.per.find(x => x.rid === rid) || { pts: 0, bonus: 0 }; return { id, pts: s.pts, once: Math.round((s.pts - w.pts - w.bonus) * 100) / 100, wk: s.weeks } }).filter(x => x.wk);
+    const sr = (l, k) => { const o = l.slice().sort((a, b) => b[k] - a[k]), m = {}; o.forEach((x, i) => { m[x.id] = i && o[i - 1][k] === x[k] ? m[o[i - 1].id] : i + 1 }); return m };
+    const simdi = sr(st, 'pts'), once = sr(st, 'once'), t = st.sort((a, b) => b.pts - a.pts).slice(0, 6).map(x => ({ id: x.id, puan: x.pts, rk: simdi[x.id], fark: once[x.id] - simdi[x.id] }));
+    if (t.length >= 2) {
+      const f = Math.round((t[0].puan - t[1].puan) * 100) / 100, zip = t.filter(x => x.fark >= 2).sort((a, b) => b.fark - a.fark)[0], yeni = t[0].fark > 0;
+      ekle('genel', { tablo: t }, [
+        B(`Genel sıralamada zirve ${yeni ? 'el değiştirdi, yeni lider' : 'değişmedi, lider yine'} ${ad(t[0].id)}.`),
+        K(zip && zip.id !== t[0].id ? `${ad(zip.id)} ${sy(zip.fark)} basamak birden tırmandı, dikkat edin!` : f < 5 ? `${ad(t[1].id)} ensesinde, aradaki fark ${pu(f)} puan!` : `${ad(t[1].id)} takipte, ama ${pu(f)} puan fark var!`)]);
+    }
+  }
+
+  // 9) kapanış
+  const snr = v.sonraki;
+  ekle('kapanis', { sonraki: snr ? { baslik: snr.title, etiket: snr.label } : null, N }, [
+    B(snr ? `{${N + 1}.|${buyuk(sira(N + 1))}} hafta kuponu açık, ilk maçtan önce doldurun!` : sec(['Yeni hafta çok yakında, gözünüz sitede olsun!', 'Yeni kupon yolda, hazır olun!'])),
+    K(sec(['Şaka bir yana, hepinizi seviyoruz. En çok da birinciyi!', 'Kırılmaca yok gençler, haftaya intikam var!', 'Haftaya görüşürüz, yine çok güleceğiz!', 'Bahane istemem, haftaya herkes kürsüye!']), { yakin: 1, yuz: 'mutlu' })]);
+
+  const kisi = Object.fromEntries([...new Set([...oyn, ...S.flatMap(s => s.tip === 'genel' ? s.veri.tablo.map(x => x.id) : [])])].map(id => [id, { ad: E.nick(id), av: E.avOf(id), kit: E.kitColor(E.players[id]?.team), renk: E.col(id) }]));
+  return { rid, N, baslik: r.title, etiket: r.label, kisi, sahne: S };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const v = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  v.adlar = JSON.parse(fs.readFileSync(path.join(HERE, 'adlar.json'), 'utf8')); delete v.adlar._;
+  const s = senaryo(v); fs.writeFileSync(process.argv[3], JSON.stringify(s));
+  console.log(`senaryo: ${s.sahne.length} sahne, ${s.sahne.reduce((t, x) => t + x.soz.length, 0)} replik`);
+}
