@@ -464,11 +464,11 @@ function renderKupon() {
   const tdy = dayOf(new Date().toISOString());
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res || m.score === 'Ertelendi'), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
-  const sx = $('#brb .bxch')?.scrollLeft || 0;
+  const sx = $$('#list .mkn, #brb .bxch').map(x => [x.closest('[data-mkp]')?.dataset.mkp || '', x.scrollLeft]).filter(x => x[1] > 0);
   $('#brb').innerHTML = nydCard(view) + bxdCard(r) + barHtml(r, isReg() ? sc : null);
   L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
-  if (sx) { const el = $('#brb .bxch'); if (el) el.scrollLeft = sx }
+  for (const [k, x] of sx) { const el = k ? L.querySelector(`[data-mkp="${CSS.escape(k)}"] .mkn`) : $('#brb .bxch'); if (el) el.scrollLeft = x }
   syncDays();
   applySlip();
   renderRemind();
@@ -546,44 +546,52 @@ function row(m, my, locked) {
   return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}${isBx(m) ? ' isbx' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
 
-/* ---------- tüm oranlar paneli ----------
-   bütün marketler tek panelde alt alta durur (sekme ya da ayrı ayrı katlanan kart yok), panel tek dokunuşla açılıp kapanır;
-   market arama, yıldızla en üste sabitlenen favori marketler, alt/üst ve "maç sonucu + ..." marketleri tablo halinde */
+/* ---------- tüm oranlar paneli: büyük bahis sitelerinin maç detay ekranı gibi ----------
+   sekmeler (Popüler, Tümü, Goller, Yarılar, Kombine, Handikap, Skor), market arama, katlanabilen market kartları,
+   yıldızla sabitlenen favori marketler (her sekmede en üstte), alt/üst ve "maç sonucu + ..." marketleri tablo halinde */
 const ouP = (p, ls) => ls.flatMap(l => [`${p}Ü${l}`, `${p}A${l}`]);
 const MKS = [
-  // k: anahtar, t: başlık, v: görünüm (ou: alt/üst tablosu, rx: 1-X-2 satırlı tablo, cs: skor), l: seçenekler, b: düğmedeki kısa ad
-  { k: 'ou', t: 'Alt / üst gol', v: 'ou', l: ouP('', ['2.5', '3.5', '4.5', '5.5']) },
-  { k: 'kg', t: 'Karşılıklı gol', l: KG, b: o => o === 'KGV' ? 'Var' : 'Yok' },
-  { k: 'iy', t: 'İlk yarı sonucu', l: HTO, b: o => o.slice(2) },
-  { k: 'tg', t: 'Toplam gol', l: ['TG0-1', 'TG2-3', 'TG4-5', 'TG6+'] },
-  { k: 'hf', t: 'İlk yarı / maç sonu', l: HF },
-  { k: 'mskg', t: 'Maç sonucu + karşılıklı gol', v: 'rx', l: rx(r => [`${r}&KGV`, `${r}&KGY`]), h: ['KG Var', 'KG Yok'] },
-  { k: 'tc', t: 'Tek / çift', l: ['TEK', 'ÇİFT'] },
-  { k: 'evou', t: 'Ev sahibi gol alt / üst', v: 'ou', l: ouP('EV', ['0.5', '1.5', '2.5']) },
-  { k: 'depou', t: 'Deplasman gol alt / üst', v: 'ou', l: ouP('DEP', ['0.5', '1.5', '2.5']) },
-  { k: 'iyou', t: 'İlk yarı alt / üst', v: 'ou', l: ouP('İY', ['1.5', '2.5']) },
-  { k: 'iykg', t: 'İlk yarı karşılıklı gol', l: ['İYKGV', 'İYKGY'], b: o => o === 'İYKGV' ? 'Var' : 'Yok' },
-  { k: '2y', t: '2. yarı sonucu', l: ['2Y1', '2YX', '2Y2'], b: o => o.slice(2) },
-  { k: '2you', t: '2. yarı alt / üst', v: 'ou', l: ouP('2Y', ['1.5']) },
-  { k: 'cgy', t: 'En çok gol olacak yarı', l: ['ÇGY1', 'ÇGYX', 'ÇGY2'] },
-  { k: 'hyg', t: 'Her iki yarıda da gol', l: ['HYG-E', 'HYG-H'], b: o => o === 'HYG-E' ? 'Evet' : 'Hayır' },
-  { k: 'iyx', t: 'İlk yarı sonucu + ilk yarı alt / üst 1,5', v: 'rx', l: rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]), h: ['Üst 1,5', 'Alt 1,5'] },
-  { k: 'ms25', t: 'Maç sonucu + alt / üst 2,5', v: 'rx', l: rx(r => [`${r}&Ü2.5`, `${r}&A2.5`]), h: ['Üst 2,5', 'Alt 2,5'] },
-  { k: 'ms35', t: 'Maç sonucu + alt / üst 3,5', v: 'rx', n: 'Beraberlik burada yok: berabere biten maçta 3,5 ile 2,5 aynı skorlarda tutar, 2,5 tablosundan seçebilirsin.', l: rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), h: ['Üst 3,5', 'Alt 3,5'] },
-  { k: 'ms45', t: 'Maç sonucu + alt / üst 4,5', v: 'rx', l: rx(r => [`${r}&Ü4.5`, `${r}&A4.5`]), h: ['Üst 4,5', 'Alt 4,5'] },
-  { k: 'h01', t: 'Handikaplı maç sonucu (0:1)', l: ['H0:1/1', 'H0:1/X', 'H0:1/2'], b: o => o.split('/')[1] },
-  { k: 'h10', t: 'Handikaplı maç sonucu (1:0)', l: ['H1:0/1', 'H1:0/X', 'H1:0/2'], b: o => o.split('/')[1] },
-  { k: 'cs', t: 'Skor tahmini', v: 'cs', l: CS },
+  // k: anahtar, t: başlık, c: sekmeler, v: görünüm (ou: alt/üst tablosu, rx: 1-X-2 satırlı tablo, cs: skor), l: seçenekler, b: düğmedeki kısa ad
+  { k: 'ou', t: 'Alt / üst gol', c: 'pop gol', v: 'ou', l: ouP('', ['2.5', '3.5', '4.5', '5.5']) },
+  { k: 'kg', t: 'Karşılıklı gol', c: 'pop gol', l: KG, b: o => o === 'KGV' ? 'Var' : 'Yok' },
+  { k: 'iy', t: 'İlk yarı sonucu', c: 'pop yari', l: HTO, b: o => o.slice(2) },
+  { k: 'tg', t: 'Toplam gol', c: 'pop gol', l: ['TG0-1', 'TG2-3', 'TG4-5', 'TG6+'] },
+  { k: 'hf', t: 'İlk yarı / maç sonu', c: 'pop yari', l: HF },
+  { k: 'mskg', t: 'Maç sonucu + karşılıklı gol', c: 'kmb', v: 'rx', l: rx(r => [`${r}&KGV`, `${r}&KGY`]), h: ['KG Var', 'KG Yok'] },
+  { k: 'tc', t: 'Tek / çift', c: 'gol', l: ['TEK', 'ÇİFT'] },
+  { k: 'evou', t: 'Ev sahibi gol alt / üst', c: 'gol', v: 'ou', l: ouP('EV', ['0.5', '1.5', '2.5']) },
+  { k: 'depou', t: 'Deplasman gol alt / üst', c: 'gol', v: 'ou', l: ouP('DEP', ['0.5', '1.5', '2.5']) },
+  { k: 'iyou', t: 'İlk yarı alt / üst', c: 'yari', v: 'ou', l: ouP('İY', ['1.5', '2.5']) },
+  { k: 'iykg', t: 'İlk yarı karşılıklı gol', c: 'yari', l: ['İYKGV', 'İYKGY'], b: o => o === 'İYKGV' ? 'Var' : 'Yok' },
+  { k: '2y', t: '2. yarı sonucu', c: 'yari', l: ['2Y1', '2YX', '2Y2'], b: o => o.slice(2) },
+  { k: '2you', t: '2. yarı alt / üst', c: 'yari', v: 'ou', l: ouP('2Y', ['1.5']) },
+  { k: 'cgy', t: 'En çok gol olacak yarı', c: 'yari', l: ['ÇGY1', 'ÇGYX', 'ÇGY2'] },
+  { k: 'hyg', t: 'Her iki yarıda da gol', c: 'yari', l: ['HYG-E', 'HYG-H'], b: o => o === 'HYG-E' ? 'Evet' : 'Hayır' },
+  { k: 'iyx', t: 'İlk yarı sonucu + ilk yarı alt / üst 1,5', c: 'yari kmb', v: 'rx', l: rx(r => [`İY${r}&Ü1.5`, `İY${r}&A1.5`]), h: ['Üst 1,5', 'Alt 1,5'] },
+  { k: 'ms25', t: 'Maç sonucu + alt / üst 2,5', c: 'kmb', v: 'rx', l: rx(r => [`${r}&Ü2.5`, `${r}&A2.5`]), h: ['Üst 2,5', 'Alt 2,5'] },
+  { k: 'ms35', t: 'Maç sonucu + alt / üst 3,5', c: 'kmb', v: 'rx', n: 'Beraberlik burada yok: berabere biten maçta 3,5 ile 2,5 aynı skorlarda tutar, 2,5 tablosundan seçebilirsin.', l: rx(r => [`${r}&Ü3.5`, `${r}&A3.5`]), h: ['Üst 3,5', 'Alt 3,5'] },
+  { k: 'ms45', t: 'Maç sonucu + alt / üst 4,5', c: 'kmb', v: 'rx', l: rx(r => [`${r}&Ü4.5`, `${r}&A4.5`]), h: ['Üst 4,5', 'Alt 4,5'] },
+  { k: 'h01', t: 'Handikaplı maç sonucu (0:1)', c: 'hnd', l: ['H0:1/1', 'H0:1/X', 'H0:1/2'], b: o => o.split('/')[1] },
+  { k: 'h10', t: 'Handikaplı maç sonucu (1:0)', c: 'hnd', l: ['H1:0/1', 'H1:0/X', 'H1:0/2'], b: o => o.split('/')[1] },
+  { k: 'cs', t: 'Skor tahmini', c: 'skor', v: 'cs', l: CS },
 ];
+const MKT = [['fav', 'Favoriler'], ['pop', 'Popüler'], ['all', 'Tümü'], ['gol', 'Goller'], ['yari', 'Yarılar'], ['kmb', 'Kombine'], ['hnd', 'Handikap'], ['skor', 'Skor']];
 const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d } catch { return d } }, lsJs = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } };
-const mkFav = new Set(lsJ('bk_mkfav', [])), mkQ = new Map();
+const mkFav = new Set(lsJ('bk_mkfav', [])), mkShut = new Set(lsJ('bk_mkshut', [])), mkTab = new Map(), mkQ = new Map();
 const trl = s => lk(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)\.(\d)/g, '$1,$2');
 const ISTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg>';
+const ICHV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
 function mkPanel(m, opts, pk, btn) {
   const key = view + ':' + m.id, has = o => opts.includes(o);
   const list = MKS.map(d => ({ ...d, o: d.l.filter(has) })).filter(d => d.o.length)
     .sort((a, b) => (mkFav.has(b.k) ? 1 : 0) - (mkFav.has(a.k) ? 1 : 0));
   if (!list.length) return '';
+  const inCat = (d, c) => c === 'all' || (c === 'fav' ? mkFav.has(d.k) : d.c.split(' ').includes(c) || (c === 'pop' && mkFav.has(d.k)));
+  const tabs = MKT.filter(([c]) => list.some(d => inCat(d, c)));
+  const pkM = list.find(d => d.o.includes(pk));
+  let tab = mkTab.get(key);
+  if (!tabs.some(([c]) => c === tab)) tab = pkM ? (inCat(pkM, 'pop') ? 'pop' : pkM.c.split(' ')[0]) : tabs.some(([c]) => c === 'fav') ? 'fav' : tabs[0][0];
+  mkTab.set(key, tab);
   const q = mkQ.get(key) || '';
   const tbl = (cols, rows) => `<div class="mkt" style="--n:${cols.length}"><span></span>${cols.map(c => `<small>${esc(c)}</small>`).join('')}${rows.map(([lab, os]) => `<b>${esc(lab)}</b>${os.map(o => o && has(o) ? btn(o, null) : '<i></i>').join('')}`).join('')}</div>`;
   const body = d => {
@@ -594,26 +602,31 @@ function mkPanel(m, opts, pk, btn) {
     return `<div class="mkg${n === 2 ? ' ln' : ''}" style="--n:${cols}">${d.o.map(o => btn(o, d.b ? d.b(o) : pkLab(o))).join('')}</div>`;
   };
   const card = d => {
-    const fav = mkFav.has(d.k), mine = d.o.includes(pk);
+    const shut = mkShut.has(d.k), fav = mkFav.has(d.k), mine = d.o.includes(pk);
     const s = trl([d.t, ...d.o.map(o => pkLab(o) + ' ' + optName(o))].join(' '));
-    return `<section class="mk${mine ? ' mine' : ''}${mine && hit(m, pk) ? ' st-w' : ''}" data-s="${esc(s)}"${!q || s.includes(trl(q)) ? '' : ' hidden'}><div class="mkh"><h4>${esc(d.t)}</h4>${mine ? `<em>Seçimin · ${num(m.o?.[pk])}</em>` : ''}<button type="button" class="mkf${fav ? ' on' : ''}" data-mkf="${d.k}" aria-pressed="${fav}" aria-label="${esc(d.t)}: ${fav ? 'favorilerden çıkar' : 'favorilere ekle, her maçta en üstte dursun'}" title="${fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ISTAR}</button></div>${body(d)}</section>`;
+    const show = q ? s.includes(trl(q)) : inCat(d, tab);
+    return `<section class="mk${shut ? ' shut' : ''}${mine ? ' mine' : ''}${mine && hit(m, pk) ? ' st-w' : ''}" data-c="all ${d.c}${fav ? ' fav pop' : ''}" data-s="${esc(s)}"${show ? '' : ' hidden'}><div class="mkh"><button type="button" class="mkx" data-mkc="${d.k}" aria-expanded="${!shut}"><span>${esc(d.t)}</span>${mine ? `<em>Seçimin · ${num(m.o?.[pk])}</em>` : ''}${ICHV}</button><button type="button" class="mkf${fav ? ' on' : ''}" data-mkf="${d.k}" aria-pressed="${fav}" aria-label="${esc(d.t)}: ${fav ? 'favorilerden çıkar' : 'favorilere ekle, her maçta en üstte dursun'}" title="${fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ISTAR}</button></div>${shut ? '' : `<div class="mkb">${body(d)}</div>`}</section>`;
   };
+  const nav = tabs.length > 1 ? `<div class="mkn" role="tablist" aria-label="Market grupları">${tabs.map(([c, t]) => { const n = list.filter(d => inCat(d, c)).length, dot = pkM && inCat(pkM, c); return `<button type="button" role="tab" data-mkt="${c}" data-mid="${esc(m.id)}" aria-selected="${!q && c === tab}"${c === 'fav' ? ' class="fv"' : ''}>${c === 'fav' ? ISTAR : ''}${t}<small>${n}</small>${dot ? '<i aria-label="seçimin burada"></i>' : ''}</button>` }).join('')}</div>` : '';
   const srch = list.length > 4 ? `<label class="mks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-mks="${esc(m.id)}" value="${esc(q)}" placeholder="Ara: üst 2,5, kg var, 2-1…" aria-label="Market ara" autocomplete="off" enterkeyhint="search"></label>` : '';
   const note = opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Toplam gol, yarı, handikap ve kombine seçeneklerinin oranları bu maçın maç sonucu, alt/üst ve ilk yarı oranlarından hesaplandı. En yüksek oran: 50.</p>' : '';
   const none = `<p class="mk0"${q && !list.some(d => trl(d.t + ' ' + d.o.map(o => pkLab(o) + ' ' + optName(o)).join(' ')).includes(trl(q))) ? '' : ' hidden'}>Bu aramaya uyan market yok.</p>`;
-  return `<div class="xo mkp" data-mkp="${esc(m.id)}">${srch}<div class="mkl">${list.map(card).join('')}</div>${none}${note}<button type="button" class="tb mkcl" data-xp="o" data-mid="${esc(m.id)}">Oranları kapat</button></div>`;
+  return `<div class="xo mkp" data-mkp="${esc(m.id)}">${nav}${srch}${list.map(card).join('')}${none}${note}<button type="button" class="tb mkcl" data-xp="o" data-mid="${esc(m.id)}">Oranları kapat</button></div>`;
 }
-// arama sayfayı yeniden çizmeden uygulanır (kaydırma yeri ve klavye odağı kaybolmasın)
+// sekme ve arama sayfayı yeniden çizmeden uygulanır (kaydırma yeri ve klavye odağı kaybolmasın)
 function mkApply(p) {
-  const q = trl(mkQ.get(view + ':' + p.dataset.mkp) || '');
-  let n = 0; for (const s of p.querySelectorAll('.mk')) { s.hidden = !!q && !s.dataset.s.includes(q); if (!s.hidden) n++ }
-  p.querySelector('.mk0').hidden = n > 0;
+  const key = view + ':' + p.dataset.mkp, tab = mkTab.get(key), q = trl(mkQ.get(key) || '');
+  let n = 0; for (const s of p.querySelectorAll('.mk')) { const ok = q ? s.dataset.s.includes(q) : s.dataset.c.split(' ').includes(tab); s.hidden = !ok; if (ok) n++ }
+  for (const b of p.querySelectorAll('[data-mkt]')) b.setAttribute('aria-selected', String(!q && b.dataset.mkt === tab));
+  const z = p.querySelector('.mk0'); if (z) z.hidden = !q || n > 0;
 }
 $('#list').addEventListener('click', e => {
-  const f = e.target.closest('[data-mkf]'); if (!f) return;
-  const k = f.dataset.mkf, mid = f.closest('[data-mkp]').dataset.mkp;
-  if (mkFav.has(k)) { mkFav.delete(k); toast('Market favorilerden çıkarıldı.') } else { mkFav.add(k); toast('Market favorilere eklendi: her maçta oranların en üstünde duracak.') }
-  lsJs('bk_mkfav', [...mkFav]); renderKupon(); $(`#list [data-mkp="${mid}"] [data-mkf="${k}"]`)?.focus({ preventScroll: true });
+  const t = e.target.closest('[data-mkt]');
+  if (t) { const p = t.closest('[data-mkp]'), key = view + ':' + p.dataset.mkp; mkTab.set(key, t.dataset.mkt); mkQ.delete(key); const i = p.querySelector('[data-mks]'); if (i) i.value = ''; mkApply(p); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const top = p.querySelector('.mkn'); if (top && top.getBoundingClientRect().top < 140) p.scrollIntoView({ block: 'start' }); return }
+  const f = e.target.closest('[data-mkf]');
+  if (f) { const k = f.dataset.mkf, mid = f.closest('[data-mkp]').dataset.mkp; if (mkFav.has(k)) { mkFav.delete(k); toast('Market favorilerden çıkarıldı.') } else { mkFav.add(k); toast('Market favorilere eklendi: her maçta Popüler sekmesinin en üstünde duracak.') } lsJs('bk_mkfav', [...mkFav]); renderKupon(); $(`#list [data-mkp="${mid}"] [data-mkf="${k}"]`)?.focus({ preventScroll: true }); return }
+  const c = e.target.closest('[data-mkc]');
+  if (c) { const k = c.dataset.mkc, mid = c.closest('[data-mkp]').dataset.mkp; mkShut.has(k) ? mkShut.delete(k) : mkShut.add(k); lsJs('bk_mkshut', [...mkShut]); renderKupon(); $(`#list [data-mkp="${mid}"] [data-mkc="${k}"]`)?.focus({ preventScroll: true }) }
 });
 $('#list').addEventListener('input', e => {
   const i = e.target.closest('[data-mks]'); if (!i) return;
