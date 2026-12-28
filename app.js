@@ -82,7 +82,10 @@ const xmLab = v => v.startsWith('İYKG') ? (v === 'İYKGV' ? 'İY KG Var' : 'İY
   : v.includes('&KG') ? `${v[0]} & KG ${v.endsWith('V') ? 'Var' : 'Yok'}` : v.includes('&') ? `${v[0]} & ${ouL(v.split('&')[1])}` : v;
 const xmName = v => v.startsWith('ÇGY') ? 'En çok gol: ' + xmLab(v) : v.startsWith('TG') ? 'Toplam ' + xmLab(v) : v.startsWith('H') && !v.startsWith('HYG') ? 'Handikaplı ' + xmLab(v) : xmLab(v);
 // her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
-const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !OLD.has(o) || o === pk)));
+// 3. haftadan (29 Aralık 2026) itibaren alt 4,5 sunulmaz; önceden seçmiş olanın seçimi görünür kalır ve geçerlidir
+const A45_END = Date.parse('2026-12-29T00:00:00+03:00');
+const gone = (m, o) => OLD.has(o) || (o === 'A4.5' && Date.parse(m?.ko) >= A45_END);
+const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !gone(m, o) || o === pk)));
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
@@ -514,7 +517,7 @@ function row(m, my, locked) {
     const l = lab === undefined ? (!m.bonus && OPTS.includes(o) ? o : pkLab(o)) : lab;
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${mLocked(m, rounds[view]) ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}">${l === null ? '' : `<small>${esc(l)}</small>`}<span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !OLD.has(o)).length - 3;
+  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !gone(m, o)).length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(o => btn(o)).join('')}</div></div>` : '' };
   const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(o => btn(o)).join('')}</div>` : '' };

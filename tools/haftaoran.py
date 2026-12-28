@@ -15,7 +15,7 @@ import xodds as X
 PATH = 'data/rounds.json'
 CS = [f'{h}-{a}' for h in range(4) for a in range(4)]
 HF = [f'{a}/{b}' for a in '1X2' for b in '1X2']
-OU = ['Ü3.5', 'A3.5', 'Ü4.5', 'A4.5']
+OU = ['Ü3.5', 'A3.5', 'Ü4.5']  # alt 4,5 ve alt 5,5 yeni haftalarda sunulmaz
 IY = ['İY1', 'İYX', 'İY2']
 # oran = 1 / (exp(a) * olasılık^b)
 PAY = {**{k: (-0.105, 0.87) for k in CS}, **{k: (-0.145, 0.851) for k in HF}, **{k: (0.043, 0.955) for k in ('KGV', 'KGY')},
