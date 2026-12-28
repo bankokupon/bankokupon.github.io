@@ -72,6 +72,7 @@ button{cursor:pointer}
 <nav class="tabs" id="tabs" aria-label="Bölümler"><div class="wrap">
 <button type="button" data-t="kupon"><svg viewBox="0 0 24 24"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Kupon</button>
 <button type="button" data-t="siralama"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>Sıralama</button>
+<button type="button" data-t="sohbet"><span class="sh-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><i class="shn" id="shn" hidden></i></span>Sohbet</button>
 <button type="button" data-t="haftalar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Haftalar</button>
 <button type="button" data-t="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>Profil</button>
 <button type="button" data-t="kurallar"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Kurallar</button>
@@ -475,6 +476,15 @@ body.noscroll{overflow:hidden}
 .kv{display:flex;justify-content:space-between;gap:10px}
 .kv b{font-family:"Big Shoulders Display",sans-serif;font-size:20px}
 </style>
+<section data-p="sohbet" hidden><div class="wrap"><div class="sh" id="shw">
+<div class="sh-h"><h2>Sohbet</h2><span id="shs"></span></div>
+<div class="sh-l" id="shl" tabindex="-1" aria-label="Mesajlar"></div>
+<button type="button" class="sh-dn" id="shdn" hidden aria-label="En yeni mesaja in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+<form class="sh-f" id="shf"><div class="sh-a" id="sha" hidden aria-label="Kişi önerileri"></div><div class="sh-bar" id="shb" hidden></div><div class="sh-mp" id="shmp" hidden></div><div class="emp" id="emp" hidden><div class="emt" id="emt" role="tablist" aria-label="Emoji grupları"></div><div class="emg" id="emg"></div></div>
+<div class="sh-w"><button type="button" class="emb" id="emb" aria-expanded="false" aria-controls="emp" aria-label="Emoji ekle"><img src="emoji/1f602.webp" alt="" width="26" height="26" draggable="false"></button><button type="button" class="emb" id="shmb" aria-expanded="false" aria-controls="shmp" aria-label="Maç ekle"><img src="emoji/26bd.webp" alt="" width="26" height="26" draggable="false"></button><span class="sh-i"><label class="vh" for="shi">Mesajın</label><textarea id="shi" rows="1" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Mesaj yaz"></textarea><small id="shc" hidden></small></span><button class="btn" id="shsend" disabled aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/></svg></button></div></form>
+<p class="mut sh-o" id="sho" hidden>Sohbete katılmak için giriş yap.</p>
+</div></div></section>
+
 <section data-p="haftalar" hidden><div class="wrap pad">
 <div class="ph"><h2>Haftalar</h2></div>
 <div id="hof"></div>
@@ -586,7 +596,7 @@ body.noscroll{overflow:hidden}
 <div class="rcard bbr"><h3>🔥 Bu boku ben bilirim maçı</h3><p>Her hafta kuponda bir maç bu işaretle gelir: üç oranı da 2,00'nin üstünde, tahmini en zor maç. Bu maçı bilirsen seçtiğin oran <b>1,5 ile çarpılır</b>. Örnek: oran 2,70 ise 2,70 × 1,5 = <b>4,05 puan</b>. Bilemezsen yine 0, eksi yok.</p></div>
 <div class="rcard bbr"><h3>2x Joker</h3><p>Her hafta <b>tek bir maça</b> 2x Joker koyabilirsin. O maçı bilirsen alacağın puan <b>ikiye katlanır</b>; bilemezsen o maçtan puan yok. Hangi seçimi yaptığın fark etmez: skoru 10,50 oranla bilirsen 21,00 puan. 🔥 maçında ikisi birden işler (×1,5 ve ×2). Joker'i kupon kilitlenene kadar (haftanın ilk maçı başlayana kadar) başka maça taşıyabilirsin. Hafta içi bonus maçına joker konmaz. Kullanmadığın joker sonraki haftaya kalmaz.</p></div>
 <div class="rcard"><h3>Futbol cahilleri</h3><p>Haftayı oynayıp barajın altında kalan herkes, <b>haftanın son maçı bitince</b> otomatik olarak <b>🤡 Futbol cahili</b> olur; hafta sürerken kimseye yazılmaz. İsmi haftalık tabloda, Haftalar sekmesinde ve haftanın hikâyesinde görünür; profilindeki etiket, sonraki hafta bitince barajı geçerse kalkar.</p></div>
-<div class="rcard"><h3>Laf at</h3><p>Her maçın altındaki <b>Laf at</b> düğmesiyle o maça kısa yorum yazabilirsin (en fazla 140 karakter, maç başına 10). Bir ya da birkaç arkadaşını seçersen lafta <b>@adı</b> görünür ve siteye girdiğinde "sana laf attı" uyarısı çıkar. Lafları herkes görür, kendi lafını silebilirsin.</p></div>
+<div class="rcard"><h3>Sohbet</h3><p>Sohbet sekmesi herkesin ortak sohbetidir. <b>@</b> yazıp bir arkadaşını seçersen ona haber gider, <b>@herkes</b> yazarsan herkese gider. Bir mesaja dokununca tepki bırakabilir, cevaplayabilir ya da kendi mesajını silebilirsin; telefonda mesajı sağa kaydırmak da cevaplar. Top düğmesiyle mesajına bu haftadan bir maç eklersin, skoru sohbette canlı görünür. Mesaj en fazla 500 karakterdir, her oyuncunun son 200 mesajı saklanır.</p></div>
 <div class="rcard"><h3>Strateji</h3><p>Maç başlamadan önce iki takımın formunu ve öne çıkan eksiklerini gösterir. Gruptakilerin ne oynadığı kupon kilitlenene kadar hiçbir yerde görünmez.</p></div>
 <div class="rcard"><h3>Canlı liderlik tablosu</h3><p>Maçlar oynanırken tutan tahminlerin puanı "canlı" diye eklenir ve sıralama anında değişir. Maç bitince puan kesinleşir. Haftalık ve sezon geneli ayrı ayrı durur; sezon geneli bütün haftaların ve ödüllerin toplamıdır.</p></div>
 <div class="rcard"><h3>Tepkiler</h3><p>Maç başlayınca arkadaşının profilinde onun tahminine 😂 🔥 🤡 👏 😱 💀 bırakabilirsin. Her tahmine bir tepki; aynısına tekrar basınca geri alırsın. Sana tepki gelince haberin olur.</p></div>
@@ -679,8 +689,7 @@ body.noscroll{overflow:hidden}
 .wa{background:#25d366!important;color:#04190e!important;border-color:#25d366!important}
 </style>
 <div class="modal" id="shm" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="mbox"><h3 id="shh">Kuponunu paylaş</h3><img id="shimg" alt="Kupon görseli"><div class="mrow"><button type="button" class="btn" id="shgo">Paylaş</button><a class="btn wa" id="shwa" target="_blank" rel="noopener">WhatsApp</a></div><div class="mrow"><a class="ghost" id="shdl" download="banko-kupon.png">Görseli indir</a><button type="button" class="ghost" id="shcp">Metni kopyala</button><button type="button" class="ghost" data-close>Kapat</button></div><p class="mut" style="margin:0;font-size:13px">WhatsApp düğmesi kuponu yazı olarak gönderir. Görsel için Paylaş'a bas ya da görseli indirip gönder.</p></div></div>
-<div class="modal" id="rmm" hidden role="dialog" aria-modal="true" aria-labelledby="rmh"><div class="mbox"><h3 id="rmh">Hatırlatma</h3><p style="margin:0">Kuponun eksikken maç 3 saat içinde başlayacaksa kuponun üstünde uyarı görürsün.</p><div class="rcard" style="padding:12px"><b>Bildirim</b><p class="mut" id="ntst" style="margin:4px 0 8px"></p><button type="button" class="btn" id="ntgo">Bildirimleri aç</button><p class="mut" style="margin:8px 0 0;font-size:13px">Bildirimler uygulama kapalıyken de gelir: yeni hafta açılınca, kupon kilitlenmeden önce kuponun eksikse, tahmin ettiğin maçta gol olunca, biri sana laf atınca ve hafta bitince. iPhone'da önce siteyi Safari'den ana ekrana ekle, sonra ana ekrandaki Banko'dan açıp buraya dokun.</p></div><button type="button" class="ghost" data-close>Kapat</button></div></div>
-<div class="modal" id="cmm" hidden role="dialog" aria-modal="true" aria-labelledby="cmh"><div class="mbox cmb"><div class="cmt"><div><small>Laf at</small><h3 id="cmh"></h3></div><button type="button" class="ghost" data-close>Kapat</button></div><div class="cml" id="cml"></div><div class="cmw" id="cmw"><small>Kime laf atıyorsun? Seç, etiketlensin.</small><div class="cmwl" id="cmwl"></div></div><form class="cmf" id="cmf"><div class="emp" id="emp" hidden><div class="emt" id="emt" role="tablist" aria-label="Emoji grupları"></div><div class="emg" id="emg"></div></div><button type="button" class="emb" id="emb" aria-expanded="false" aria-controls="emp" aria-label="Emoji ekle"><img src="emoji/1f602.webp" alt="" width="26" height="26" draggable="false"></button><label class="vh" for="cmi">Lafın</label><input id="cmi" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Bu maçı kim bilemez?"><button class="btn">Gönder</button><small id="cmn">0/140</small></form><p class="mut" id="cmo" hidden style="margin:0">Laf atmak için giriş yap.</p></div></div>
+<div class="modal" id="rmm" hidden role="dialog" aria-modal="true" aria-labelledby="rmh"><div class="mbox"><h3 id="rmh">Hatırlatma</h3><p style="margin:0">Kuponun eksikken maç 3 saat içinde başlayacaksa kuponun üstünde uyarı görürsün.</p><div class="rcard" style="padding:12px"><b>Bildirim</b><p class="mut" id="ntst" style="margin:4px 0 8px"></p><button type="button" class="btn" id="ntgo">Bildirimleri aç</button><p class="mut" style="margin:8px 0 0;font-size:13px">Bildirimler uygulama kapalıyken de gelir: yeni hafta açılınca, kupon kilitlenmeden önce kuponun eksikse, tahmin ettiğin maçta gol olunca, sohbette sana yazılınca ve hafta bitince. iPhone'da önce siteyi Safari'den ana ekrana ekle, sonra ana ekrandaki Banko'dan açıp buraya dokun.</p></div><button type="button" class="ghost" data-close>Kapat</button></div></div>
 <div id="toast" role="status" hidden></div>
 <div class="goal" id="goal" role="status" aria-live="assertive" hidden></div>
 <div class="vdm" id="vdm" hidden role="dialog" aria-modal="true" aria-label="Haftanın videosu"><button type="button" class="vdx" data-vdx aria-label="Kapat">×</button><video id="vdv" controls playsinline preload="none"></video></div>
@@ -766,17 +775,14 @@ body{font-family:Archivo,system-ui,sans-serif}
 .ptc{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .pzb{font:700 11.5px/1 "Big Shoulders Text",sans-serif;letter-spacing:.02em;padding:3px 7px;border-radius:99px;white-space:nowrap}
 .pzb.on{background:none;border:1px dashed #b9a24a;color:#6B4A00}
-/* ===== joker, tüm oranlar, strateji, laf atma ===== */
+/* ===== joker, tüm oranlar, strateji ===== */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .jki{padding:2px 9px;border-radius:99px;border:1px dashed rgba(244,196,48,.6);color:#F9E08E;font-size:13px}.jki.on{border-style:solid;background:var(--acc);color:#1B211D}
-.mr .tbs,.mr .str,.mr .xo,.mr .xpk,.mr .jkl,.mr .cmp{grid-column:1/-1}
+.mr .tbs,.mr .str,.mr .xo,.mr .xpk,.mr .jkl{grid-column:1/-1}
 .tbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .tb{height:36px;padding:0 12px;border-radius:5px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px/1 Archivo,sans-serif;white-space:nowrap}
 .tb:hover{border-color:#9AA39C}.tb[aria-expanded=true]{background:#E9EDE5;border-color:#9AA39C}
 .tb.jk{border:1.5px dashed #C2921B;background:#FFFBEA;color:#5A3F00}.tb.jk.on{background:var(--acc);border:1.5px solid #C2921B;color:#1B211D;font-weight:700}
-.tb.cm{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 9px;border:0;border-radius:99px;background:linear-gradient(135deg,#FF7A3D,#FF3D6E);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(255,61,110,.35);transition:transform .15s,box-shadow .15s}
-.tb.cm img{width:24px;height:24px;padding:2px;margin:-3px 0 -3px -3px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.15);transform:rotate(-12deg);transition:transform .2s}.tb.cm:hover{border:0;transform:translateY(-1px);box-shadow:0 6px 16px rgba(255,61,110,.45)}.tb.cm:hover img{transform:rotate(-20deg) scale(1.15)}.tb.cm:active{transform:scale(.96)}
-.tb.cm b{min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px;border-radius:99px;background:#fff;color:#E11D48;font-weight:800;font-size:12px}
 .str{margin:4px 0 0;padding:10px 12px;border-radius:5px;background:#EEF1EA;display:grid;gap:9px;font-size:14px;line-height:1.45}
 .str dt{font-weight:700}.str dd{margin:1px 0 0;color:#3B443E}
 .xpk{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding:8px 12px;border-radius:5px;background:var(--ink);color:var(--paper);font-size:14px}.xpk .xpo{font:600 15px/1 "IBM Plex Mono",monospace}
@@ -790,39 +796,64 @@ body{font-family:Archivo,system-ui,sans-serif}
 .op button.ou small{text-transform:none;letter-spacing:0;font-size:12px}
 .mr.isjk{background:rgba(244,196,48,.13);box-shadow:inset 0 0 0 2px var(--acc)}
 .jkl{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:14px;color:#4A3A08}.jkl b{flex:none;font:800 18px/1 "Big Shoulders Display",sans-serif;padding:5px 9px 4px;border-radius:4px;background:var(--acc);color:#1B211D;transform:rotate(-3deg)}
-.cmp{display:flex;gap:9px;align-items:flex-end;width:100%;border:0;background:none;padding:8px 0 2px;text-align:left;color:var(--ink);font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cmq{position:relative;flex:1;min-width:0;display:grid;gap:1px;padding:8px 12px 9px;border-radius:16px 16px 16px 5px;background:linear-gradient(135deg,#FFF3EC,#FFE4EC);border:1px solid #FFC9B8;box-shadow:0 2px 8px rgba(255,77,90,.12);transition:transform .15s,box-shadow .15s}
-.cmq b{font-size:12.5px;font-weight:800;color:#D9353F;letter-spacing:.01em}.cmx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2A2F2C;line-height:1.35}
-.cmp:hover .cmq{transform:translateY(-1px);box-shadow:0 5px 14px rgba(255,77,90,.2)}.cmp:active .cmq{transform:scale(.98)}
-.cmp.tome .cmq{background:linear-gradient(135deg,#FFF6D6,#FFE9A8);border-color:#F4C430}.cmp.tome .cmq b{color:#8A5A00}
-.cmc{flex:none;align-self:center;font-style:normal;font-weight:800;font-size:12.5px;color:#fff;background:#FF4D5A;border-radius:99px;padding:4px 9px;box-shadow:0 2px 6px rgba(255,77,90,.35)}
-.cmb{grid-template-rows:auto minmax(0,1fr) auto;max-height:min(86vh,640px);overflow:hidden}
-.cmt{display:flex;justify-content:space-between;align-items:center;gap:12px}.cmt small{color:var(--mut)}
-.cml{overflow:auto;display:grid;gap:12px;align-content:start;min-height:120px}
-.cmr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:start}.cmr p{margin:0;font-size:14px}.cmr small{color:var(--mut)}.cmr span:not(.av){overflow-wrap:anywhere;line-height:1.4}
-.cmr>button{border:0;background:none;color:var(--mut);font-size:13px;min-height:32px;padding:0 6px;text-decoration:underline}
-.cme{margin:auto;text-align:center}
-.cmb{grid-template-rows:auto minmax(0,1fr) auto auto}
-.cmr{grid-template-columns:32px minmax(0,1fr) auto auto}.cmr.tome{padding:8px;border-radius:8px;background:rgba(244,196,48,.13)}
-.at{font-weight:700;color:#7BE3A6}.at.me{color:#1B211D;background:var(--acc);border-radius:4px;padding:1px 5px}
-.cmp .at{color:#C2410C}.cmp .at.me{color:#1B211D;background:#FFD23F;border-radius:4px;padding:0 3px}
-.cmw small{display:block;color:var(--mut);font-size:13px;margin-bottom:6px}
-.cmwl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.cmwl::-webkit-scrollbar{display:none}
-.cmwl button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 6px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14.5px;white-space:nowrap}
-.cmwl button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1B211D}
-@media(min-width:561px){.cmwl{flex-wrap:wrap;max-height:152px;overflow:auto}}
 .tgw:has(.tgb[hidden]){display:none}.tgw{padding-block:12px}
 .tgb button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 10px;border:0;border-radius:6px;background:var(--paper);color:var(--pink);text-align:left}
 .tgb span:not(.av){flex:1;min-width:0}.tgb b{display:block;line-height:1.25}.tgb small{display:block;color:var(--pmut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tgb i{flex:none;font-style:normal;font-weight:700;font-size:14px;background:var(--acc);border-radius:99px;padding:4px 9px}
-.cmf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
-.cmf{grid-template-columns:46px minmax(0,1fr) auto}.cmf #cmn{grid-column:2/-1}
 .emb{height:46px;width:46px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;place-items:center;cursor:pointer}.emb img{width:26px;height:26px}.emb[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .emp{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:6px;margin-bottom:4px}
 .emt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}.emt::-webkit-scrollbar{display:none}.emt button{flex:none;border:0;background:none;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.emt button[aria-selected=true]{background:var(--acc);color:#1B211D}
 .emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));max-height:150px;overflow:auto}.emg button{border:0;background:none;height:44px;display:grid;place-items:center;border-radius:8px;cursor:pointer;transition:transform .12s}.emg button:hover{background:rgba(0,0,0,.06);transform:scale(1.15)}.emg button:active{transform:scale(.9)}.emg img{width:30px;height:30px}
-img.emo{width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em}.cmr span.big img.emo{width:38px;height:38px;vertical-align:middle}.cmf input{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}.cmf small{color:var(--mut);font-size:12px}
-@media(max-width:560px){#cmm{place-items:end center;padding:0}.cmb{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+img.emo{width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .04em}
+/* ===== sohbet ===== */
+body.sh-on #toast{top:calc(118px + env(safe-area-inset-top,0px));bottom:auto}
+.sh{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:760px;margin:16px auto;height:calc(100dvh - 146px - env(safe-area-inset-top,0px));background:var(--surf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sh-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px 10px;border-bottom:1px solid var(--line)}.sh-h h2{font-size:28px;font-weight:800}.sh-h span{color:var(--mut);font-size:14px}
+.sh-l{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 14px 16px;outline:0}
+.sh-d{display:flex;justify-content:center;margin:14px 0 6px}.sh-d span{padding:4px 12px;border-radius:99px;background:var(--surf2);color:var(--mut);font-size:13px;font-weight:600}
+.sh-d.new{align-items:center;gap:10px}.sh-d.new::before,.sh-d.new::after{content:"";flex:1;height:1px;background:var(--acc)}.sh-d.new span{background:var(--acc);color:#1B211D}
+.sh-r{display:flex;gap:8px;align-items:flex-end;margin-top:3px;touch-action:pan-y;border-radius:12px}.sh-r.f{margin-top:12px}.sh-r.my{justify-content:flex-end}
+.sh-av{flex:none;width:34px;padding:0;border:0;background:none;align-self:flex-end;line-height:0}
+.sh-c{display:grid;justify-items:start;max-width:min(80%,520px)}.my .sh-c{justify-items:end}
+.sh-n{margin:0 0 3px 12px;font-size:13px;font-weight:700;color:var(--mut)}.sh-n i{font-style:normal;margin-left:5px}
+.sh-b{max-width:100%;padding:8px 12px 7px;border-radius:14px;background:var(--surf2);color:var(--ink);cursor:pointer;text-align:left}
+.sh-r:not(.my) .sh-b{border-bottom-left-radius:4px}.my .sh-b{background:var(--paper);color:var(--pink);border-bottom-right-radius:4px}
+.tome .sh-b{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.sh-t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.sh-t a{color:inherit;text-decoration:underline}
+.sh-b time{float:right;margin:6px 0 0 10px;font-size:12px;line-height:1.2;color:var(--mut)}.my .sh-b time{color:var(--pmut)}
+.sh-b.big{background:none;box-shadow:none;padding:2px 4px}.sh-b.big .emo{width:46px;height:46px}.sh-b.big time,.my .sh-b.big time{color:var(--mut)}
+.sh-at{font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.sh-at.me{padding:1px 5px;border-radius:4px;background:var(--acc);color:#1B211D;text-decoration:none}
+.sh-q{display:grid;width:100%;margin:0 0 6px;padding:6px 10px;border:0;border-radius:8px;background:rgba(127,140,132,.2);color:inherit;text-align:left;font-size:14px;line-height:1.35}.sh-q b{font-size:13px}.sh-q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}.sh-q:disabled{cursor:default}
+.sh-mc{display:grid;gap:4px;width:min(260px,100%);margin:2px 0 6px;padding:10px 12px;border-radius:8px;background:var(--paper);color:var(--pink)}.my .sh-mc{background:#fff;box-shadow:inset 0 0 0 1px var(--pline)}
+.sh-mc small{color:var(--pmut);font-size:13px}.sh-mc small.on{color:#C62828;font-weight:700}
+.sh-tm{display:flex;align-items:center;gap:8px}.sh-tm b{flex:1;font-weight:600;line-height:1.25}.sh-tm i{font:600 17px/1 "IBM Plex Mono",monospace}
+.sh-ps{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;padding-top:7px;border-top:1px dashed var(--pline);font-size:13px}.sh-p.won,.sh-p.up{color:#1D7A47}.sh-p.lost,.sh-p.down{color:#B3261E}
+.sh-rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.sh-rx button{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:99px;background:var(--surf2);color:var(--ink);font-size:13px}.sh-rx button.me{border-color:var(--acc)}
+.sh-act{display:flex;flex-wrap:wrap;gap:2px;margin:5px 0 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surf2)}.my .sh-act{justify-content:flex-end}
+.sh-act button{height:40px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:600;font-size:14px}.sh-act button:hover{background:rgba(127,140,132,.22)}.sh-act .del{color:#FF9A9C}
+.sh-em{display:flex}.sh-act .sh-em button{width:40px;padding:0}.sh-em .emo{width:26px;height:26px;margin:0}.sh-em [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.sh-more{display:block;margin:0 auto 6px;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font-size:14px;font-weight:600}
+.sh-0{display:grid;justify-items:center;align-content:center;min-height:100%;margin:0;text-align:center;color:var(--mut)}.sh-0>.emo{width:64px;height:64px}.sh-0 h3{margin-top:10px;font-size:28px;font-weight:800;color:var(--ink)}.sh-0 p{max-width:34ch;margin:6px 0 14px}.sh-0>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.sh-0 button{height:44px;padding:0 15px;border:1px solid var(--line);border-radius:99px;background:var(--surf2);color:var(--ink);font-weight:600;font-size:15px}
+.sh-dn{position:absolute;right:14px;bottom:78px;z-index:2;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surf2);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35)}.sh-dn[hidden]{display:none}.sh-dn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sh-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surf)}.sh-f[hidden]{display:none}.sh-o{margin:0;padding:14px;text-align:center;border-top:1px solid var(--line)}
+.sh-w{display:flex;align-items:flex-end;gap:6px}.sh-w .emb{flex:none;width:44px;height:44px}.sh-i{position:relative;flex:1}
+.sh-i textarea{display:block;width:100%;height:44px;min-height:44px;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.4;scrollbar-width:none}.sh-i textarea::placeholder{color:var(--mut);opacity:1}
+.sh-i small{position:absolute;right:8px;top:-20px;padding:1px 7px;border-radius:99px;background:var(--surf2);color:var(--mut);font-size:12px}
+.sh-w .btn{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px}.sh-w .btn:disabled{opacity:.45;cursor:default}.sh-w .btn svg{width:22px;height:22px;fill:currentColor}
+.sh-bar{display:grid;gap:6px}.sh-bar[hidden],.sh-a[hidden],.sh-mp[hidden]{display:none}.sh-bar>div{display:flex;align-items:center;gap:8px;padding:6px 4px 6px 12px;border-radius:8px;background:var(--surf2)}.sh-bar span{flex:1;font-size:14px;line-height:1.35}.sh-bar b,.sh-bar small{display:block}.sh-bar small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:14px}.sh-bar button{width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:24px;line-height:1}
+.sh-a{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.sh-a button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 7px;border:1px solid var(--line);border-radius:99px;background:var(--surf2);color:var(--ink);font-weight:600;font-size:14.5px}
+.sh-mp{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.sh-mp button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:15px}.sh-mp button:last-child{border-bottom:0}.sh-mp button:hover{background:var(--surf2)}.sh-mp button>span:not([class]){flex:1}.sh-mp small{color:var(--mut);font:600 13px/1 "IBM Plex Mono",monospace}
+.sh-r.hit .sh-b{animation:shhit 1.4s}@keyframes shhit{0%,60%{outline:3px solid var(--acc)}100%{outline:3px solid transparent}}
+@media(prefers-reduced-motion:reduce){.sh-r.hit .sh-b{animation-timing-function:step-end}}
+.sh-ic{position:relative;display:grid}.shn{position:absolute;left:12px;top:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:700 11.5px/1 Archivo,sans-serif}.shn[hidden]{display:none}.shn.me{background:var(--acc);color:#1B211D}
+@media(max-width:759px){
+ body.sh-on{overflow:hidden}
+ .sh{position:fixed;z-index:10;left:0;right:0;top:calc(59px + env(safe-area-inset-top,0px));height:calc(100dvh - 122px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:0;max-width:none;border:0;border-radius:0}
+ .sh-h{padding:8px 14px 7px}.sh-h h2{font-size:24px}.sh-c{max-width:84%}
+ body.sh-kb .sh{z-index:40}body.sh-kb .tabs,body.sh-kb .sh-h{display:none}body.sh-kb .sh{grid-template-rows:minmax(0,1fr) auto}
+ .tabs button{font-size:12px}
+}
+@media(max-width:400px){.tabs button{font-size:11px;letter-spacing:-.1px}}
 .brs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:12px 16px 12px 12px;border-radius:6px;background:var(--acc);color:#1B211D}
 .brs .bn2{display:grid;place-items:center;width:58px;height:58px;border-radius:4px;background:#1B211D;color:var(--acc);font:800 42px/1 "Big Shoulders Display",sans-serif}
 .brs strong{font:800 24px/1.1 "Big Shoulders Display",sans-serif}.brs p{margin:2px 0 0;font-size:14.5px;line-height:1.4}
@@ -931,9 +962,6 @@ body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8
 /* baraj kartı: büyük sarı blok yerine lacivert, altın sadece rakamda */
 .bxd .brs{background:#111E33;color:#E8EDF4;box-shadow:inset 0 0 0 1px #2A3D5A}.bxd .brs p{color:#B4C1D2}
 .bxd .brs .bn2{background:var(--acc);color:#14233B}.bxd .brs .bs{background:#22344F}.bxd .brs .bs.ok{background:#1C5B40}.bxd .brs .bs.no{background:#83302F}
-/* laf düğmesi ve balonu */
-.bxd .tb.cm{background:#1D3557;box-shadow:none}.bxd .tb.cm:hover{background:#274570;box-shadow:none}.bxd .tb.cm b{color:#1D3557}
-.bxd .cmq{background:#EDF1F6;border-color:#CBD5E1;box-shadow:none}.bxd .cmq b{color:#1D3557}.bxd .cmp:hover .cmq{box-shadow:none}.bxd .cmc{background:#1D3557;box-shadow:none}
 /* kupon üstündeki Boxing Day kartı */
 .bxcard{position:relative;overflow:hidden;margin:0 0 14px;padding:18px 16px 14px;border-radius:8px;color:#E8EDF4;background:linear-gradient(160deg,#1B3358 0%,#13233D 55%,#0F1B30 100%);box-shadow:inset 0 0 0 1px #2F4567,inset 0 2px 0 var(--acc)}
 .bxcard .bxgift{position:absolute;right:14px;top:18px;width:66px;height:66px}
@@ -970,7 +998,7 @@ body.nyd{color-scheme:light;--bg:#EDF4FA;--surf:#fff;--surf2:#F2F7FB;--ink:#1729
 .nyd .story{background:radial-gradient(120% 80% at 50% 0,#2A5C92 0,#0F1E36 65%)}.nyd .goal{background:linear-gradient(135deg,#C21D2C,#7A101B);border-color:#fff;box-shadow:0 18px 50px rgba(23,41,58,.4)}
 #bxsnowb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.nyd #bxsnow{z-index:19}
 /* kırmızı zeminde beyaz yazı */
-.nyd .btn:not(.wa),.nyd .slip .ct,.nyd .pfav>span:not(.av),.nyd .vdc .vdp,.nyd .cmwl button[aria-pressed=true],.nyd .emt button[aria-selected=true],.nyd .jki.on,.nyd .brs .bn2,.nyd .modal .at.me{color:#fff}
+.nyd .btn:not(.wa),.nyd .slip .ct,.nyd .pfav>span:not(.av),.nyd .vdc .vdp,.nyd .emt button[aria-selected=true],.nyd .jki.on,.nyd .brs .bn2,.nyd .sh-at.me,.nyd .sh-d.new span,.nyd .shn.me{color:#fff}
 .nyd .story .btn:not(.wa){color:#1B211D}
 .nyd .btn.big{box-shadow:0 10px 24px rgba(194,29,44,.25)}
 /* üst çubuk, menü */
@@ -1007,8 +1035,7 @@ body.nyd{color-scheme:light;--bg:#EDF4FA;--surf:#fff;--surf2:#F2F7FB;--ink:#1729
 .nyd .note{background:#FFF6DD;border-color:#E9D08A}
 .nyd .rem{background:#FCE4E2;border-color:#E9A7A2;color:#7A1712}
 .nyd .jki{border-color:#C2921B;color:#6B4A00}.nyd .jki.on{background:#F4C430;color:#1B211D}
-.nyd .tb.cm,.nyd .cmc{background:#C21D2C;box-shadow:none}.nyd .tb.cm:hover{background:#A21523;box-shadow:none}.nyd .tb.cm b{color:#C21D2C}
-.nyd .rxa{border-color:#A9BCCB}.nyd .at{color:#1F6B4A}
+.nyd .rxa{border-color:#A9BCCB}
 /* sıralama, haftalar, profil, kurallar */
 .nyd .seg button[aria-pressed=true]{background:#1F6B4A;color:#fff}
 .nyd .pc .nm{color:var(--ink)}
@@ -1041,7 +1068,12 @@ body.nyd{color-scheme:light;--bg:#EDF4FA;--surf:#fff;--surf2:#F2F7FB;--ink:#1729
 .nycard .bxs{background:rgba(74,6,13,.42);color:#fff}.nycard .bxs b{color:#FFE08A}
 .nycard .bxk{border-color:rgba(255,255,255,.6);color:#fff}.nycard .bxk:hover{border-color:#fff}
 @media(max-width:520px){.nycard .bxgift{width:98px;height:81px;right:10px}.nycard h3,.nycard p{max-width:calc(100% - 98px)}}
+/* sohbet: beyaz temada kendi mesajın çam yeşili */
+body.nyd.sh-on #bxsnow{opacity:.5}
+@media(max-width:759px){.nyd:not(.sh-kb) .sh-f{padding-bottom:22px}}
+.nyd .my .sh-b:not(.big){background:#1F6B4A;color:#fff}.nyd .my .sh-b:not(.big) time{color:#D5EBDF}.nyd .my .sh-q{background:rgba(255,255,255,.18)}.nyd .my .sh-at.me{background:#fff;color:#1F6B4A}
+.nyd .sh-r:not(.my) .sh-b:not(.big){background:#E6EFF6}.nyd .sh-act .del{color:#B3261E}.nyd .sh-d span{background:#E6EFF6}.nyd .sh-d.new span{background:var(--acc)}.nyd .shn{color:#fff}
 </style>
-<script type="module" src="app.js?v=20261228-3"></script>
+<script type="module" src="app.js?v=20261228-4"></script>
 </body>
 </html>

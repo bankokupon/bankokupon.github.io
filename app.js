@@ -636,7 +636,7 @@ $('#list').addEventListener('input', e => {
   const p = i.closest('[data-mkp]'); mkQ.set(view + ':' + p.dataset.mkp, i.value.trim()); mkApply(p);
 });
 
-/* ---------- maç altı araçlar: strateji, tüm oranlar, joker, laf atma ---------- */
+/* ---------- maç altı araçlar: strateji, tüm oranlar, joker ---------- */
 const xpOpen = new Set();
 const jkOn = rid => { const j = myJ[rid]; return j && mine[rid]?.[j] ? (rounds[rid]?.matches || []).find(m => m.id === j) || null : null };
 function jkInfo(r) {
@@ -653,7 +653,7 @@ function formLine(m) {
   return a ? `${a}; ${inj}.` : inj[0].toLocaleUpperCase('tr') + inj.slice(1) + '.';
 }
 function rowTools(m, my, go, locked, extra) {
-  const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), cs = cmOn(view, m.id), last = cs[cs.length - 1], jm = jkOn(view), isJ = hasJ(m, my);
+  const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), jm = jkOn(view), isJ = hasJ(m, my);
   let str = '', jb = '';
   if (!go) {
     // grubun tahminleri maç başlayana kadar hiçbir şekilde (eğilim ya da risk fırsatı) gösterilmez
@@ -661,9 +661,8 @@ function rowTools(m, my, go, locked, extra) {
     if (!locked && my[m.id] && !m.bonus && !mLocked(m, rounds[view])) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
   }
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
-  const lc = last ? `<button type="button" class="cmp${last.to.includes(uid) ? ' tome' : ''}" data-cm="${esc(m.id)}" aria-label="${esc(m.home)} – ${esc(m.away)} lafları, ${cs.length} laf">${avatar(last.u, 30)}<span class="cmq"><b>${esc(nick(last.u))}</b><span class="cmx">${atTags(last)}${emo(esc(last.t))}</span></span>${cs.length > 1 ? `<i class="cmc">+${cs.length - 1}</i>` : ''}</button>` : '';
-  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}"><img src="emoji/1f4e3.webp" alt="" width="20" height="20" draggable="false">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
-  return jl + bar + lc + str;
+  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}</div>`;
+  return jl + bar + str;
 }
 function toggleXp(x) {
   const { mid, xp } = x.dataset, k = `${view}:${mid}:${xp}`, open = !xpOpen.has(k), tm = x.matches('.mt,.tm,.mkcl');
@@ -678,7 +677,6 @@ function toggleXp(x) {
 $('#list').addEventListener('keydown', e => { const t = e.target.closest('.tm[data-xp]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleXp(t) } });
 $('#list').addEventListener('click', e => {
   const x = e.target.closest('[data-xp]'); if (x) { toggleXp(x); return }
-  const c = e.target.closest('[data-cm]'); if (c) { openCm(view, c.dataset.cm); return }
   const j = e.target.closest('[data-jk]'); if (!j || !isReg() || !ready) return;
   const id = j.dataset.jk, m = (rounds[view]?.matches || []).find(q => q.id === id), cur = jkOn(view);
   if (!m || m.bonus || mLocked(m, rounds[view]) || !mine[view]?.[id]) return;
@@ -888,10 +886,10 @@ function applyTab() {
   applySlip(); if (tab === 'kupon' && !w) syncDays();
 }
 
-function render() { fresh(); renderTop(); drawTags(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); maybeStory(); badgeNews() }
+function render() { fresh(); renderTop(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); drawTags(); drawChat(); maybeStory(); badgeNews() }
 
-const TABS = ['kupon', 'siralama', 'haftalar', 'profil', 'kurallar', 'yonetim'];
-function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
+const TABS = ['kupon', 'siralama', 'sohbet', 'haftalar', 'profil', 'kurallar', 'yonetim'];
+function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); drawChat(); shSize(); drawTags(); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t !== tab) go(t) });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'profil') { prof = uid; renderProfile() } go(b.dataset.t) });
 $('#home').addEventListener('click', () => { if (!showW()) go('kupon') });
@@ -1026,8 +1024,8 @@ $('#shgo').addEventListener('click', async () => {
   try { await navigator.share({ files: [new File([shBlob], 'banko-kupon.png', { type: 'image/png' })], text: `Banko kuponum – ${location.origin}${location.pathname}` }) } catch (e) { if (e?.name !== 'AbortError') toast('Paylaşılamadı, görseli indirip gönderebilirsin.') }
 });
 $('#shcp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareText()); toast('Kupon metni kopyalandı.') } catch { toast('Kopyalanamadı.') } });
-document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) { m.hidden = true; if (m.id === 'cmm') cmAt = null } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) { m.hidden = true; if (m.id === 'cmm') cmAt = null } }) });
+document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) m.hidden = true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) m.hidden = true }) });
 
 /* ---------- hatırlatma ---------- */
 const soonMissing = (mins) => { const my = mine[view] || {}, now = Date.now(), r = rounds[view]; return myMatches().filter(m => !mLocked(m, r) && !my[m.id] && dlOf(m, r) - now <= mins * 60000) };
@@ -1371,9 +1369,9 @@ function listen() {
   // yeni düzen yüklü mü? (yeni kurallarda kendi belgeni her zaman okuyabilirsin; eski kurallarda bu yol kapalı)
   probeKp();
   unsubs.push(f.onSnapshot(f.collection(fs, 'reacts'), onReacts, () => { }));
-  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); drawCm(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
+  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
 }
-function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; myC = {}; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
+function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; shWait.clear(); shIn = false; shRe = shM = null; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
 
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
@@ -1444,7 +1442,7 @@ $('#team').addEventListener('change', e => paintPics($('#pics'), e.target.value)
 $('#eteam').addEventListener('change', e => paintPics($('#epics'), e.target.value));
 
 /* ===================== emoji tepkileri ===================== */
-let reacts = {}, myR = {}, myC = {}, rOk = false, rTmr = null, rSeen = null, cSeen = null, rxOpen = null;
+let reacts = {}, myR = {}, rOk = false, rTmr = null, rSeen = null, cSeen = null, rxOpen = null;
 const EMO = ['😂', '🔥', '🤡', '👏', '😱', '💀'];
 const rKey = (rid, mid, to) => `${rid}|${mid}|${to}`;
 function reactsOn(k) {
@@ -1461,7 +1459,7 @@ function rxHtml(rid, m, to) {
 }
 async function saveReacts() {
   if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return false }
-  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, c: myC, at: fb.fs.serverTimestamp() }); return true }
+  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, at: fb.fs.serverTimestamp() }, { mergeFields: ['r', 'at'] }); return true }
   catch (e) { toast('Kaydedilemedi, birazdan tekrar dene.'); return false }
 }
 document.addEventListener('click', e => {
@@ -1472,32 +1470,15 @@ document.addEventListener('click', e => {
 });
 function onReacts(s) {
   const o = {}; s.forEach(d => { o[d.id] = d.data() }); reacts = o;
-  if (!rTmr && !cBusy) { myR = clone(reacts[uid]?.r); myC = clone(reacts[uid]?.c) } if (!s.metadata.fromCache) rOk = true;
-  const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if (k.endsWith('|' + uid) && EMO.includes(e)) mineNow.add(`${u}|${k}|${e}`);
-  if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
+  if (!rTmr) myR = clone(reacts[uid]?.r); if (!s.metadata.fromCache) rOk = true;
+  const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if ((k.endsWith('|' + uid) || k.startsWith(`sohbet|${uid}|`)) && EMO.includes(e)) mineNow.add(`${u}|${k}|${e}`);
+  if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); if (rid === 'sohbet') { if (players[u]) toast(`${nick(u)} mesajına ${fresh[fresh.length - 1].split('|').pop()} bıraktı`) } else toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
   rSeen = mineNow; renderProfile();
-  const cm = new Map(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, l] of Object.entries(d.c || {})) for (const x of l || []) cm.set(`${u}|${k}|${x.at}`, x);
-  if (cSeen) { const f = [...cm.keys()].filter(k => !cSeen.has(k)); if (f.length) { const me = f.filter(k => (cm.get(k).to || []).includes(uid)), k = me[me.length - 1] || f[f.length - 1], [u, rid, mid] = k.split('|'), m = rounds[rid]?.matches?.find(x => x.id === mid); if (m && players[u] && !(cmAt && cmAt.rid === rid && cmAt.mid === mid)) { const x = cm.get(k); toast(me.length ? `${nick(u)} sana laf attı: "${x.t}"` : `${nick(u)}, ${m.home} – ${m.away}: "${x.t}"`); if (me.length) { buzz([40, 60, 40]); if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') notify(`${nick(u)} sana laf attı`, `${m.home} – ${m.away}: ${x.t}`) } } } }
-  cSeen = new Set(cm.keys()); renderKupon(); drawTags(); drawCm();
+  shNews(); drawTags(); drawChat();
 }
 
-/* ===================== laf atma (maç yorumları) ===================== */
-let cmAt = null, cBusy = false;
-const CM_MAX = 140, CM_PER = 10, cKey = (rid, mid) => `${rid}|${mid}`;
-function cmOn(rid, mid) {
-  const k = cKey(rid, mid), out = [], hid = new Set(cfg.hidC || []);
-  for (const u of new Set([...Object.keys(reacts), uid].filter(Boolean))) {
-    if (!players[u]) continue; const l = (u === uid ? myC : reacts[u]?.c || {})[k];
-    for (const x of Array.isArray(l) ? l : []) if (x?.t && !hid.has(`${u}|${k}|${x.at}`)) out.push({ u, t: String(x.t).slice(0, CM_MAX), at: +x.at || 0, to: (Array.isArray(x.to) ? x.to : []).filter(id => players[id]) });
-  }
-  return out.sort((a, b) => a.at - b.at);
-}
-// etiketleme: lafın "to" alanında etiketlenen oyuncuların kimliği durur
-let cmTo = [];
-const atTags = x => x.to.map(id => `<b class="at${id === uid ? ' me' : ''}">@${esc(nick(id))}</b> `).join('');
-
-/* emoji: Microsoft Fluent Emoji 3D (MIT), emoji/ klasöründe. Laf düz metin (unicode) olarak saklanır, ekranda görsele çevrilir. */
-const EMS = [["Maç", [["⚽", "26bd"], ["🥅", "1f945"], ["🏆", "1f3c6"], ["🥇", "1f947"], ["🟨", "1f7e8"], ["🟥", "1f7e5"], ["📣", "1f4e3"], ["🔥", "1f525"], ["💯", "1f4af"], ["🎯", "1f3af"], ["🐐", "1f410"], ["👑", "1f451"], ["🚀", "1f680"], ["💪", "1f4aa"], ["⚡", "26a1"], ["🧿", "1f9ff"]]], ["Laf", [["😂", "1f602"], ["🤣", "1f923"], ["😅", "1f605"], ["😏", "1f60f"], ["😜", "1f61c"], ["🤡", "1f921"], ["💀", "1f480"], ["🙄", "1f644"], ["😤", "1f624"], ["😡", "1f621"], ["🤬", "1f92c"], ["😭", "1f62d"], ["😱", "1f631"], ["🥶", "1f976"], ["🤯", "1f92f"], ["🫠", "1fae0"], ["🤔", "1f914"], ["🧐", "1f9d0"], ["😎", "1f60e"], ["🥳", "1f973"], ["🤫", "1f92b"], ["🫡", "1fae1"], ["👀", "1f440"], ["🥲", "1f972"], ["😬", "1f62c"], ["🤐", "1f910"], ["😇", "1f607"], ["🤑", "1f911"]]], ["El", [["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["🫵", "1faf5"], ["👋", "1f44b"], ["🤞", "1f91e"], ["✌️", "270c"], ["👌", "1f44c"], ["🤌", "1f90c"]]], ["Diğer", [["💩", "1f4a9"], ["🍿", "1f37f"], ["🧂", "1f9c2"], ["🐔", "1f414"], ["🐢", "1f422"], ["🦁", "1f981"], ["🦅", "1f985"], ["🐟", "1f41f"], ["💸", "1f4b8"], ["📉", "1f4c9"], ["📈", "1f4c8"], ["❤️", "2764"], ["💔", "1f494"], ["🎉", "1f389"], ["🍀", "1f340"], ["☕", "2615"], ["🚑", "1f691"], ["🪦", "1faa6"], ["🧹", "1f9f9"], ["🔔", "1f514"]]]];
+/* emoji: Microsoft Fluent Emoji 3D (MIT), emoji/ klasöründe. Mesaj düz metin (unicode) olarak saklanır, ekranda görsele çevrilir. */
+const EMS = [["Maç", [["⚽", "26bd"], ["🥅", "1f945"], ["🏆", "1f3c6"], ["🥇", "1f947"], ["🟨", "1f7e8"], ["🟥", "1f7e5"], ["📣", "1f4e3"], ["🔥", "1f525"], ["💯", "1f4af"], ["🎯", "1f3af"], ["🐐", "1f410"], ["👑", "1f451"], ["🚀", "1f680"], ["💪", "1f4aa"], ["⚡", "26a1"], ["🧿", "1f9ff"]]], ["Yüz", [["😂", "1f602"], ["🤣", "1f923"], ["😅", "1f605"], ["😏", "1f60f"], ["😜", "1f61c"], ["🤡", "1f921"], ["💀", "1f480"], ["🙄", "1f644"], ["😤", "1f624"], ["😡", "1f621"], ["🤬", "1f92c"], ["😭", "1f62d"], ["😱", "1f631"], ["🥶", "1f976"], ["🤯", "1f92f"], ["🫠", "1fae0"], ["🤔", "1f914"], ["🧐", "1f9d0"], ["😎", "1f60e"], ["🥳", "1f973"], ["🤫", "1f92b"], ["🫡", "1fae1"], ["👀", "1f440"], ["🥲", "1f972"], ["😬", "1f62c"], ["🤐", "1f910"], ["😇", "1f607"], ["🤑", "1f911"]]], ["El", [["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["🫵", "1faf5"], ["👋", "1f44b"], ["🤞", "1f91e"], ["✌️", "270c"], ["👌", "1f44c"], ["🤌", "1f90c"]]], ["Diğer", [["💩", "1f4a9"], ["🍿", "1f37f"], ["🧂", "1f9c2"], ["🐔", "1f414"], ["🐢", "1f422"], ["🦁", "1f981"], ["🦅", "1f985"], ["🐟", "1f41f"], ["💸", "1f4b8"], ["📉", "1f4c9"], ["📈", "1f4c8"], ["❤️", "2764"], ["💔", "1f494"], ["🎉", "1f389"], ["🍀", "1f340"], ["☕", "2615"], ["🚑", "1f691"], ["🪦", "1faa6"], ["🧹", "1f9f9"], ["🔔", "1f514"]]]];
 const EMF = new Map(EMS.flatMap(([, l]) => l.map(([c, f]) => [c.replace(/\uFE0F/g, ''), f])));
 const EMRX = new RegExp('(' + [...EMF.keys()].sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', 'gu');
 const emo = h => h.replace(EMRX, (m, c) => `<img class="emo" src="emoji/${EMF.get(c)}.webp" alt="${m}" draggable="false">`);
@@ -1511,76 +1492,221 @@ function drawEmo() {
   $('#emg').innerHTML = cats[emCat][1].map(([c, f]) => `<button type="button" data-em="${c}" aria-label="${c}"><img src="emoji/${f}.webp" alt="" width="30" height="30" loading="lazy" draggable="false"></button>`).join('');
 }
 function emoToggle(on) { const p = $('#emp'); p.hidden = on === undefined ? !p.hidden : !on; $('#emb').setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) drawEmo() }
-$('#emb').addEventListener('click', () => emoToggle());
+$('#emb').addEventListener('click', () => { shPick = false; shBars(); emoToggle() });
 $('#emt').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (b) { emCat = +b.dataset.ec; drawEmo() } });
 $('#emg').addEventListener('click', e => {
-  const b = e.target.closest('[data-em]'); if (!b) return; const c = b.dataset.em, i = $('#cmi');
-  if (i.value.length + c.length > CM_MAX) { toast(`Laf en fazla ${CM_MAX} karakter olabilir.`); return }
+  const b = e.target.closest('[data-em]'); if (!b) return; const c = b.dataset.em, i = $('#shi');
+  if (i.value.length + c.length > SH_MAX) { toast(`Mesaj en fazla ${SH_MAX} karakter olabilir.`); return }
   const s = i.selectionStart ?? i.value.length, en = i.selectionEnd ?? s;
   i.value = i.value.slice(0, s) + c + i.value.slice(en); const p = s + c.length; try { i.setSelectionRange(p, p) } catch { }
   lsSet('bk_emo', JSON.stringify([c, ...emRec().filter(x => x !== c)].slice(0, 16)));
-  cmLeft(); drawWho(); if (matchMedia('(hover:hover)').matches) i.focus();
+  shFit(); if (matchMedia('(hover:hover)').matches) i.focus();
 });
-const seenTags = () => { try { return new Set(JSON.parse(lsGet('bk_tag_' + uid) || '[]')) } catch { return new Set() } };
-const tagKey = x => `${x.u}|${x.rid}|${x.mid}|${x.at}`;
-function myTags() {
-  if (!isReg() || !rOk) return []; const seen = seenTags(), out = [];
-  for (const [rid, r] of Object.entries(rounds)) for (const m of r.matches || []) for (const x of cmOn(rid, m.id)) if (x.u !== uid && x.to.includes(uid)) { const y = { ...x, rid, mid: m.id, m }; if (!seen.has(tagKey(y))) out.push(y) }
-  return out.sort((a, b) => b.at - a.at);
+
+/* ===================== sohbet =====================
+   Herkesin mesajı kendi reacts/{uid} belgesinde, c["sohbet|genel"] dizisinde durur: { t, at, to?, re?: { u, at }, m?: "hafta|maç" }.
+   Mesaj tepkileri aynı belgenin r alanında "sohbet|{yazan}|{at}" anahtarıyla durur. Firestore kuralları değişmeden çalışır.
+   Eski maç altı "laf"lar c alanının diğer anahtarlarında arşiv olarak kalır, sitede gösterilmez. */
+const SH = 'sohbet|genel', SH_MAX = 500, SH_KEEP = 200, SH_PAGE = 120, HERKES = '@herkes';
+let shShow = SH_PAGE, shRe = null, shM = null, shAct = null, shMark = 0, shHtml = '', shPick = false, shIn = false;
+const shWait = new Set(); // sunucuya henüz ulaşmamış kendi mesajlarımız
+const rxKey = x => `sohbet|${x.u}|${x.at}`, shId = x => `${x.u}|${x.at}`;
+const reDoc = () => fb.fs.doc(fs, 'reacts', uid);
+const shRaw = u => { const l = reacts[u]?.c?.[SH]; return Array.isArray(l) ? l.filter(x => x && +x.at && (x.t || x.m)) : [] };
+const shMatch = k => { const [r, id] = String(k || '').split('|'); return rounds[r]?.matches?.find(x => x.id === id) || null };
+function shAll() {
+  const hid = new Set(cfg.hidC || []), out = [];
+  for (const u of Object.keys(reacts)) if (players[u]) for (const x of shRaw(u)) if (!hid.has(`${u}|${SH}|${x.at}`)) out.push({ u, t: String(x.t || '').slice(0, SH_MAX), at: +x.at, to: Array.isArray(x.to) ? x.to : [], re: x.re?.u ? x.re : null, m: typeof x.m === 'string' ? x.m : '' });
+  return out.sort((a, b) => a.at - b.at || (a.u < b.u ? -1 : 1));
 }
+const shSeen = () => +lsGet('bk_sh_' + uid) || 0;
+const shForMe = x => x.u !== uid && (x.to.includes(uid) || x.re?.u === uid);
+const shOpen = () => tab === 'sohbet' && isReg() && !$('#main').hidden && document.visibilityState === 'visible';
+function shRead(l) { const x = l[l.length - 1]; if (x && x.at > shSeen()) lsSet('bk_sh_' + uid, String(x.at)) }
+// sekmedeki sayı ve sana yazılınca üstte çıkan şerit
 function drawTags() {
-  const l = myTags(), el = $('#tgb'); el.hidden = !l.length; if (!l.length) { el.innerHTML = ''; return }
-  const x = l[0]; el.innerHTML = `<button type="button" data-tg="${esc(x.rid)}|${esc(x.mid)}">${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} sana laf attı</b><small>${esc(x.m.home)} – ${esc(x.m.away)}: ${emo(esc(x.t))}</small></span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}</button>`;
+  const el = $('#tgb'), b = $('#shn'), l = isReg() ? shAll().filter(x => x.u !== uid && x.at > shSeen()) : [], me = l.filter(shForMe), on = tab === 'sohbet';
+  b.hidden = !l.length || on; b.textContent = l.length > 99 ? '99+' : l.length; b.classList.toggle('me', !!me.length);
+  $('#tabs [data-t=sohbet]').setAttribute('aria-label', l.length && !on ? `Sohbet, ${l.length} yeni mesaj` : 'Sohbet');
+  el.hidden = !me.length || on; if (el.hidden) { el.innerHTML = ''; return }
+  const x = me[me.length - 1];
+  el.innerHTML = `<button type="button" data-tg>${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} ${x.re?.u === uid ? 'sana cevap verdi' : 'senden bahsetti'}</b><small>${emo(esc(shText(x)))}</small></span>${me.length > 1 ? `<i>+${me.length - 1}</i>` : ''}</button>`;
 }
-function readTags(rid, mid) {
-  const l = myTags().filter(x => x.rid === rid && x.mid === mid); if (!l.length) return;
-  lsSet('bk_tag_' + uid, JSON.stringify([...seenTags(), ...l.map(tagKey)].slice(-300))); drawTags();
+$('#tgb').addEventListener('click', e => { if (e.target.closest('[data-tg]')) go('sohbet') });
+const shText = x => { const m = shMatch(x.m); return x.t || (m ? `${m.home} – ${m.away}` : 'Maç') };
+const rxEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function shBody(x) {
+  let h = '', i = 0; const add = s => { h += shTag(emo(esc(s)), x) };
+  for (const m of x.t.matchAll(/https?:\/\/[^\s<>"']+/g)) { const u = m[0].replace(/[.,!?;:)]+$/, ''); add(x.t.slice(i, m.index)); h += `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u)}</a>`; i = m.index + u.length }
+  add(x.t.slice(i)); return h;
 }
-$('#tgb').addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (b) openCm(...b.dataset.tg.split('|')) });
-function drawWho() {
-  const q = (/(?:^|\s)@([^@]*)$/.exec($('#cmi').value) || [])[1], fq = lk(q || '');
-  const ids = Object.keys(players).filter(id => id !== uid && (cmTo.includes(id) || !fq || lk(nick(id)).includes(fq))).sort((a, b) => nick(a).localeCompare(nick(b), 'tr'));
-  $('#cmw').hidden = !ids.length && !fq;
-  $('#cmwl').innerHTML = ids.map(id => `<button type="button" data-to="${esc(id)}" aria-pressed="${cmTo.includes(id)}">${avatar(id, 28)}<span>${esc(nick(id))}</span></button>`).join('') || '<span class="mut">Bu isimde oyuncu yok.</span>';
+function shTag(h, x) {
+  const ns = x.to.filter(id => players[id]).map(id => [esc(nick(id)), id === uid]).sort((a, b) => b[0].length - a[0].length);
+  if (!ns.length) return h;
+  return h.replace(new RegExp('@(herkes|' + ns.map(n => rxEsc(n[0])).join('|') + ')', 'gi'), (m, n) => `<b class="sh-at${n.toLowerCase() === 'herkes' || ns.some(q => q[1] && lk(q[0]) === lk(n)) ? ' me' : ''}">${m}</b>`);
 }
-$('#cmwl').addEventListener('click', e => {
-  const b = e.target.closest('[data-to]'); if (!b) return; const id = b.dataset.to, i = $('#cmi');
-  cmTo = cmTo.includes(id) ? cmTo.filter(x => x !== id) : [...cmTo, id];
-  i.value = i.value.replace(/(^|\s)@[^@]*$/, '$1'); cmLeft(); const sc = $('#cmwl').scrollLeft; drawWho(); $('#cmwl').scrollLeft = sc; i.focus();
+// mesaja eklenen maç: canlı skor, bakanın kendi tahmini; maç başlayınca yazanın tahmini de görünür
+function shCard(x) {
+  const m = shMatch(x.m); if (!m) return x.m ? '<span class="sh-mc"><small>Bu maç artık listede yok.</small></span>' : '';
+  const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''), rid = x.m.split('|')[0], go = started(m), on = m.lv?.state === 'in' && !m.res;
+  const st = m.res ? 'Maç sonu' : m.score === 'Ertelendi' ? 'Ertelendi' : on ? (liveLabel(m.lv) || 'Canlı') : go ? 'Başladı' : `${dayOf(m.ko)} ${hm(m.ko)}`;
+  const P = (id, n) => { const p = pickOf(id, rid)[m.id]; return p ? `<span class="sh-p ${pickState(m, p)}">${esc(n)}: <b>${esc(sLab(p))}</b></span>` : '' };
+  const ps = P(uid, 'Sen') + (x.u !== uid && go ? P(x.u, nick(x.u)) : '');
+  return `<span class="sh-mc"><small${on ? ' class="on"' : ''}>${esc(st)}</small><span class="sh-tm">${kit(m.home)}<b>${esc(m.home)}</b><i>${g ? g[1] : ''}</i></span><span class="sh-tm">${kit(m.away)}<b>${esc(m.away)}</b><i>${g ? g[2] : ''}</i></span>${ps ? `<span class="sh-ps">${ps}</span>` : ''}</span>`;
+}
+const shDay = t => { const f = d => d.toLocaleDateString('tr-TR', { timeZone: TZ }), d = new Date(t), n = new Date(); return f(d) === f(n) ? 'Bugün' : f(d) === f(new Date(n - 864e5)) ? 'Dün' : d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }) };
+// son biten haftanın birincisi 👑, barajın altında kalanı 🤡
+function shTitles() {
+  const rid = Object.keys(rounds).sort().filter(r => weekDone(rounds[r])).pop(), o = {}; if (!rid) return o;
+  for (const id of cahils(rid)) o[id] = '<i title="Futbol cahili">🤡</i>';
+  for (const x of weekRows(rid)) if (x.rk === 1 && x.pts > 0) o[x.id] = '<i title="Son haftanın birincisi">👑</i>';
+  return o;
+}
+const emoS = e => `<img class="emo" src="emoji/${EMF.get(e)}.webp" alt="${e}" draggable="false">`;
+function shRow(x, p, nx, tl, byId) {
+  const mine = x.u === uid, id = shId(x), gap = 5 * 60000, first = !p || p.u !== x.u || x.at - p.at > gap || p.cut, last = !nx || nx.u !== x.u || nx.at - x.at > gap;
+  const q = x.re && byId.get(`${x.re.u}|${x.re.at}`), rx = Object.entries(reactsOn(rxKey(x))), big = !x.re && !x.m && emoOnly(x.t), act = shAct === id;
+  const quote = x.re ? `<button type="button" class="sh-q" ${q ? `data-shj="${esc(shId(q))}"` : 'disabled'}><b>${esc(players[x.re.u] ? nick(x.re.u) : 'Oyuncu')}</b><span>${q ? emo(esc(shText(q))) : 'Mesaj silinmiş'}</span></button>` : '';
+  const bar = act ? `<div class="sh-act"><div class="sh-em">${EMO.map(e => `<button type="button" data-shx="${e}" aria-label="${e} tepkisi" aria-pressed="${myR[rxKey(x)] === e}">${emoS(e)}</button>`).join('')}</div><button type="button" data-shr>Cevapla</button>${x.t ? '<button type="button" data-shc>Kopyala</button>' : ''}${mine || owner ? '<button type="button" class="del" data-shd>Sil</button>' : ''}</div>` : '';
+  return `<div class="sh-r${mine ? ' my' : ''}${first ? ' f' : ''}${shForMe(x) ? ' tome' : ''}" data-id="${esc(id)}">${mine ? '' : last ? `<button type="button" class="sh-av" data-shp="${esc(x.u)}" aria-label="${esc(nick(x.u))} profili">${avatar(x.u, 34)}</button>` : '<span class="sh-av"></span>'}<div class="sh-c">${first && !mine ? `<span class="sh-n">${esc(nick(x.u))}${tl[x.u] || ''}</span>` : ''}<div class="sh-b${big ? ' big' : ''}" data-shb role="button" tabindex="0" aria-expanded="${act}">${quote}${shCard(x)}${x.t ? `<span class="sh-t">${shBody(x)}</span>` : ''}<time>${esc(hm(x.at))}${mine ? (shWait.has(x.at) ? ' · gönderiliyor' : '') : ''}</time></div>${rx.length ? `<div class="sh-rx">${rx.map(([e, us]) => `<button type="button" data-shx="${e}" class="${us.includes(uid) ? 'me' : ''}" title="${esc(us.map(nick).join(', '))}" aria-label="${e} ${us.length} tepki: ${esc(us.map(nick).join(', '))}">${emoS(e)}<b>${us.length}</b></button>`).join('')}</div>` : ''}${bar}</div></div>`;
+}
+const shEnd = () => { const b = $('#shl'); return b.scrollHeight - b.scrollTop - b.clientHeight < 80 };
+function shDown(smooth) { const b = $('#shl'); b.scrollTo({ top: b.scrollHeight, behavior: smooth && !RM.matches ? 'smooth' : 'auto' }) }
+function drawChat() {
+  const on = tab === 'sohbet' && !$('#main').hidden; document.body.classList.toggle('sh-on', on); if (!on) { shIn = false; return }
+  const reg = isReg(); $('#shf').hidden = !reg; $('#sho').hidden = reg; if (!reg) { $('#shl').innerHTML = shHtml = ''; $('#shs').textContent = ''; return }
+  const enter = !shIn && rOk, all = shAll(), box = $('#shl'); if (enter) { shIn = true; $('#toast').hidden = true; shMark = shSeen(); shAct = null }
+  const l = all.slice(-shShow), byId = new Map(all.map(x => [shId(x), x])), tl = shTitles(), n = Object.keys(players).length, fresh1 = shMark ? all.find(x => x.u !== uid && x.at > shMark) : null;
+  $('#shs').textContent = `${n} oyuncu`;
+  let h = all.length > l.length ? '<button type="button" class="sh-more" data-shm>Daha eskileri göster</button>' : '', day = '', p = null;
+  if (!l.length) h = !rOk ? '<p class="sh-0">Mesajlar yükleniyor…</p>' : `<div class="sh-0">${emoS('🍿')}<h3>Sohbeti sen başlat</h3><p>Burası herkesin ortak sohbeti. İlk mesajı yaz ya da birine dokun:</p><div>${['Selam millet 👋', 'Bu hafta kim yatar? 🤡', 'Şampiyon belli 👑'].map(t => `<button type="button" data-shq="${t}">${emo(t)}</button>`).join('')}</div></div>`;
+  l.forEach((x, i) => {
+    const d = shDay(x.at); let cut = false;
+    if (d !== day) { h += `<p class="sh-d"><span>${esc(d)}</span></p>`; day = d; cut = true }
+    if (fresh1 && x === fresh1) { h += '<p class="sh-d new" id="shnew"><span>Yeni mesajlar</span></p>'; cut = true }
+    h += shRow(x, p && { ...p, cut }, l[i + 1], tl, byId); p = x;
+  });
+  const end = shEnd();
+  if (h !== shHtml) { const t = box.scrollTop, a = [...box.querySelectorAll('[data-id]')].find(e => e.offsetTop + e.offsetHeight > t), ai = a?.dataset.id, ao = a ? a.offsetTop - t : 0, f = box.contains(document.activeElement) ? document.activeElement.closest('[data-id]')?.dataset.id : null; box.innerHTML = shHtml = h; const b = ai && shEl(ai); box.scrollTop = b ? b.offsetTop - ao : t; /* okunan yer kaymasın */ if (f) shEl(f)?.querySelector('[data-shb]')?.focus({ preventScroll: true }) }
+  shSize();
+  if (enter) { const w = $('#shnew'); shDown(); if (w && w.offsetTop < box.scrollTop) box.scrollTop = w.offsetTop - 12 } else if (end) shDown();
+  if (shOpen() && rOk) shRead(all); shBtn();
+}
+const shEl = id => [...$('#shl').querySelectorAll('[data-id]')].find(e => e.dataset.id === id);
+function shBtn() { $('#shdn').hidden = shEnd() }
+let shBot = true; // en alttaysa, emoji ya da maç listesi açılıp alan daralınca da en altta kalır
+$('#shl').addEventListener('scroll', () => { shBot = shEnd(); shBtn() }, { passive: true });
+new ResizeObserver(() => { if (shBot) shDown(); shBtn() }).observe($('#shl'));
+$('#shdn').addEventListener('click', () => shDown(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab === 'sohbet') { drawChat(); drawTags() } });
+// telefonda klavye açılınca sohbet, görünen alana sığar
+function shSize() {
+  const el = $('#shw'); if (tab !== 'sohbet') { document.body.classList.remove('sh-kb'); el.style.top = el.style.height = ''; return }
+  const v = window.visualViewport, end = shEnd(); if (!v) return;
+  const kb = matchMedia('(max-width:759px)').matches && document.documentElement.clientHeight - v.height > 140 && document.activeElement === $('#shi');
+  document.body.classList.toggle('sh-kb', kb); el.style.top = kb ? v.offsetTop + 'px' : ''; el.style.height = kb ? v.height + 'px' : ''; if (end) shDown();
+}
+window.visualViewport?.addEventListener('resize', shSize); window.visualViewport?.addEventListener('scroll', shSize);
+$('#shi').addEventListener('blur', () => setTimeout(shSize, 60));
+
+/* yazma alanı */
+const shFit = () => { const i = $('#shi'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight + 2, 132) + 'px'; $('#shsend').disabled = !i.value.trim() && !shM; const n = SH_MAX - i.value.length; $('#shc').hidden = n > 60; $('#shc').textContent = n };
+function shBars() {
+  const m = shMatch(shM), a = [];
+  if (shRe) a.push(`<div><span><b>${esc(shRe.u === uid ? 'Kendi mesajın' : nick(shRe.u))}</b><small>${emo(esc(shText(shRe)))}</small></span><button type="button" data-shz="re" aria-label="Cevaplamayı bırak">×</button></div>`);
+  if (m) a.push(`<div><span><b>Maç eklendi</b><small>${esc(m.home)} – ${esc(m.away)}</small></span><button type="button" data-shz="m" aria-label="Maçı çıkar">×</button></div>`);
+  $('#shb').innerHTML = a.join(''); $('#shb').hidden = !a.length;
+  $('#shmp').hidden = !shPick; $('#shmb').setAttribute('aria-expanded', String(shPick));
+  if (shPick) $('#shmp').innerHTML = (rounds[curId()]?.matches || []).map(x => `<button type="button" data-shk="${esc(curId())}|${esc(x.id)}">${kit(x.home)}<span>${esc(x.home)} – ${esc(x.away)}</span><small>${esc(sc2(x.score) ? x.score : hm(x.ko))}</small></button>`).join('') || '<p class="mut">Bu hafta maç yok.</p>';
+  shFit();
+}
+// yazarken @ ile kişi önerisi
+function shAsk() {
+  const i = $('#shi'), m = /(?:^|\s)@([^@\n]{0,20})$/.exec(i.value.slice(0, i.selectionStart ?? i.value.length)), el = $('#sha'), q = m && lk(m[1]);
+  const l = m ? [['herkes', ''], ...Object.keys(players).filter(id => id !== uid).map(id => [nick(id), id]).sort((a, b) => a[0].localeCompare(b[0], 'tr'))].filter(([n]) => lk(n).startsWith(q)) : [];
+  el.hidden = !l.length; el.innerHTML = l.map(([n, id]) => `<button type="button" data-sha="${esc(n)}">${id ? avatar(id, 28) : '<span class="av" style="width:28px;height:28px;background:#8a6a14">@</span>'}<span>${esc(n)}</span></button>`).join('');
+}
+$('#sha').addEventListener('click', e => {
+  const b = e.target.closest('[data-sha]'); if (!b) return; const i = $('#shi'), c = i.selectionStart ?? i.value.length, l = i.value.slice(0, c).replace(/@[^@\n]*$/, '@' + b.dataset.sha + ' ');
+  i.value = (l + i.value.slice(c)).slice(0, SH_MAX); i.focus(); i.setSelectionRange(l.length, l.length); shAsk(); shFit();
 });
-const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' sa önce' : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: TZ }) };
-function openCm(rid, mid) { cmAt = { rid, mid }; cmTo = []; $('#cmi').value = ''; emoToggle(false); drawWho(); $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); readTags(rid, mid); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
-function cmLeft() { $('#cmn').textContent = `${$('#cmi').value.length}/${CM_MAX}` }
-function drawCm() {
-  if (!cmAt || $('#cmm').hidden) return;
-  const m = rounds[cmAt.rid]?.matches?.find(x => x.id === cmAt.mid); if (!m) return;
-  const l = cmOn(cmAt.rid, cmAt.mid), box = $('#cml');
-  $('#cmh').textContent = `${m.home} – ${m.away}`;
-  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.to.includes(uid) ? ' tome' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span${!x.to.length && emoOnly(x.t) ? ' class="big"' : ''}>${atTags(x)}${emo(esc(x.t))}</span></div>${x.u !== uid && isReg() ? `<button type="button" data-re="${esc(x.u)}">Cevapla</button>` : ''}${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
-  if (box.dataset.n !== String(l.length)) { box.dataset.n = l.length; box.scrollTop = box.scrollHeight }
-  if (document.visibilityState === 'visible') readTags(cmAt.rid, cmAt.mid);
-  $('#cmf').hidden = !isReg(); if (!isReg()) $('#cmw').hidden = true; $('#cmo').hidden = isReg();
+const shTo = t => {
+  const s = lk(t); if (new RegExp(HERKES + '(?![\\p{L}\\p{N}])', 'u').test(s)) return Object.keys(players).filter(id => id !== uid);
+  return Object.keys(players).filter(id => id !== uid && new RegExp('@' + rxEsc(lk(nick(id))) + '(?![\\p{L}\\p{N}])', 'u').test(s));
+};
+$('#shi').addEventListener('input', () => { shAsk(); shFit() });
+$('#shi').addEventListener('focus', () => setTimeout(shSize, 250));
+$('#shi').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); shSend() } else if (e.key === 'Escape') { shRe = null; $('#sha').hidden = true; shBars() } });
+$('#shf').addEventListener('submit', e => { e.preventDefault(); shSend() });
+$('#shb').addEventListener('click', e => { const b = e.target.closest('[data-shz]'); if (!b) return; if (b.dataset.shz === 're') shRe = null; else shM = null; shBars() });
+$('#shmb').addEventListener('click', () => { shPick = !shPick; emoToggle(false); shBars() });
+$('#shmp').addEventListener('click', e => { const b = e.target.closest('[data-shk]'); if (b) { shM = b.dataset.shk; shPick = false; shBars(); $('#shi').focus() } });
+async function shPut(msg) {
+  const f = fb.fs, me = uid, own = shRaw(me);
+  shWait.add(msg.at);
+  // yazma anında yerelde görünür; sunucu kabul edince "gönderiliyor" kalkar
+  await f.setDoc(reDoc(), { c: { [SH]: f.arrayUnion(msg) }, at: f.serverTimestamp() }, { merge: true });
+  const old = own.slice().sort((a, b) => a.at - b.at).slice(0, Math.max(0, own.length + 1 - SH_KEEP));
+  if (old.length >= 20 && uid === me) f.setDoc(reDoc(), { c: { [SH]: f.arrayRemove(...old) } }, { merge: true }).catch(() => { });
 }
-$('#cmi').addEventListener('input', () => { cmLeft(); drawWho() });
-$('#cmf').addEventListener('submit', async e => {
-  e.preventDefault(); if (!isReg() || !cmAt || cBusy) return;
-  const t = $('#cmi').value.trim().replace(/\s+/g, ' ').slice(0, CM_MAX), k = cKey(cmAt.rid, cmAt.mid); if (!t) return;
+async function shSend(txt) {
+  const i = $('#shi'), quick = typeof txt === 'string', t = (quick ? txt : i.value).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, SH_MAX); if (!isReg() || (!t && !shM)) return;
   if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return }
-  const old = myC, l = myC[k] || []; if (l.length >= CM_PER) { toast(`Bir maça en fazla ${CM_PER} laf atabilirsin. Birini silip yenisini yaz.`); return }
-  cBusy = true; myC = { ...myC, [k]: [...l, { t, at: Date.now(), ...(cmTo.length ? { to: cmTo } : {}) }] }; const to = cmTo; cmTo = []; $('#cmi').value = ''; cmLeft(); drawWho(); drawCm();
-  if (!await saveReacts()) { myC = old; cmTo = to; $('#cmi').value = t; cmLeft(); drawWho() }
-  cBusy = false; drawCm(); renderKupon();
+  const to = shTo(t), re = shRe, m = shM, own = shRaw(uid), msg = { t, at: Math.max(Date.now(), ...own.map(x => x.at + 1)) };
+  if (to.length) msg.to = to; if (re) msg.re = { u: re.u, at: re.at }; if (m) msg.m = m;
+  if (!quick) i.value = ''; shRe = shM = null; shPick = false; shMark = 0; $('#sha').hidden = true; emoToggle(false); shBars();
+  const p = shPut(msg); buzz(15); drawChat(); shDown();
+  try { await p } catch (e) { console.warn('Banko sohbet:', e); toast('Mesaj gönderilemedi, birazdan tekrar dene.'); if (!quick && !i.value) { i.value = t; shRe = re; shM = m; shBars() } }
+  shWait.delete(msg.at); drawChat();
+}
+function shReact(id, e) {
+  const k = 'sohbet|' + id, f = fb.fs, off = myR[k] === e; myR = { ...myR }; if (off) delete myR[k]; else { myR[k] = e; buzz(25) }
+  shAct = null; drawChat();
+  f.setDoc(reDoc(), { r: { [k]: off ? f.deleteField() : e } }, { merge: true }).catch(() => toast('Kaydedilemedi, birazdan tekrar dene.'));
+}
+function shReply(x) { shRe = x; shAct = null; shBars(); drawChat(); $('#shi').focus() }
+async function shDel(x) {
+  if (!confirm(x.u === uid ? 'Mesajın silinsin mi?' : 'Bu mesaj siteden kaldırılsın mı?')) return; const f = fb.fs; shAct = null;
+  try {
+    if (x.u === uid) { const o = shRaw(uid).filter(y => +y.at === x.at); if (o.length) await f.setDoc(reDoc(), { c: { [SH]: f.arrayRemove(...o) } }, { merge: true }) }
+    else await f.setDoc(f.doc(fs, 'config', 'main'), { hidC: f.arrayUnion(`${x.u}|${SH}|${x.at}`) }, { merge: true });
+    toast('Mesaj silindi.');
+  } catch { toast('Silinemedi, birazdan tekrar dene.') }
+  drawChat();
+}
+function shJump(id) {
+  if (!shEl(id)) { shShow = 1e4; drawChat() }
+  const el = shEl(id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+}
+$('#shl').addEventListener('click', e => {
+  const T = s => e.target.closest(s); if (!isReg() || T('a')) return;
+  const q = T('[data-shq]'); if (q) return void shSend(q.dataset.shq);
+  if (T('[data-shm]')) { const b = $('#shl'), h = b.scrollHeight - b.scrollTop; shShow += SH_PAGE; drawChat(); b.scrollTop = b.scrollHeight - h; return }
+  const pr = T('[data-shp]'); if (pr) { prof = pr.dataset.shp; renderProfile(); go('profil'); return }
+  const j = T('[data-shj]'); if (j) return shJump(j.dataset.shj);
+  const r = T('[data-id]'); if (!r) return; const id = r.dataset.id, x = shAll().find(y => shId(y) === id); if (!x) return;
+  const em = T('[data-shx]'); if (em) return shReact(id, em.dataset.shx);
+  if (T('[data-shr]')) return shReply(x);
+  if (T('[data-shc]')) { navigator.clipboard?.writeText(x.t).then(() => toast('Mesaj kopyalandı.'), () => toast('Kopyalanamadı.')); shAct = null; drawChat(); return }
+  if (T('[data-shd]')) return void shDel(x);
+  if (T('[data-shb]') && !String(getSelection())) { shAct = shAct === id ? null : id; drawChat(); if (shAct) shEl(id)?.querySelector('.sh-act')?.scrollIntoView({ block: 'nearest' }) }
 });
-$('#cml').addEventListener('click', async e => {
-  const re = e.target.closest('[data-re]'); if (re) { if (!cmTo.includes(re.dataset.re)) cmTo = [...cmTo, re.dataset.re]; drawWho(); $('#cmwl [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('#cmi').focus(); return }
-  const b = e.target.closest('[data-cmx]'); if (!b || !cmAt || cBusy) return; const k = cKey(cmAt.rid, cmAt.mid), u = b.dataset.cmx, at = +b.dataset.at;
-  if (u === uid) {
-    const old = myC, l = (myC[k] || []).filter(x => x.at !== at); cBusy = true; myC = { ...myC }; if (l.length) myC[k] = l; else delete myC[k];
-    if (!await saveReacts()) myC = old; cBusy = false; drawCm(); renderKupon();
-  } else if (owner && confirm('Bu laf siteden kaldırılsın mı?')) {
-    try { await fb.fs.setDoc(fb.fs.doc(fs, 'config', 'main'), { hidC: fb.fs.arrayUnion(`${u}|${k}|${at}`) }, { merge: true }); toast('Laf kaldırıldı.') } catch { toast('Kaldırılamadı, tekrar dene.') }
-  }
-});
+$('#shl').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-shb]')) { e.preventDefault(); e.target.click() } });
+// mesajı sağa kaydırınca cevapla
+{
+  let s = null; const L = $('#shl');
+  L.addEventListener('touchstart', e => { const r = e.target.closest('[data-id]'), t = e.touches[0]; s = r && e.touches.length === 1 && isReg() ? { r, x: t.clientX, y: t.clientY, d: 0 } : null }, { passive: true });
+  L.addEventListener('touchmove', e => { if (!s) return; const t = e.touches[0], dx = t.clientX - s.x; if (!s.d && Math.abs(t.clientY - s.y) > 12) { s = null; return } if (dx > 14 || s.d) { s.d = Math.max(0, Math.min(72, dx - 14)); s.r.style.transform = `translateX(${s.d}px)` } }, { passive: true });
+  const end = ok => { if (!s) return; const { r, d } = s; s = null; r.style.transform = ''; if (ok && d > 48) { const x = shAll().find(y => shId(y) === r.dataset.id); if (x) { buzz(20); shReply(x) } } };
+  L.addEventListener('touchend', () => end(true)); L.addEventListener('touchcancel', () => end(false));
+}
+// yeni gelen mesajlar: sohbet kapalıyken yalnızca sana yazılanlar haber verir
+function shNews() {
+  const all = shAll().filter(x => x.u !== uid), f = cSeen ? all.filter(x => !cSeen.has(shId(x)) && shForMe(x) && x.at > Date.now() - 864e5) : [], x = f[f.length - 1];
+  if (rOk) cSeen = new Set(all.map(shId)); if (!x || shOpen()) return;
+  const h = `${nick(x.u)} ${x.re?.u === uid ? 'sana cevap verdi' : 'senden bahsetti'}`; toast(`${h}: ${shText(x)}`); buzz([40, 60, 40]);
+  if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') notify(h, shText(x));
+}
 
 /* ===================== haftanın hikâyesi ===================== */
 let st = null, stTmr = null, storyChecked = false;
