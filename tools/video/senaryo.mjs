@@ -76,7 +76,7 @@ const gun = new Date(Math.max(...ms.map(E.kot))).toISOString().slice(5, 10), tem
     B(sec(['Selam gençler, hoş geldiniz! Ben Banu.', 'Selam canlarım, özlediniz mi bizi? Ben Banu.', 'Oo kimleri görüyorum, hoş geldiniz! Ben Banu.', 'Toplanın bakalım, yine biz geldik! Ben Banu.'])),
     K(sec(['Ben de Koray, çaylar benden!', 'Ben de Koray. Çayım hazır, dilim daha da hazır!', 'Ben de Koray, bu hafta yine doluyum!', 'Ben de Koray, kimseyi kırmadan gitmem!']), { yuz: 'mutlu' }),
     B(`{${N}.|${buyuk(sira(N))}} hafta bitti, ${sy(oyn.length)} arkadaş kapıştı.${tema && gun >= '12-20' ? ' Yeni yıldan önce hesaplaşma vakti!' : ''}`),
-    yanan.length ? K(sec([`${buyuk(sy(yanan.length))} kişi baraja çakıldı. İsimler bende, birazdan!`, `Valla ${sy(yanan.length)} kişi barajda kaldı. Kim olduklarını biliyorum, kaçmasınlar!`, `Baraj ${sy(yanan.length)} arkadaşımızı aldı. Hepsini tek tek konuşacağız!`]), { yakin: 1, yuz: 'sinsi' })
+    yanan.length ? K(sec([`${buyuk(sy(yanan.length))} kişi baraja çakıldı. Kim mi? Birazdan!`, `Valla ${sy(yanan.length)} kişi barajda kaldı. Kim olduklarını biliyorum, kaçmasınlar!`, `Baraj ${sy(yanan.length)} arkadaşımızı aldı. Hepsini tek tek konuşacağız!`]), { yakin: 1, yuz: 'sinsi' })
       : K(sec(['Barajda kalan yok. Gözlerim doldu, helal size!', 'Valla herkes barajı geçmiş. Gurur duydum be!']), { yakin: 1, yuz: 'mutlu' })]);
 
   // 2) haftanın yıkımı: en az kişinin bildiği maçlar
@@ -145,7 +145,7 @@ const LAF = ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha �
       if (jk) aday.push(E.hit(jk, p[jk.id]) ? ['jt', `${tk(jk.home)}, ${tk(jk.away)} maçına bastığın joker cuk oturdu, eline sağlık!`, 'Jokeri tuttu'] : ['jy', `jokeri ${tk(jk.home)}, ${tk(jk.away)} maçına bastın, o da yattı. Canın sağ olsun!`, 'Jokeri yattı']);
       if (f > 0 && f < 4) aday.push(['yakin', `kürsüyü ${pu(f)} puanla kaçırdın. İçim yandı be!`, 'Kürsüyü kıl payı kaçırdı']);
       const ih = tm && ms.find(m => m.res && ((m.home === tm && p[m.id] === '1' && m.res !== '1') || (m.away === tm && p[m.id] === '2' && m.res !== '2')));
-      if (ih) aday.push(['ihanet', `${ih.home === tm ? ih.home : ih.away} seni yine üzdü. Gönül işte!`, 'Takımı üzdü']);
+      if (ih) aday.push(['ihanet', `${ih.home === tm ? ih.home : ih.away} seni bu hafta üzdü. Gönül işte!`, 'Takımı üzdü']);
       aday.push(['a', `${sy(x.rok)} doğruyla barajı geçtin, aferin sana!`, 'Barajı geçti'], ['b', `${sy(x.rok)} doğru yaptın. Fena değil, daha iyisini biliyoruz!`, 'Barajı geçti'], ['c', `sessiz sedasız ${sy(x.rok)} doğru. Gözüm üstünde!`, 'Sessiz ve derinden'], ['d', `${sy(x.rok)} doğru, içimizden biri işte!`, 'Barajı geçti'], ['e', `${sy(x.rok)} doğruyla yırttın, yine iyisin!`, 'Barajı geçti']);
       const s = aday.find(q => !kul.has(q[0])); kul.add(s[0]); return s;
     };
