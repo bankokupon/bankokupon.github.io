@@ -375,46 +375,49 @@ function renderWelcome() {
 /* ---------- Boxing Day teması: 24 Aralık – 28 Aralık 20:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
 const NYD_FROM = Date.parse('2026-12-28T20:00:00+03:00');
 const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < NYD_FROM })();
-/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; Boxing Day'in kar ve ışık altyapısını kullanır, renkleri index.html'deki body.nyd ---------- */
+/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; kar canvas'ı Boxing Day ile ortak, görünümü index.html'deki body.nyd ---------- */
 const NYD_ON = (() => { const t = Date.now(); return t >= NYD_FROM && t < Date.parse('2027-01-02T03:00:00+03:00') })();
 const NYD_WEEK = 'h2026-12-29', NYE = Date.parse('2027-01-01T00:00:00+03:00');
 const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
 const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#D9B24C" stroke="#A9842C" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#2C4C7C"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#213C64"/><rect x="11" y="32" width="42" height="4" fill="#14233B" opacity=".5"/><rect x="28" y="20" width="8" height="38" fill="#D9B24C"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
-/* kar: içeriğin arkasında tek canvas. Az tane, yavaş, yarı saydam; sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
+/* kar: Boxing Day'de içeriğin arkasında tek canvas; yılbaşında iri kristaller arkada, küçük taneler önde (yazı ve oranlar okunur kalsın diye); sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
 const bxSnow = (() => {
-  let cv = null, g = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null;
+  let cv = null, g = null, cb = null, gb = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null, cry = null;
   const R = (a, b) => a + Math.random() * (b - a);
-  const mk = y => { const z = Math.random(); return { x: R(0, W), y: y ?? -8, r: .9 + z * 1.7, v: 13 + z * 20, a: .2 + z * .34, s: R(5, 14), w: R(.25, .6), p: R(0, 6.28) } };
+  const mk = y => { const z = Math.random(); if (NYD_ON) return { x: R(-10, W), y: y ?? -14, r: z > .62 ? 3.6 + z * z * 4.4 : 1.6 + z * 2.6, v: 30 + z * 48, a: .75 + z * .25, s: R(8, 22), w: R(.3, .9), p: R(0, 6.28), k: z > .62 }; return { x: R(0, W), y: y ?? -8, r: .9 + z * 1.7, v: 13 + z * 20, a: .2 + z * .34, s: R(5, 14), w: R(.25, .6), p: R(0, 6.28) } };
   const size = () => {
     const w = innerWidth, h = innerHeight; if (w === W && h <= H) return; // telefonda adres çubuğu açılıp kapanınca sıçramasın
-    const k = 1 /* taneler bulanık, yüksek çözünürlük pil harcar */, first = !W; W = w; H = h; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
-    const n = Math.round(Math.min(70, Math.max(30, W * H / 13000))); if (first) fl = []; while (fl.length < n) fl.push(mk(R(0, H))); fl.length = n;
+    const k = 1 /* taneler bulanık, yüksek çözünürlük pil harcar */, first = !W; W = w; H = h; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); if (cb) { cb.width = W; cb.height = H }
+    const n = NYD_ON ? Math.round(Math.min(150, Math.max(60, W * H / 4300))) : Math.round(Math.min(70, Math.max(30, W * H / 13000))); if (first) fl = []; while (fl.length < n) fl.push(mk(R(0, H))); fl.length = n;
   };
   const step = t => {
     raf = requestAnimationFrame(step); if (t - last < 38) return; const d = Math.min(.1, (t - last) / 1000); last = t;
-    g.clearRect(0, 0, W, H);
-    for (let i = 0; i < fl.length; i++) { const f = fl[i]; f.y += f.v * d; f.p += f.w * d; if (f.y > H + 8) { fl[i] = mk(); continue } g.globalAlpha = f.a; const r = f.r * 2; g.drawImage(dot, f.x + Math.sin(f.p) * f.s - r, f.y - r, r * 2, r * 2) }
+    g.clearRect(0, 0, W, H); gb?.clearRect(0, 0, W, H);
+    for (let i = 0; i < fl.length; i++) { const f = fl[i]; f.y += f.v * d; f.p += f.w * d; if (f.y > H + 14) { fl[i] = mk(); continue } const c = f.k && gb || g; c.globalAlpha = f.a; const r = f.r * 2; c.drawImage(f.k ? cry : dot, f.x + Math.sin(f.p) * f.s - r, f.y - r, r * 2, r * 2) }
   };
   const run = () => { cancelAnimationFrame(raf); raf = 0; if (on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(step) } };
   const init = () => {
     cv = document.createElement('canvas'); cv.id = 'bxsnow'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); if (!g) return false;
-    dot = document.createElement('canvas'); dot.width = dot.height = 32; const q = dot.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, 'rgba(240,246,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
+    dot = document.createElement('canvas'); dot.width = dot.height = 32; const q = dot.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); if (NYD_ON) { gr.addColorStop(.3, '#fff'); gr.addColorStop(.7, 'rgba(172,203,230,.9)') } else gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, NYD_ON ? 'rgba(172,203,230,0)' : 'rgba(240,246,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
+    cry = document.createElement('canvas'); cry.width = cry.height = 48; const c = cry.getContext('2d'); c.translate(24, 24); c.lineCap = 'round';
+    for (const [col, lw] of [['rgba(104,150,194,.8)', 6], ['#fff', 3.2]]) { c.strokeStyle = col; c.lineWidth = lw; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -19); c.moveTo(-6, -16); c.lineTo(0, -10); c.lineTo(6, -16); c.stroke(); c.rotate(Math.PI / 3) } }
+    if (NYD_ON) { cb = cv.cloneNode(); cb.id = 'bxsnowb'; gb = cb.getContext('2d'); document.body.prepend(cb) }
     document.body.prepend(cv); size(); addEventListener('resize', size); document.addEventListener('visibilitychange', run); return true;
   };
-  return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; run() } };
+  return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; if (cb) cb.hidden = !v; run() } };
 })();
 try {
   if (BXD_ON || NYD_ON) {
-    document.body.classList.add('bxd'); if (NYD_ON) document.body.classList.add('nyd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', NYD_ON ? '#0D2A20' : '#0B1626');
+    document.body.classList.add(NYD_ON ? 'nyd' : 'bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', NYD_ON ? '#FFFFFF' : '#0B1626');
     let v = null; try { v = localStorage.getItem('bk_snow') } catch { }
     bxSnow.set(v === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1');
     document.addEventListener('click', e => { const b = e.target.closest('[data-snow]'); if (!b) return; bxSnow.set(!bxSnow.on); try { localStorage.setItem('bk_snow', bxSnow.on ? '1' : '0') } catch { } b.lastChild.textContent = snowLab() });
   }
 } catch { }
 function snowLab() { return bxSnow.on ? 'Karı durdur' : 'Karı başlat' }
-const NYTREE = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="50" width="8" height="10" rx="1" fill="#6B4426"/><path d="M32 10 19 27h7L14 41h8L10 54h44L42 41h8L38 27h7z" fill="#1F7A4D"/><path d="M32 10v44H10l12-13h-8l12-14h-7z" fill="#2B9460"/><path d="m32 2 2.3 4.8 5.2.7-3.8 3.6 1 5.2L32 13.8l-4.7 2.5 1-5.2-3.8-3.6 5.2-.7z" fill="#F0C75E"/><g fill="#D8434A"><circle cx="28" cy="25" r="2.4"/><circle cx="38" cy="37" r="2.4"/><circle cx="21" cy="49" r="2.4"/></g><g fill="#F0C75E"><circle cx="36" cy="28" r="2"/><circle cx="25" cy="37" r="2"/><circle cx="33" cy="47" r="2.2"/><circle cx="45" cy="50" r="2"/></g></svg>';
+const NYTREE = '<svg class="bxgift" viewBox="0 0 112 92" aria-hidden="true"><ellipse cx="58" cy="86" rx="52" ry="7" fill="#fff" opacity=".95"/><rect x="28" y="70" width="8" height="14" fill="#6B4426"/><path d="M32 8 16 32h7L9 52h8L4 74h56L47 52h8L41 32h7z" fill="#1F7A4D"/><path d="M32 8 22 23c4 3 6-1 10 1s6 1 10-1zM18 39c5 4 8 0 14 2s9 1 14-2l-5-7h7L32 32H16h7zM8 67c7 4 13 0 24 2s17 2 24-2l-9-15h8c-12 4-30 4-46 0h8z" fill="#fff"/><path d="m32 0 2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7z" fill="#FFD23F"/><g fill="#E5313F"><circle cx="27" cy="29" r="2.4"/><circle cx="40" cy="47" r="2.6"/><circle cx="22" cy="61" r="2.6"/></g><g fill="#FFD23F"><circle cx="37" cy="28" r="2"/><circle cx="24" cy="46" r="2.2"/><circle cx="42" cy="62" r="2.4"/></g><path d="M70 58 58 50M98 58l9-10" stroke="#6B4426" stroke-width="2.4" stroke-linecap="round"/><circle cx="84" cy="70" r="17" fill="#fff"/><circle cx="84" cy="46" r="12.5" fill="#fff"/><path d="M68 74a17 17 0 0 0 32 0 20 20 0 0 1-32 0z" fill="#D5E4F1"/><path d="M73 53c7 5 15 5 22 0l1 5c-8 5-16 5-24 0z" fill="#1F7A4D"/><path d="m90 57 6 12-6 2-4-12z" fill="#17653F"/><g fill="#17293A"><circle cx="80" cy="43" r="1.8"/><circle cx="89" cy="43" r="1.8"/><circle cx="84" cy="66" r="1.7"/><circle cx="84" cy="74" r="1.7"/><rect x="73" y="32" width="23" height="4" rx="1.5"/><rect x="77" y="18" width="15" height="15" rx="1.5"/></g><path d="M77 28h15v4H77z" fill="#D02636"/><path d="m84 46 11 3-11 2z" fill="#F08A24"/></svg>';
 const SNOWBTN = () => `<button type="button" class="bxk" data-snow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>${snowLab()}</span></button>`;
 // 3. haftanın kuponunun üstündeki yılbaşı kartı: yeni yıla kalan süre
 function nydCard(rid) {
