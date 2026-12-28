@@ -82,7 +82,10 @@ const xmLab = v => v.startsWith('İYKG') ? (v === 'İYKGV' ? 'İY KG Var' : 'İY
   : v.includes('&KG') ? `${v[0]} & KG ${v.endsWith('V') ? 'Var' : 'Yok'}` : v.includes('&') ? `${v[0]} & ${ouL(v.split('&')[1])}` : v;
 const xmName = v => v.startsWith('ÇGY') ? 'En çok gol: ' + xmLab(v) : v.startsWith('TG') ? 'Toplam ' + xmLab(v) : v.startsWith('H') && !v.startsWith('HYG') ? 'Handikaplı ' + xmLab(v) : xmLab(v);
 // her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
-const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !OLD.has(o) || o === pk)));
+// 3. haftadan (29 Aralık 2026) itibaren alt 4,5 sunulmaz; önceden seçmiş olanın seçimi görünür kalır ve geçerlidir
+const A45_END = Date.parse('2026-12-29T00:00:00+03:00');
+const gone = (m, o) => OLD.has(o) || (o === 'A4.5' && Date.parse(m?.ko) >= A45_END);
+const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !gone(m, o) || o === pk)));
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
@@ -104,6 +107,7 @@ const KITS = [
   ['west ham', '#7a263a', '#1bb1e7', 'sleeves'], ['brighton', '#0057b8', '#f2f2f2', 'stripes'], ['nottingham', '#dd0000', '#f2f2f2', 'plain'], ['crystal palace', '#1b458f', '#c4122e', 'stripes'],
   ['leeds', '#f2f2f2', '#1d428a', 'plain'], ['sunderland', '#eb172b', '#f2f2f2', 'stripes'], ['fulham', '#f2f2f2', '#111111', 'plain'], ['brentford', '#e30613', '#f2f2f2', 'stripes'],
   ['wolves', '#fdb913', '#231f20', 'plain'], ['wolverhampton', '#fdb913', '#231f20', 'plain'], ['burnley', '#6c1d45', '#99d6ea', 'sleeves'],
+  ['derby', '#f2f2f2', '#111111', 'plain'], ['sheffield united', '#ee2737', '#f2f2f2', 'stripes'], ['watford', '#fbee23', '#111111', 'halves'], ['birmingham', '#0000b8', '#f2f2f2', 'plain'], ['cardiff', '#0070b5', '#f2f2f2', 'plain'], ['southampton', '#d71920', '#f2f2f2', 'stripes'],
   ['barcelona', '#a50044', '#004d98', 'stripes'], ['real madrid', '#f2f2f2', '#febe10', 'plain'], ['atlético', '#cb3524', '#f2f2f2', 'stripes'], ['atletico', '#cb3524', '#f2f2f2', 'stripes'],
   ['osasuna', '#d91a21', '#0a346f', 'plain'], ['málaga', '#1a5cad', '#f2f2f2', 'stripes'], ['malaga', '#1a5cad', '#f2f2f2', 'stripes'], ['sevilla', '#f2f2f2', '#d71a28', 'plain'],
   ['betis', '#00954c', '#f2f2f2', 'stripes'], ['athletic', '#ee2523', '#f2f2f2', 'stripes'], ['valencia', '#f2f2f2', '#f18e00', 'plain'], ['villarreal', '#ffe667', '#005187', 'plain'],
@@ -129,7 +133,7 @@ const kit = name => {
   else pat = `<path d="M3.4 9.4 7.4 12.9M28.6 9.4 24.6 12.9" stroke="${b}" stroke-width="1.6"/>`;
   return `<svg class="kit" viewBox="0 0 32 32" aria-hidden="true"><clipPath id="${id}"><path d="${SHIRT}"/></clipPath><g clip-path="url(#${id})"><rect width="32" height="32" fill="${a}"/>${pat}</g><path d="M11 3.5c1 2 2.8 3 5 3s4-1 5-3" fill="none" stroke="${b}" stroke-width="1.6"/><path d="${SHIRT}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".8"/></svg>`;
 };
-const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'], 'Belçika Ligi': ['BE', '#e8b500'], 'Portekiz Ligi': ['PT', '#2f9e5b'] };
+const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'], 'Belçika Ligi': ['BE', '#e8b500'], 'Portekiz Ligi': ['PT', '#2f9e5b'], 'Championship': ['CH', '#5b8def'] };
 const lga = lg => LGA[lg] || [String(lg || '').slice(0, 2).toLocaleUpperCase('tr'), '#93ab9d'];
 const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.' };
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
@@ -368,8 +372,12 @@ function renderWelcome() {
 }
 
 // haftanın barajı: kuponun ve haftalık tablonun üstünde herkese açık şerit
-/* ---------- Boxing Day teması: 24 Aralık – 29 Aralık 03:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
-const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < Date.parse('2026-12-29T03:00:00+03:00') })();
+/* ---------- Boxing Day teması: 24 Aralık – 28 Aralık 20:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
+const NYD_FROM = Date.parse('2026-12-28T20:00:00+03:00');
+const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < NYD_FROM })();
+/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; Boxing Day'in kar ve ışık altyapısını kullanır, renkleri index.html'deki body.nyd ---------- */
+const NYD_ON = (() => { const t = Date.now(); return t >= NYD_FROM && t < Date.parse('2027-01-02T03:00:00+03:00') })();
+const NYD_WEEK = 'h2026-12-29', NYE = Date.parse('2027-01-01T00:00:00+03:00');
 const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
 const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#D9B24C" stroke="#A9842C" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#2C4C7C"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#213C64"/><rect x="11" y="32" width="42" height="4" fill="#14233B" opacity=".5"/><rect x="28" y="20" width="8" height="38" fill="#D9B24C"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
@@ -397,15 +405,24 @@ const bxSnow = (() => {
   return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; run() } };
 })();
 try {
-  if (BXD_ON) {
-    document.body.classList.add('bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0B1626');
+  if (BXD_ON || NYD_ON) {
+    document.body.classList.add('bxd'); if (NYD_ON) document.body.classList.add('nyd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', NYD_ON ? '#0D2A20' : '#0B1626');
     let v = null; try { v = localStorage.getItem('bk_snow') } catch { }
     bxSnow.set(v === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1');
     document.addEventListener('click', e => { const b = e.target.closest('[data-snow]'); if (!b) return; bxSnow.set(!bxSnow.on); try { localStorage.setItem('bk_snow', bxSnow.on ? '1' : '0') } catch { } b.lastChild.textContent = snowLab() });
   }
 } catch { }
 function snowLab() { return bxSnow.on ? 'Karı durdur' : 'Karı başlat' }
+const NYTREE = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="50" width="8" height="10" rx="1" fill="#6B4426"/><path d="M32 10 19 27h7L14 41h8L10 54h44L42 41h8L38 27h7z" fill="#1F7A4D"/><path d="M32 10v44H10l12-13h-8l12-14h-7z" fill="#2B9460"/><path d="m32 2 2.3 4.8 5.2.7-3.8 3.6 1 5.2L32 13.8l-4.7 2.5 1-5.2-3.8-3.6 5.2-.7z" fill="#F0C75E"/><g fill="#D8434A"><circle cx="28" cy="25" r="2.4"/><circle cx="38" cy="37" r="2.4"/><circle cx="21" cy="49" r="2.4"/></g><g fill="#F0C75E"><circle cx="36" cy="28" r="2"/><circle cx="25" cy="37" r="2"/><circle cx="33" cy="47" r="2.2"/><circle cx="45" cy="50" r="2"/></g></svg>';
+const SNOWBTN = () => `<button type="button" class="bxk" data-snow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>${snowLab()}</span></button>`;
+// 3. haftanın kuponunun üstündeki yılbaşı kartı: yeni yıla kalan süre
+function nydCard(rid) {
+  const on = NYD_ON && rid === NYD_WEEK; document.body.classList.toggle('nyw', on); if (!on) return '';
+  const left = NYE - Date.now(), mn = Math.max(1, Math.ceil(left / 60000)), d = Math.floor(mn / 1440), h = Math.floor(mn % 1440 / 60), m = mn % 60;
+  const t = d ? `${d} gün${h ? ` ${h} saat` : ''}` : h ? `${h} saat${m ? ` ${m} dakika` : ''}` : `${m} dakika`;
+  return `<section class="bxcard nycard" aria-label="Yılbaşı haftası">${NYTREE}<small>Yılbaşı haftası</small><h3>${left > 0 ? '2027\'ye son kupon' : 'Mutlu yıllar!'}</h3><p>${left > 0 ? 'Yılın son haftası: iki gecede 15 maç. Yeni yıla zirvede gir.' : 'Banko\'da yeni yıl başladı. 2027 bol tutan kuponla geçsin.'}</p><div class="bxr">${left > 0 ? `<span class="bxs">Yeni yıla <b>${t}</b></span>` : ''}${SNOWBTN()}</div></section>`;
+}
 function bxdCard(r) {
   const ms = (r?.matches || []).filter(isBx).sort((a, b) => kot(a) - kot(b)); if (!ms.length) return '';
   const today = ymdTR(Date.now()) === BXD_DAY, live = ms.filter(m => m.lv?.state === 'in' && !m.res).length, done = ms.filter(m => m.res).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
@@ -448,7 +465,7 @@ function renderKupon() {
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res || m.score === 'Ertelendi'), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
   const sx = $$('#list .mkn, #brb .bxch').map(x => [x.closest('[data-mkp]')?.dataset.mkp || '', x.scrollLeft]).filter(x => x[1] > 0);
-  $('#brb').innerHTML = bxdCard(r) + barHtml(r, isReg() ? sc : null);
+  $('#brb').innerHTML = nydCard(view) + bxdCard(r) + barHtml(r, isReg() ? sc : null);
   L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
   for (const [k, x] of sx) { const el = k ? L.querySelector(`[data-mkp="${CSS.escape(k)}"] .mkn`) : $('#brb .bxch'); if (el) el.scrollLeft = x }
@@ -500,7 +517,7 @@ function row(m, my, locked) {
     const l = lab === undefined ? (!m.bonus && OPTS.includes(o) ? o : pkLab(o)) : lab;
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${mLocked(m, rounds[view]) ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}">${l === null ? '' : `<small>${esc(l)}</small>`}<span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !OLD.has(o)).length - 3;
+  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !gone(m, o)).length - 3;
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(o => btn(o)).join('')}</div></div>` : '' };
   const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(o => btn(o)).join('')}</div>` : '' };
@@ -1145,7 +1162,7 @@ function drawHidden() {
 }
 
 /* ---------- canlı skor (ESPN skor tablosu) ---------- */
-const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf', 'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1' };
+const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf', 'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1', 'Championship': 'eng.2' };
 const STOP = new Set(['fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol']);
 const ALIAS = { 'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus', 'kizilyildiz': 'belgrade zvezda' };
 const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
