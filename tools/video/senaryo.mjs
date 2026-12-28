@@ -56,9 +56,10 @@ export function senaryo(v) {
   if (!E.weekDone(r)) throw new Error('hafta bitmemiş: ' + rid);
   const ids = Object.keys(E.rounds).sort(), N = ids.indexOf(rid) + 1;
   const sec = (l, k = 0) => l[(N - 1 + k) % l.length]; // haftadan haftaya sıradaki söz
-  const adlar = Object.fromEntries(Object.entries(v.adlar || {}).map(([k, x]) => [k.trim().toLocaleLowerCase('tr'), x]));
+  const sade = t => t.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]/gu, ''); // takma addaki işaret değişse de (= yerine > gibi) eşleşsin
+  const adlar = Object.fromEntries(Object.entries(v.adlar || {}).map(([k, x]) => [sade(k), x]));
   const temiz = s => s.replace(/[_=.\-|/\\]+/g, ' ').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'gizemli oyuncu';
-  const ad = id => adlar[E.nick(id).trim().toLocaleLowerCase('tr')] || buyuk(temiz(E.nick(id)));
+  const ad = id => adlar[sade(E.nick(id))] || buyuk(temiz(E.nick(id)));
   const adlarS = l => { const a = l.map(ad); return a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a.at(-1) : a[0] || '' };
   const B = (t, o) => ({ kim: 'banu', t, ...o }), K = (t, o) => ({ kim: 'koray', t, ...o });
   const sy = n => `{${n}|${oku(n)}}`, pu = p => `{${E.num(p)}|${okuPuan(p)}}`;
