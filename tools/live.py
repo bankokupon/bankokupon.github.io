@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 
 ESPN = {'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1',
         'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf',
-        'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1'}
+        'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1', 'Championship': 'eng.2'}
 REPO, TOKEN = os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN']
 START, RUN = time.time(), float(os.environ.get('RUN_MIN', '345')) * 60
 WORK = '/tmp/livebranch'

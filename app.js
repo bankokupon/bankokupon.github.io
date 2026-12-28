@@ -82,7 +82,10 @@ const xmLab = v => v.startsWith('İYKG') ? (v === 'İYKGV' ? 'İY KG Var' : 'İY
   : v.includes('&KG') ? `${v[0]} & KG ${v.endsWith('V') ? 'Var' : 'Yok'}` : v.includes('&') ? `${v[0]} & ${ouL(v.split('&')[1])}` : v;
 const xmName = v => v.startsWith('ÇGY') ? 'En çok gol: ' + xmLab(v) : v.startsWith('TG') ? 'Toplam ' + xmLab(v) : v.startsWith('H') && !v.startsWith('HYG') ? 'Handikaplı ' + xmLab(v) : xmLab(v);
 // her maçta oranı girilmiş bütün seçenekler açılır; oyuncu maç başına tek seçim yapar
-const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !OLD.has(o) || o === pk)));
+// 3. haftadan (29 Aralık 2026) itibaren alt 4,5 sunulmaz; önceden seçmiş olanın seçimi görünür kalır ve geçerlidir
+const A45_END = Date.parse('2026-12-29T00:00:00+03:00');
+const gone = (m, o) => OLD.has(o) || (o === 'A4.5' && Date.parse(m?.ko) >= A45_END);
+const optsOf = (m, pk) => [...OPTS, ...HTO, ...HF, ...KG, ...XOPTS, ...CS, ...XM].filter(o => OPTS.includes(o) || (m?.o?.[o] && twin(m, o) === o && (m.bonus || !gone(m, o) || o === pk)));
 const isOU = v => XOPTS.includes(v), isCS = v => CS.includes(v);
 const csHit = (v, h, a) => { const k = `${h}-${a}`; return v === 'Diğer' ? !CS.includes(k) : v === k };
 const ouHit = (v, t) => { const l = parseFloat(v.slice(1)); return v[0] === 'Ü' ? t > l : t < l };
@@ -104,6 +107,7 @@ const KITS = [
   ['west ham', '#7a263a', '#1bb1e7', 'sleeves'], ['brighton', '#0057b8', '#f2f2f2', 'stripes'], ['nottingham', '#dd0000', '#f2f2f2', 'plain'], ['crystal palace', '#1b458f', '#c4122e', 'stripes'],
   ['leeds', '#f2f2f2', '#1d428a', 'plain'], ['sunderland', '#eb172b', '#f2f2f2', 'stripes'], ['fulham', '#f2f2f2', '#111111', 'plain'], ['brentford', '#e30613', '#f2f2f2', 'stripes'],
   ['wolves', '#fdb913', '#231f20', 'plain'], ['wolverhampton', '#fdb913', '#231f20', 'plain'], ['burnley', '#6c1d45', '#99d6ea', 'sleeves'],
+  ['derby', '#f2f2f2', '#111111', 'plain'], ['sheffield united', '#ee2737', '#f2f2f2', 'stripes'], ['watford', '#fbee23', '#111111', 'halves'], ['birmingham', '#0000b8', '#f2f2f2', 'plain'], ['cardiff', '#0070b5', '#f2f2f2', 'plain'], ['southampton', '#d71920', '#f2f2f2', 'stripes'],
   ['barcelona', '#a50044', '#004d98', 'stripes'], ['real madrid', '#f2f2f2', '#febe10', 'plain'], ['atlético', '#cb3524', '#f2f2f2', 'stripes'], ['atletico', '#cb3524', '#f2f2f2', 'stripes'],
   ['osasuna', '#d91a21', '#0a346f', 'plain'], ['málaga', '#1a5cad', '#f2f2f2', 'stripes'], ['malaga', '#1a5cad', '#f2f2f2', 'stripes'], ['sevilla', '#f2f2f2', '#d71a28', 'plain'],
   ['betis', '#00954c', '#f2f2f2', 'stripes'], ['athletic', '#ee2523', '#f2f2f2', 'stripes'], ['valencia', '#f2f2f2', '#f18e00', 'plain'], ['villarreal', '#ffe667', '#005187', 'plain'],
@@ -129,7 +133,7 @@ const kit = name => {
   else pat = `<path d="M3.4 9.4 7.4 12.9M28.6 9.4 24.6 12.9" stroke="${b}" stroke-width="1.6"/>`;
   return `<svg class="kit" viewBox="0 0 32 32" aria-hidden="true"><clipPath id="${id}"><path d="${SHIRT}"/></clipPath><g clip-path="url(#${id})"><rect width="32" height="32" fill="${a}"/>${pat}</g><path d="M11 3.5c1 2 2.8 3 5 3s4-1 5-3" fill="none" stroke="${b}" stroke-width="1.6"/><path d="${SHIRT}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".8"/></svg>`;
 };
-const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'], 'Belçika Ligi': ['BE', '#e8b500'], 'Portekiz Ligi': ['PT', '#2f9e5b'] };
+const LGA = { 'Süper Lig': ['SL', '#ff4d55'], 'Premier Lig': ['PL', '#b98cff'], 'La Liga': ['LL', '#ffa23a'], 'Serie A': ['SA', '#3ab0ff'], 'Bundesliga': ['BL', '#ff5a5f'], 'Ligue 1': ['L1', '#9fb4ff'], 'Şampiyonlar Ligi': ['ŞL', '#7fa8ff'], 'Avrupa Ligi': ['AL', '#ffa23a'], 'Konferans Ligi': ['KL', '#3ddc84'], 'Belçika Ligi': ['BE', '#e8b500'], 'Portekiz Ligi': ['PT', '#2f9e5b'], 'Championship': ['CH', '#5b8def'] };
 const lga = lg => LGA[lg] || [String(lg || '').slice(0, 2).toLocaleUpperCase('tr'), '#93ab9d'];
 const AUTHERR = { 'auth/email-already-in-use': 'Bu e-postayla zaten üyelik var. "Giriş yap"ı dene.', 'auth/invalid-email': 'E-posta adresi geçersiz görünüyor.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-credential': 'E-posta ya da şifre yanlış.', 'auth/wrong-password': 'E-posta ya da şifre yanlış.', 'auth/user-not-found': 'Bu e-postayla üyelik yok. "Üye ol"u dene.', 'auth/too-many-requests': 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', 'auth/popup-closed-by-user': 'Google penceresi kapandı, tekrar dene.', 'auth/cancelled-popup-request': 'Google penceresi kapandı, tekrar dene.', 'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/unauthorized-domain': 'Bu site adresi Firebase\'de henüz izinli değil. Kuruluma haber ver.', 'auth/operation-not-allowed': 'Bu giriş yöntemi Firebase\'de açılmamış. Kuruluma haber ver.' };
 const aerr = e => AUTHERR[e?.code] || 'Bir sorun oldu, tekrar dene.';
@@ -178,20 +182,21 @@ const hasJ = (m, p) => !!p && p[JK] === m.id, pp = (m, p) => pv(m, p?.[m.id], ha
 // Baraj, 8'e ulaşmak artık imkânsız olunca (ya da hafta bitince) uygulanır; o zamana kadar puan geçici görünür.
 const BARAJ = 8, barOf = r => +r?.baraj || BARAJ; // haftaya özel baraj: rounds.json'da "baraj" alanı
 // PUAN BARAJI: doğru sayısına ek olarak normal maçlardan (🔥 ve joker dahil, bonus hariç) en az 15 puan gerekir.
-// Bütün tahminlerin sonuçlanınca (artık puan gelemeyecekken) uygulanır. Haftaya özel: rounds.json'da "pbaraj" (0 = yok).
+// Bekleyen bütün tahminleri tutsa bile 15'e ulaşamayacağı kesinleşince uygulanır, haftanın bitmesi beklenmez.
+// mx: ulaşabileceği en yüksek puan (kupon kilitlenmeden tahmin değişebildiği için sınırsız sayılır). Haftaya özel: rounds.json'da "pbaraj" (0 = yok).
 const PBARAJ = 15, pbOf = r => r?.pbaraj != null ? +r.pbaraj || 0 : PBARAJ;
 const score = (r, p) => {
-  let reg = 0, bon = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0, rdone = 0, bok = 0, bdone = 0;
+  let reg = 0, bon = 0, pend = 0, ok = 0, done = 0, rok = 0, left = 0, cnt = 0, rdone = 0, bok = 0, bdone = 0;
   for (const m of r?.matches || []) {
-    if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !mLocked(m, r))) left++ }
+    if (!m.bonus && m.score !== 'Ertelendi') { cnt++; if (!m.res && (p?.[m.id] || !mLocked(m, r))) { left++; pend += mLocked(m, r) ? pp(m, p) : Infinity } }
     if (!m.res) continue;
-    const h = hit(m, p?.[m.id]); if (p?.[m.id] && h === null) { if (!m.bonus) left++; continue } // ilk yarı skoru bekleniyor
+    const h = hit(m, p?.[m.id]); if (p?.[m.id] && h === null) { if (!m.bonus) { left++; pend += pp(m, p) } continue } // ilk yarı skoru bekleniyor
     done++; if (m.bonus) bdone++; else rdone++;
     if (h) { ok++; if (m.bonus) { bok++; bon += pp(m, p) } else { rok++; reg += pp(m, p) } }
   }
-  const bar = barOf(r), pb = pbOf(r), rp = Math.round(reg * 100) / 100;
-  const bd = cnt >= bar && rok + left < bar, bp = cnt >= bar && pb > 0 && left === 0 && rp < pb, burned = bd || bp;
-  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, rdone, bok, bdone, bon: Math.round(bon * 100) / 100, rp, pb, bd, bp, burned, safe: rok >= bar && rp >= pb, lost: burned ? rp : 0 };
+  const bar = barOf(r), pb = pbOf(r), rp = Math.round(reg * 100) / 100, mx = Math.round((reg + pend) * 100) / 100;
+  const bd = cnt >= bar && rok + left < bar, bp = cnt >= bar && pb > 0 && mx < pb, burned = bd || bp;
+  return { pts: Math.round(((burned ? 0 : reg) + bon) * 100) / 100, ok, done, rok, rdone, bok, bdone, bon: Math.round(bon * 100) / 100, rp, mx, left, pb, bd, bp, burned, safe: rok >= bar && rp >= pb, lost: burned ? rp : 0 };
 };
 const pl = id => players[id] || {};
 const nick = id => pl(id).nick || 'Oyuncu';
@@ -367,44 +372,60 @@ function renderWelcome() {
 }
 
 // haftanın barajı: kuponun ve haftalık tablonun üstünde herkese açık şerit
-/* ---------- Boxing Day teması: 24 Aralık – 29 Aralık 03:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
-const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < Date.parse('2026-12-29T03:00:00+03:00') })();
+/* ---------- Boxing Day teması: 24 Aralık – 28 Aralık 20:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
+const NYD_FROM = Date.parse('2026-12-28T20:00:00+03:00');
+const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < NYD_FROM })();
+/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; kar canvas'ı Boxing Day ile ortak, görünümü index.html'deki body.nyd ---------- */
+const NYD_ON = (() => { const t = Date.now(); return t >= NYD_FROM && t < Date.parse('2027-01-02T03:00:00+03:00') })();
+const NYD_WEEK = 'h2026-12-29', NYE = Date.parse('2027-01-01T00:00:00+03:00');
 const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
 const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#D9B24C" stroke="#A9842C" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#2C4C7C"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#213C64"/><rect x="11" y="32" width="42" height="4" fill="#14233B" opacity=".5"/><rect x="28" y="20" width="8" height="38" fill="#D9B24C"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
-/* kar: içeriğin arkasında tek canvas. Az tane, yavaş, yarı saydam; sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
+/* kar: Boxing Day'de içeriğin arkasında tek canvas; yılbaşında iri kristaller arkada, küçük taneler önde (yazı ve oranlar okunur kalsın diye); sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
 const bxSnow = (() => {
-  let cv = null, g = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null;
+  let cv = null, g = null, cb = null, gb = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null, cry = null;
   const R = (a, b) => a + Math.random() * (b - a);
-  const mk = y => { const z = Math.random(); return { x: R(0, W), y: y ?? -8, r: .9 + z * 1.7, v: 13 + z * 20, a: .2 + z * .34, s: R(5, 14), w: R(.25, .6), p: R(0, 6.28) } };
+  const mk = y => { const z = Math.random(); if (NYD_ON) return { x: R(-10, W), y: y ?? -14, r: z > .62 ? 3.6 + z * z * 4.4 : 1.6 + z * 2.6, v: 30 + z * 48, a: .75 + z * .25, s: R(8, 22), w: R(.3, .9), p: R(0, 6.28), k: z > .62 }; return { x: R(0, W), y: y ?? -8, r: .9 + z * 1.7, v: 13 + z * 20, a: .2 + z * .34, s: R(5, 14), w: R(.25, .6), p: R(0, 6.28) } };
   const size = () => {
     const w = innerWidth, h = innerHeight; if (w === W && h <= H) return; // telefonda adres çubuğu açılıp kapanınca sıçramasın
-    const k = 1 /* taneler bulanık, yüksek çözünürlük pil harcar */, first = !W; W = w; H = h; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
-    const n = Math.round(Math.min(70, Math.max(30, W * H / 13000))); if (first) fl = []; while (fl.length < n) fl.push(mk(R(0, H))); fl.length = n;
+    const k = 1 /* taneler bulanık, yüksek çözünürlük pil harcar */, first = !W; W = w; H = h; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); if (cb) { cb.width = W; cb.height = H }
+    const n = NYD_ON ? Math.round(Math.min(150, Math.max(60, W * H / 4300))) : Math.round(Math.min(70, Math.max(30, W * H / 13000))); if (first) fl = []; while (fl.length < n) fl.push(mk(R(0, H))); fl.length = n;
   };
   const step = t => {
     raf = requestAnimationFrame(step); if (t - last < 38) return; const d = Math.min(.1, (t - last) / 1000); last = t;
-    g.clearRect(0, 0, W, H);
-    for (let i = 0; i < fl.length; i++) { const f = fl[i]; f.y += f.v * d; f.p += f.w * d; if (f.y > H + 8) { fl[i] = mk(); continue } g.globalAlpha = f.a; const r = f.r * 2; g.drawImage(dot, f.x + Math.sin(f.p) * f.s - r, f.y - r, r * 2, r * 2) }
+    g.clearRect(0, 0, W, H); gb?.clearRect(0, 0, W, H);
+    for (let i = 0; i < fl.length; i++) { const f = fl[i]; f.y += f.v * d; f.p += f.w * d; if (f.y > H + 14) { fl[i] = mk(); continue } const c = f.k && gb || g; c.globalAlpha = f.a; const r = f.r * 2; c.drawImage(f.k ? cry : dot, f.x + Math.sin(f.p) * f.s - r, f.y - r, r * 2, r * 2) }
   };
   const run = () => { cancelAnimationFrame(raf); raf = 0; if (on && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(step) } };
   const init = () => {
     cv = document.createElement('canvas'); cv.id = 'bxsnow'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); if (!g) return false;
-    dot = document.createElement('canvas'); dot.width = dot.height = 32; const q = dot.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, 'rgba(240,246,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
+    dot = document.createElement('canvas'); dot.width = dot.height = 32; const q = dot.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); if (NYD_ON) { gr.addColorStop(.3, '#fff'); gr.addColorStop(.7, 'rgba(172,203,230,.9)') } else gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, NYD_ON ? 'rgba(172,203,230,0)' : 'rgba(240,246,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
+    cry = document.createElement('canvas'); cry.width = cry.height = 48; const c = cry.getContext('2d'); c.translate(24, 24); c.lineCap = 'round';
+    for (const [col, lw] of [['rgba(104,150,194,.8)', 6], ['#fff', 3.2]]) { c.strokeStyle = col; c.lineWidth = lw; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -19); c.moveTo(-6, -16); c.lineTo(0, -10); c.lineTo(6, -16); c.stroke(); c.rotate(Math.PI / 3) } }
+    if (NYD_ON) { cb = cv.cloneNode(); cb.id = 'bxsnowb'; gb = cb.getContext('2d'); document.body.prepend(cb) }
     document.body.prepend(cv); size(); addEventListener('resize', size); document.addEventListener('visibilitychange', run); return true;
   };
-  return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; run() } };
+  return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; if (cb) cb.hidden = !v; run() } };
 })();
 try {
-  if (BXD_ON) {
-    document.body.classList.add('bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0B1626');
+  if (BXD_ON || NYD_ON) {
+    document.body.classList.add(NYD_ON ? 'nyd' : 'bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', NYD_ON ? '#FFFFFF' : '#0B1626');
     let v = null; try { v = localStorage.getItem('bk_snow') } catch { }
     bxSnow.set(v === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1');
     document.addEventListener('click', e => { const b = e.target.closest('[data-snow]'); if (!b) return; bxSnow.set(!bxSnow.on); try { localStorage.setItem('bk_snow', bxSnow.on ? '1' : '0') } catch { } b.lastChild.textContent = snowLab() });
   }
 } catch { }
 function snowLab() { return bxSnow.on ? 'Karı durdur' : 'Karı başlat' }
+const NYTREE = '<svg class="bxgift" viewBox="0 0 112 92" aria-hidden="true"><ellipse cx="58" cy="86" rx="52" ry="7" fill="#fff" opacity=".95"/><rect x="28" y="70" width="8" height="14" fill="#6B4426"/><path d="M32 8 16 32h7L9 52h8L4 74h56L47 52h8L41 32h7z" fill="#1F7A4D"/><path d="M32 8 22 23c4 3 6-1 10 1s6 1 10-1zM18 39c5 4 8 0 14 2s9 1 14-2l-5-7h7L32 32H16h7zM8 67c7 4 13 0 24 2s17 2 24-2l-9-15h8c-12 4-30 4-46 0h8z" fill="#fff"/><path d="m32 0 2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7z" fill="#FFD23F"/><g fill="#E5313F"><circle cx="27" cy="29" r="2.4"/><circle cx="40" cy="47" r="2.6"/><circle cx="22" cy="61" r="2.6"/></g><g fill="#FFD23F"><circle cx="37" cy="28" r="2"/><circle cx="24" cy="46" r="2.2"/><circle cx="42" cy="62" r="2.4"/></g><path d="M70 58 58 50M98 58l9-10" stroke="#6B4426" stroke-width="2.4" stroke-linecap="round"/><circle cx="84" cy="70" r="17" fill="#fff"/><circle cx="84" cy="46" r="12.5" fill="#fff"/><path d="M68 74a17 17 0 0 0 32 0 20 20 0 0 1-32 0z" fill="#D5E4F1"/><path d="M73 53c7 5 15 5 22 0l1 5c-8 5-16 5-24 0z" fill="#1F7A4D"/><path d="m90 57 6 12-6 2-4-12z" fill="#17653F"/><g fill="#17293A"><circle cx="80" cy="43" r="1.8"/><circle cx="89" cy="43" r="1.8"/><circle cx="84" cy="66" r="1.7"/><circle cx="84" cy="74" r="1.7"/><rect x="73" y="32" width="23" height="4" rx="1.5"/><rect x="77" y="18" width="15" height="15" rx="1.5"/></g><path d="M77 28h15v4H77z" fill="#D02636"/><path d="m84 46 11 3-11 2z" fill="#F08A24"/></svg>';
+const SNOWBTN = () => `<button type="button" class="bxk" data-snow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>${snowLab()}</span></button>`;
+// 3. haftanın kuponunun üstündeki yılbaşı kartı: yeni yıla kalan süre
+function nydCard(rid) {
+  const on = NYD_ON && rid === NYD_WEEK; document.body.classList.toggle('nyw', on); if (!on) return '';
+  const left = NYE - Date.now(), mn = Math.max(1, Math.ceil(left / 60000)), d = Math.floor(mn / 1440), h = Math.floor(mn % 1440 / 60), m = mn % 60;
+  const t = d ? `${d} gün${h ? ` ${h} saat` : ''}` : h ? `${h} saat${m ? ` ${m} dakika` : ''}` : `${m} dakika`;
+  return `<section class="bxcard nycard" aria-label="Yılbaşı haftası">${NYTREE}<small>Yılbaşı haftası</small><h3>${left > 0 ? '2027\'ye son kupon' : 'Mutlu yıllar!'}</h3><p>${left > 0 ? 'Yılın son haftası: iki gecede 15 maç. Yeni yıla zirvede gir.' : 'Banko\'da yeni yıl başladı. 2027 bol tutan kuponla geçsin.'}</p><div class="bxr">${left > 0 ? `<span class="bxs">Yeni yıla <b>${t}</b></span>` : ''}${SNOWBTN()}</div></section>`;
+}
 function bxdCard(r) {
   const ms = (r?.matches || []).filter(isBx).sort((a, b) => kot(a) - kot(b)); if (!ms.length) return '';
   const today = ymdTR(Date.now()) === BXD_DAY, live = ms.filter(m => m.lv?.state === 'in' && !m.res).length, done = ms.filter(m => m.res).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
@@ -416,7 +437,7 @@ function bxdCard(r) {
 function barHtml(r, sc) {
   const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
   const pb = pbOf(r), pbt = pb ? ` + ${pb} puan` : '';
-  const st = !sc ? '' : sc.burned ? `<span class="bs no">Baraj altında kaldın${sc.bd ? '' : `, ${num(sc.rp)} puanla ${pb} puana ulaşamadın`}${sc.lost ? `, ${num(sc.lost)} puan yandı` : ''}</span>` : sc.safe ? `<span class="bs ok">Barajı geçtin, ${sc.rok} doğru${pb ? `, ${num(sc.rp)} puan` : ''}</span>` : sc.done ? `<span class="bs">Şu an ${sc.rok}/${b} doğru${pb ? `, ${num(sc.rp)}/${pb} puan` : ''}</span>` : '';
+  const st = !sc ? '' : sc.burned ? `<span class="bs no">Baraj altında kaldın${sc.bd ? '' : sc.left ? `, kalan tahminlerin tutsa da en fazla ${num(sc.mx)} puan oluyor` : `, ${num(sc.rp)} puanla ${pb} puana ulaşamadın`}${sc.lost ? `, ${num(sc.lost)} puan yandı` : ''}</span>` : sc.safe ? `<span class="bs ok">Barajı geçtin, ${sc.rok} doğru${pb ? `, ${num(sc.rp)} puan` : ''}</span>` : sc.done ? `<span class="bs">Şu an ${sc.rok}/${b} doğru${pb ? `, ${num(sc.rp)}/${pb} puan` : ''}</span>` : '';
   return `<div class="brs"><b class="bn2">${b}</b><div><strong>${r === rounds[curId()] ? 'Bu haftanın' : 'Haftanın'} barajı ${b} doğru${pbt}</strong><p>${n} maçta en az ${b} doğru${pb ? ` ve bu maçlardan en az ${pb} puan` : ''} yapamayan 0 puan alır, futbol cahili olur.</p>${st}</div></div>`;
 }
 function renderKupon() {
@@ -447,7 +468,7 @@ function renderKupon() {
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res || m.score === 'Ertelendi'), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
   const sx = $$('#list .mkn, #brb .bxch').map(x => [x.closest('[data-mkp]')?.dataset.mkp || '', x.scrollLeft]).filter(x => x[1] > 0);
-  $('#brb').innerHTML = bxdCard(r) + barHtml(r, isReg() ? sc : null);
+  $('#brb').innerHTML = nydCard(view) + bxdCard(r) + barHtml(r, isReg() ? sc : null);
   L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
   for (const [k, x] of sx) { const el = k ? L.querySelector(`[data-mkp="${CSS.escape(k)}"] .mkn`) : $('#brb .bxch'); if (el) el.scrollLeft = x }
@@ -486,7 +507,10 @@ function row(m, my, locked) {
   const ll = liveLabel(m.lv);
   const scl = sm && (m.lv || m.res) ? `<span class="lsc${m.lv?.state === 'in' && !m.res ? ' on' : ''}">${hs}-${as}</span>` : '';
   const top = m.res ? '<span class="ms">MS</span>' : post ? '<span class="ms">ERT</span>' : ll ? `<span class="lv">${esc(ll)}</span>` : go ? (Date.now() - kot(m) < 125 * 60000 ? '<span class="lv">CANLI</span>' : '<span class="ms">Bitti</span>') : esc(hm(m.ko));
-  const tmh = `<div class="mt" style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
+  // takımlara ya da saate dokununca maçın bütün oranları tek panelde açılır, yeniden dokununca kapanır
+  const opts = optsOf(m, pk), extra = opts.filter(o => !gone(m, o)).length - 3, xo = m.bonus || xpOpen.has(view + ':' + m.id + ':o');
+  const tgM = !m.bonus && extra > 0 ? ` data-xp="o" data-mid="${esc(m.id)}"` : '', tgT = tgM && `${tgM} role="button" tabindex="0" aria-expanded="${xo}" aria-label="${esc(m.home)}${hs != null ? ' ' + hs : ''} – ${esc(m.away)}${as != null ? ' ' + as : ''}: ${xo ? 'oranları kapat' : 'tüm oranları aç'}"`;
+  const tmh = `<div class="mt"${tgM} style="--lc:${lc}">${top}${scl}<small title="${esc(m.lg)}">${esc(ab)}</small></div><div class="tm"${tgT}><div class="tr ${hc}">${kit(m.home)}<span>${esc(m.home)}</span>${tform(m, 'h')}${hs != null ? `<b>${hs}</b>` : ''}</div><div class="tr ${ac}">${kit(m.away)}<span>${esc(m.away)}</span>${tform(m, 'a')}${as != null ? `<b>${as}</b>` : ''}</div></div>`;
   // bonus (hafta içi) maçı: varsayılan küçük kart, tıklanınca açılır
   const bkey = view + ':' + m.id, bopen = m.bonus && bonusOpen.has(bkey);
   if (m.bonus && !bopen) {
@@ -499,7 +523,7 @@ function row(m, my, locked) {
     const l = lab === undefined ? (!m.bonus && OPTS.includes(o) ? o : pkLab(o)) : lab;
     return `<button type="button" class="${c.join(' ')}" data-m="${esc(m.id)}" data-o="${o}"${mLocked(m, rounds[view]) ? ' disabled' : ''} aria-pressed="${pk === o}" aria-label="${esc(m.home)} – ${esc(m.away)}: ${isOU(o) || isXM(o) ? '' : o + ' '}${optName(o)}, oran ${num(m.o?.[o])}">${l === null ? '' : `<small>${esc(l)}</small>`}<span>${num(m.o?.[o])}</span></button>`
   };
-  const opts = optsOf(m, pk), btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join(''), extra = opts.filter(o => !OLD.has(o)).length - 3;
+  const btns = (m.bonus ? opts.filter(o => OPTS.includes(o) || isOU(o)) : OPTS).map(o => btn(o)).join('');
   const sec = (t, l, cls) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csx"><div class="csh">${t}</div><div class="op ${cls}">${b.map(o => btn(o)).join('')}</div></div>` : '' };
   const htb = (m.bonus ? '' : sec('Alt / üst gol', XOPTS, opts.includes('Ü5.5') ? 'g4' : 'htg')) + sec('Karşılıklı gol', KG, 'kgg') + sec('İlk yarı sonucu', HTO, 'htg') + sec('İlk yarı / maç sonu', HF, 'hfg');
   const csCol = (t, l) => { const b = l.filter(o => opts.includes(o)); return b.length ? `<div class="csc op"><small>${t}</small>${b.map(o => btn(o)).join('')}</div>` : '' };
@@ -520,14 +544,13 @@ function row(m, my, locked) {
   }
   const bn = m.bonus ? `<div class="bnb"><span class="bni" aria-hidden="true">⚡</span><b>Bonus · Hafta içi</b><span class="bnx">Tek seçim</span><button type="button" class="bnc" data-bt="${esc(m.id)}" aria-expanded="true" aria-label="Bonus maçını küçült">▴</button></div>` : '';
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
-  const xo = m.bonus || xpOpen.has(view + ':' + m.id + ':o');
   const chip = !m.bonus && pk && !OPTS.includes(pk) ? `<div class="xpk"><span>Seçimin: <b>${esc(optName(pk))}</b></span><b class="xpo">${num(m.o?.[pk])}</b></div>` : '';
   const xtras = xo ? (m.bonus ? htb + csb : mkPanel(m, opts, pk, btn)) : '';
   return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}${isBx(m) ? ' isbx' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
 
 /* ---------- tüm oranlar paneli: büyük bahis sitelerinin maç detay ekranı gibi ----------
-   sekmeler (Popüler, Goller, Yarılar, Kombine, Handikap, Skor), market arama, katlanabilen market kartları,
+   sekmeler (Popüler, Tümü, Goller, Yarılar, Kombine, Handikap, Skor), market arama, katlanabilen market kartları,
    yıldızla sabitlenen favori marketler (her sekmede en üstte), alt/üst ve "maç sonucu + ..." marketleri tablo halinde */
 const ouP = (p, ls) => ls.flatMap(l => [`${p}Ü${l}`, `${p}A${l}`]);
 const MKS = [
@@ -555,7 +578,7 @@ const MKS = [
   { k: 'h10', t: 'Handikaplı maç sonucu (1:0)', c: 'hnd', l: ['H1:0/1', 'H1:0/X', 'H1:0/2'], b: o => o.split('/')[1] },
   { k: 'cs', t: 'Skor tahmini', c: 'skor', v: 'cs', l: CS },
 ];
-const MKT = [['fav', 'Favoriler'], ['pop', 'Popüler'], ['gol', 'Goller'], ['yari', 'Yarılar'], ['kmb', 'Kombine'], ['hnd', 'Handikap'], ['skor', 'Skor']];
+const MKT = [['fav', 'Favoriler'], ['pop', 'Popüler'], ['all', 'Tümü'], ['gol', 'Goller'], ['yari', 'Yarılar'], ['kmb', 'Kombine'], ['hnd', 'Handikap'], ['skor', 'Skor']];
 const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d } catch { return d } }, lsJs = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } };
 const mkFav = new Set(lsJ('bk_mkfav', [])), mkShut = new Set(lsJ('bk_mkshut', [])), mkTab = new Map(), mkQ = new Map();
 const trl = s => lk(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)\.(\d)/g, '$1,$2');
@@ -566,7 +589,7 @@ function mkPanel(m, opts, pk, btn) {
   const list = MKS.map(d => ({ ...d, o: d.l.filter(has) })).filter(d => d.o.length)
     .sort((a, b) => (mkFav.has(b.k) ? 1 : 0) - (mkFav.has(a.k) ? 1 : 0));
   if (!list.length) return '';
-  const inCat = (d, c) => c === 'fav' ? mkFav.has(d.k) : d.c.split(' ').includes(c) || (c === 'pop' && mkFav.has(d.k));
+  const inCat = (d, c) => c === 'all' || (c === 'fav' ? mkFav.has(d.k) : d.c.split(' ').includes(c) || (c === 'pop' && mkFav.has(d.k)));
   const tabs = MKT.filter(([c]) => list.some(d => inCat(d, c)));
   const pkM = list.find(d => d.o.includes(pk));
   let tab = mkTab.get(key);
@@ -585,13 +608,13 @@ function mkPanel(m, opts, pk, btn) {
     const shut = mkShut.has(d.k), fav = mkFav.has(d.k), mine = d.o.includes(pk);
     const s = trl([d.t, ...d.o.map(o => pkLab(o) + ' ' + optName(o))].join(' '));
     const show = q ? s.includes(trl(q)) : inCat(d, tab);
-    return `<section class="mk${shut ? ' shut' : ''}${mine ? ' mine' : ''}${mine && hit(m, pk) ? ' st-w' : ''}" data-c="${d.c}${fav ? ' fav pop' : ''}" data-s="${esc(s)}"${show ? '' : ' hidden'}><div class="mkh"><button type="button" class="mkx" data-mkc="${d.k}" aria-expanded="${!shut}"><span>${esc(d.t)}</span>${mine ? `<em>Seçimin · ${num(m.o?.[pk])}</em>` : ''}${ICHV}</button><button type="button" class="mkf${fav ? ' on' : ''}" data-mkf="${d.k}" aria-pressed="${fav}" aria-label="${esc(d.t)}: ${fav ? 'favorilerden çıkar' : 'favorilere ekle, her maçta en üstte dursun'}" title="${fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ISTAR}</button></div>${shut ? '' : `<div class="mkb">${body(d)}</div>`}</section>`;
+    return `<section class="mk${shut ? ' shut' : ''}${mine ? ' mine' : ''}${mine && hit(m, pk) ? ' st-w' : ''}" data-c="all ${d.c}${fav ? ' fav pop' : ''}" data-s="${esc(s)}"${show ? '' : ' hidden'}><div class="mkh"><button type="button" class="mkx" data-mkc="${d.k}" aria-expanded="${!shut}"><span>${esc(d.t)}</span>${mine ? `<em>Seçimin · ${num(m.o?.[pk])}</em>` : ''}${ICHV}</button><button type="button" class="mkf${fav ? ' on' : ''}" data-mkf="${d.k}" aria-pressed="${fav}" aria-label="${esc(d.t)}: ${fav ? 'favorilerden çıkar' : 'favorilere ekle, her maçta en üstte dursun'}" title="${fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ISTAR}</button></div>${shut ? '' : `<div class="mkb">${body(d)}</div>`}</section>`;
   };
   const nav = tabs.length > 1 ? `<div class="mkn" role="tablist" aria-label="Market grupları">${tabs.map(([c, t]) => { const n = list.filter(d => inCat(d, c)).length, dot = pkM && inCat(pkM, c); return `<button type="button" role="tab" data-mkt="${c}" data-mid="${esc(m.id)}" aria-selected="${!q && c === tab}"${c === 'fav' ? ' class="fv"' : ''}>${c === 'fav' ? ISTAR : ''}${t}<small>${n}</small>${dot ? '<i aria-label="seçimin burada"></i>' : ''}</button>` }).join('')}</div>` : '';
   const srch = list.length > 4 ? `<label class="mks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-mks="${esc(m.id)}" value="${esc(q)}" placeholder="Ara: üst 2,5, kg var, 2-1…" aria-label="Market ara" autocomplete="off" enterkeyhint="search"></label>` : '';
   const note = opts.some(isXM) && rounds[view]?.xcalc ? '<p class="xcn">Toplam gol, yarı, handikap ve kombine seçeneklerinin oranları bu maçın maç sonucu, alt/üst ve ilk yarı oranlarından hesaplandı. En yüksek oran: 50.</p>' : '';
   const none = `<p class="mk0"${q && !list.some(d => trl(d.t + ' ' + d.o.map(o => pkLab(o) + ' ' + optName(o)).join(' ')).includes(trl(q))) ? '' : ' hidden'}>Bu aramaya uyan market yok.</p>`;
-  return `<div class="xo mkp" data-mkp="${esc(m.id)}">${nav}${srch}${list.map(card).join('')}${none}${note}</div>`;
+  return `<div class="xo mkp" data-mkp="${esc(m.id)}">${nav}${srch}${list.map(card).join('')}${none}${note}<button type="button" class="tb mkcl" data-xp="o" data-mid="${esc(m.id)}">Oranları kapat</button></div>`;
 }
 // sekme ve arama sayfayı yeniden çizmeden uygulanır (kaydırma yeri ve klavye odağı kaybolmasın)
 function mkApply(p) {
@@ -613,7 +636,7 @@ $('#list').addEventListener('input', e => {
   const p = i.closest('[data-mkp]'); mkQ.set(view + ':' + p.dataset.mkp, i.value.trim()); mkApply(p);
 });
 
-/* ---------- maç altı araçlar: strateji, tüm oranlar, joker, laf atma ---------- */
+/* ---------- maç altı araçlar: strateji, tüm oranlar, joker ---------- */
 const xpOpen = new Set();
 const jkOn = rid => { const j = myJ[rid]; return j && mine[rid]?.[j] ? (rounds[rid]?.matches || []).find(m => m.id === j) || null : null };
 function jkInfo(r) {
@@ -630,7 +653,7 @@ function formLine(m) {
   return a ? `${a}; ${inj}.` : inj[0].toLocaleUpperCase('tr') + inj.slice(1) + '.';
 }
 function rowTools(m, my, go, locked, extra) {
-  const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), cs = cmOn(view, m.id), last = cs[cs.length - 1], jm = jkOn(view), isJ = hasJ(m, my);
+  const k = view + ':' + m.id, so = xpOpen.has(k + ':s'), oo = xpOpen.has(k + ':o'), jm = jkOn(view), isJ = hasJ(m, my);
   let str = '', jb = '';
   if (!go) {
     // grubun tahminleri maç başlayana kadar hiçbir şekilde (eğilim ya da risk fırsatı) gösterilmez
@@ -638,13 +661,22 @@ function rowTools(m, my, go, locked, extra) {
     if (!locked && my[m.id] && !m.bonus && !mLocked(m, rounds[view])) jb = isJ ? `<button type="button" class="tb jk on" data-jk="${esc(m.id)}" aria-pressed="true">2x Joker burada</button>` : `<button type="button" class="tb jk" data-jk="${esc(m.id)}" aria-pressed="false">${jm ? "Joker'i taşı" : '2x Joker'}</button>`;
   }
   const jl = isJ ? `<div class="jkl"><b>2x Joker</b><span>${hit(m, my[m.id]) === false ? 'Tutmadı, bu maçtan puan yok' : hit(m, my[m.id]) ? `Tuttu, puanın ikiye katlandı: ${num(pp(m, my))}` : `Tutarsa ${num(pp(m, my))} puan, tutmazsa 0`}</span></div>` : '';
-  const lc = last ? `<button type="button" class="cmp${last.to.includes(uid) ? ' tome' : ''}" data-cm="${esc(m.id)}" aria-label="${esc(m.home)} – ${esc(m.away)} lafları, ${cs.length} laf">${avatar(last.u, 30)}<span class="cmq"><b>${esc(nick(last.u))}</b><span class="cmx">${atTags(last)}${emo(esc(last.t))}</span></span>${cs.length > 1 ? `<i class="cmc">+${cs.length - 1}</i>` : ''}</button>` : '';
-  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}<button type="button" class="tb cm" data-cm="${esc(m.id)}"><img src="emoji/1f4e3.webp" alt="" width="20" height="20" draggable="false">Laf at${cs.length ? ` <b>${cs.length}</b>` : ''}</button></div>`;
-  return jl + bar + lc + str;
+  const bar = `<div class="tbs">${!go ? `<button type="button" class="tb" data-xp="s" data-mid="${esc(m.id)}" aria-expanded="${so}">Strateji</button>` : ''}${!m.bonus && extra > 0 ? `<button type="button" class="tb" data-xp="o" data-mid="${esc(m.id)}" aria-expanded="${oo}">${oo ? 'Oranları kapat' : `+${extra} oran`}</button>` : ''}${jb}</div>`;
+  return jl + bar + str;
 }
+function toggleXp(x) {
+  const { mid, xp } = x.dataset, k = `${view}:${mid}:${xp}`, open = !xpOpen.has(k), tm = x.matches('.mt,.tm,.mkcl');
+  if (open) xpOpen.add(k); else { xpOpen.delete(k); if (xp === 'o') mkQ.delete(view + ':' + mid) }
+  renderKupon();
+  const el = $(`#list ${tm ? '.tm' : '.tb'}[data-xp="${xp}"][data-mid="${mid}"]`); if (!el) return;
+  el.focus({ preventScroll: true });
+  // uzun panel kapanınca ekran başka maça kaymasın, kapatılan maç görünür kalsın
+  const r = el.closest('.mr'), y = r.getBoundingClientRect().top;
+  if (!open && (y < ($('#list .dstr') || $('.top')).getBoundingClientRect().bottom || y > innerHeight - 80)) r.scrollIntoView({ block: 'start' });
+}
+$('#list').addEventListener('keydown', e => { const t = e.target.closest('.tm[data-xp]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleXp(t) } });
 $('#list').addEventListener('click', e => {
-  const x = e.target.closest('[data-xp]'); if (x) { const k = `${view}:${x.dataset.mid}:${x.dataset.xp}`; xpOpen.has(k) ? xpOpen.delete(k) : xpOpen.add(k); renderKupon(); $(`#list [data-xp="${x.dataset.xp}"][data-mid="${x.dataset.mid}"]`)?.focus({ preventScroll: true }); return }
-  const c = e.target.closest('[data-cm]'); if (c) { openCm(view, c.dataset.cm); return }
+  const x = e.target.closest('[data-xp]'); if (x) { toggleXp(x); return }
   const j = e.target.closest('[data-jk]'); if (!j || !isReg() || !ready) return;
   const id = j.dataset.jk, m = (rounds[view]?.matches || []).find(q => q.id === id), cur = jkOn(view);
   if (!m || m.bonus || mLocked(m, rounds[view]) || !mine[view]?.[id]) return;
@@ -810,7 +842,7 @@ function weekHistory(id, self) {
   const sc = score(r, pk), rk = weekRank(rid, id), aw = weekAwards(rid)[id];
   const lost = ms.filter(m => hit(m, pk[m.id]) === false).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
   const chips = `<div class="wkc" role="tablist">${ids.map(x => `<button type="button" data-pw="${esc(x)}" aria-pressed="${x === rid}">${esc(rounds[x].title || x)}<small>${esc(rounds[x].label || '')}</small></button>`).join('')}</div>`;
-  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.bd ? `${sc.rok}/${barOf(r)} doğru` : `${num(sc.rp)}/${sc.pb} puan`})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.rok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
+  const sum = `<div class="wsum"><div><small>Puan</small><b>${num(sc.pts)}</b>${sc.burned ? `<span class="bn brn">Baraj altı (${sc.bd ? `${sc.rok}/${barOf(r)} doğru` : `${sc.left ? 'en fazla ' : ''}${num(sc.mx)}/${sc.pb} puan`})</span>` : ''}${aw?.prize ? `<span class="bn">+${fmtP(aw.prize)} ödül</span>` : ''}</div><div><small>Kazandı</small><b class="w">${sc.rok}</b></div><div><small>Kaybetti</small><b class="l">${lost}</b></div><div><small>Sıra</small><b>${rk ? rk + '.' : '—'}</b></div>${open ? `<div><small>Bekleyen</small><b>${open}</b></div>` : ''}</div>`;
   let vs = '';
   if (h2h) {
     const me = score(r, my), oth = sc.pts, mp = me.pts;
@@ -867,10 +899,10 @@ function applyTab() {
   applySlip(); if (tab === 'kupon' && !w) syncDays();
 }
 
-function render() { fresh(); renderTop(); drawTags(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); maybeStory(); badgeNews() }
+function render() { fresh(); renderTop(); renderWelcome(); renderKupon(); renderLB(); renderWeeks(); renderProfile(); applyTab(); drawTags(); drawChat(); maybeStory(); badgeNews() }
 
-const TABS = ['kupon', 'siralama', 'haftalar', 'profil', 'kurallar', 'yonetim'];
-function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
+const TABS = ['kupon', 'siralama', 'sohbet', 'haftalar', 'profil', 'kurallar', 'yonetim'];
+function go(t) { tab = TABS.includes(t) ? t : 'kupon'; if (tab === 'yonetim') drawEd(); applyTab(); window.scrollTo(0, 0); drawChat(); shSize(); drawTags(); try { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab) } catch { } }
 window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t !== tab) go(t) });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'profil') { prof = uid; renderProfile() } go(b.dataset.t) });
 $('#home').addEventListener('click', () => { if (!showW()) go('kupon') });
@@ -1005,8 +1037,8 @@ $('#shgo').addEventListener('click', async () => {
   try { await navigator.share({ files: [new File([shBlob], 'banko-kupon.png', { type: 'image/png' })], text: `Banko kuponum – ${location.origin}${location.pathname}` }) } catch (e) { if (e?.name !== 'AbortError') toast('Paylaşılamadı, görseli indirip gönderebilirsin.') }
 });
 $('#shcp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(shareText()); toast('Kupon metni kopyalandı.') } catch { toast('Kopyalanamadı.') } });
-document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) { m.hidden = true; if (m.id === 'cmm') cmAt = null } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) { m.hidden = true; if (m.id === 'cmm') cmAt = null } }) });
+document.addEventListener('click', e => { const m = e.target.closest('.modal'); if (m && (e.target === m || e.target.closest('[data-close]'))) m.hidden = true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) m.hidden = true }) });
 
 /* ---------- hatırlatma ---------- */
 const soonMissing = (mins) => { const my = mine[view] || {}, now = Date.now(), r = rounds[view]; return myMatches().filter(m => !mLocked(m, r) && !my[m.id] && dlOf(m, r) - now <= mins * 60000) };
@@ -1157,7 +1189,7 @@ function drawHidden() {
 }
 
 /* ---------- canlı skor (ESPN skor tablosu) ---------- */
-const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf', 'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1' };
+const ESPN = { 'Süper Lig': 'tur.1', 'Premier Lig': 'eng.1', 'La Liga': 'esp.1', 'Serie A': 'ita.1', 'Bundesliga': 'ger.1', 'Ligue 1': 'fra.1', 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf', 'Belçika Ligi': 'bel.1', 'Portekiz Ligi': 'por.1', 'Championship': 'eng.2' };
 const STOP = new Set(['fc', 'cf', 'sk', 'fk', 'ac', 'as', 'sc', 'afc', 'ssc', 'tsg', 'sv', 'vfb', 'vfl', 'rc', 'cd', 'ca', 'ud', 'sd', 'rcd', 'ogc', 'olympique', 'stade', 'real', 'club', 'de', 'del', 'la', 'and', 'hove', 'albion', 'united', 'city', '1899', '04', '05', '1846', 'calcio', 'spor', 'kulubu', 'futbol']);
 const ALIAS = { 'munih': 'munich', 'münih': 'munich', 'inter': 'internazionale', 'atletico': 'atletico', 'lyon': 'lyonnais', 'marsilya': 'marseille', 'juve': 'juventus', 'kizilyildiz': 'belgrade zvezda' };
 const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
@@ -1350,9 +1382,9 @@ function listen() {
   // yeni düzen yüklü mü? (yeni kurallarda kendi belgeni her zaman okuyabilirsin; eski kurallarda bu yol kapalı)
   probeKp();
   unsubs.push(f.onSnapshot(f.collection(fs, 'reacts'), onReacts, () => { }));
-  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); drawCm(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
+  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
 }
-function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; myC = {}; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
+function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; shWait.clear(); shIn = false; shRe = shM = null; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
 
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';
@@ -1423,7 +1455,7 @@ $('#team').addEventListener('change', e => paintPics($('#pics'), e.target.value)
 $('#eteam').addEventListener('change', e => paintPics($('#epics'), e.target.value));
 
 /* ===================== emoji tepkileri ===================== */
-let reacts = {}, myR = {}, myC = {}, rOk = false, rTmr = null, rSeen = null, cSeen = null, rxOpen = null;
+let reacts = {}, myR = {}, rOk = false, rTmr = null, rSeen = null, cSeen = null, rxOpen = null;
 const EMO = ['😂', '🔥', '🤡', '👏', '😱', '💀'];
 const rKey = (rid, mid, to) => `${rid}|${mid}|${to}`;
 function reactsOn(k) {
@@ -1440,7 +1472,7 @@ function rxHtml(rid, m, to) {
 }
 async function saveReacts() {
   if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return false }
-  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, c: myC, at: fb.fs.serverTimestamp() }); return true }
+  try { await fb.fs.setDoc(fb.fs.doc(fs, 'reacts', uid), { r: myR, at: fb.fs.serverTimestamp() }, { mergeFields: ['r', 'at'] }); return true }
   catch (e) { toast('Kaydedilemedi, birazdan tekrar dene.'); return false }
 }
 document.addEventListener('click', e => {
@@ -1451,32 +1483,15 @@ document.addEventListener('click', e => {
 });
 function onReacts(s) {
   const o = {}; s.forEach(d => { o[d.id] = d.data() }); reacts = o;
-  if (!rTmr && !cBusy) { myR = clone(reacts[uid]?.r); myC = clone(reacts[uid]?.c) } if (!s.metadata.fromCache) rOk = true;
-  const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if (k.endsWith('|' + uid) && EMO.includes(e)) mineNow.add(`${u}|${k}|${e}`);
-  if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
+  if (!rTmr) myR = clone(reacts[uid]?.r); if (!s.metadata.fromCache) rOk = true;
+  const mineNow = new Set(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, e] of Object.entries(d.r || {})) if ((k.endsWith('|' + uid) || k.startsWith(`sohbet|${uid}|`)) && EMO.includes(e)) mineNow.add(`${u}|${k}|${e}`);
+  if (rSeen) { const fresh = [...mineNow].filter(x => !rSeen.has(x)); if (fresh.length) { const [u, rid, mid, , e] = fresh[fresh.length - 1].split('|'); const m = rounds[rid]?.matches?.find(x => x.id === mid); if (rid === 'sohbet') { if (players[u]) toast(`${nick(u)} mesajına ${fresh[fresh.length - 1].split('|').pop()} bıraktı`) } else toast(`${nick(u)}, ${m ? m.home + ' – ' + m.away + ' ' : ''}tahminine ${e} bıraktı`) } }
   rSeen = mineNow; renderProfile();
-  const cm = new Map(); for (const [u, d] of Object.entries(reacts)) if (u !== uid) for (const [k, l] of Object.entries(d.c || {})) for (const x of l || []) cm.set(`${u}|${k}|${x.at}`, x);
-  if (cSeen) { const f = [...cm.keys()].filter(k => !cSeen.has(k)); if (f.length) { const me = f.filter(k => (cm.get(k).to || []).includes(uid)), k = me[me.length - 1] || f[f.length - 1], [u, rid, mid] = k.split('|'), m = rounds[rid]?.matches?.find(x => x.id === mid); if (m && players[u] && !(cmAt && cmAt.rid === rid && cmAt.mid === mid)) { const x = cm.get(k); toast(me.length ? `${nick(u)} sana laf attı: "${x.t}"` : `${nick(u)}, ${m.home} – ${m.away}: "${x.t}"`); if (me.length) { buzz([40, 60, 40]); if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') notify(`${nick(u)} sana laf attı`, `${m.home} – ${m.away}: ${x.t}`) } } } }
-  cSeen = new Set(cm.keys()); renderKupon(); drawTags(); drawCm();
+  shNews(); drawTags(); drawChat();
 }
 
-/* ===================== laf atma (maç yorumları) ===================== */
-let cmAt = null, cBusy = false;
-const CM_MAX = 140, CM_PER = 10, cKey = (rid, mid) => `${rid}|${mid}`;
-function cmOn(rid, mid) {
-  const k = cKey(rid, mid), out = [], hid = new Set(cfg.hidC || []);
-  for (const u of new Set([...Object.keys(reacts), uid].filter(Boolean))) {
-    if (!players[u]) continue; const l = (u === uid ? myC : reacts[u]?.c || {})[k];
-    for (const x of Array.isArray(l) ? l : []) if (x?.t && !hid.has(`${u}|${k}|${x.at}`)) out.push({ u, t: String(x.t).slice(0, CM_MAX), at: +x.at || 0, to: (Array.isArray(x.to) ? x.to : []).filter(id => players[id]) });
-  }
-  return out.sort((a, b) => a.at - b.at);
-}
-// etiketleme: lafın "to" alanında etiketlenen oyuncuların kimliği durur
-let cmTo = [];
-const atTags = x => x.to.map(id => `<b class="at${id === uid ? ' me' : ''}">@${esc(nick(id))}</b> `).join('');
-
-/* emoji: Microsoft Fluent Emoji 3D (MIT), emoji/ klasöründe. Laf düz metin (unicode) olarak saklanır, ekranda görsele çevrilir. */
-const EMS = [["Maç", [["⚽", "26bd"], ["🥅", "1f945"], ["🏆", "1f3c6"], ["🥇", "1f947"], ["🟨", "1f7e8"], ["🟥", "1f7e5"], ["📣", "1f4e3"], ["🔥", "1f525"], ["💯", "1f4af"], ["🎯", "1f3af"], ["🐐", "1f410"], ["👑", "1f451"], ["🚀", "1f680"], ["💪", "1f4aa"], ["⚡", "26a1"], ["🧿", "1f9ff"]]], ["Laf", [["😂", "1f602"], ["🤣", "1f923"], ["😅", "1f605"], ["😏", "1f60f"], ["😜", "1f61c"], ["🤡", "1f921"], ["💀", "1f480"], ["🙄", "1f644"], ["😤", "1f624"], ["😡", "1f621"], ["🤬", "1f92c"], ["😭", "1f62d"], ["😱", "1f631"], ["🥶", "1f976"], ["🤯", "1f92f"], ["🫠", "1fae0"], ["🤔", "1f914"], ["🧐", "1f9d0"], ["😎", "1f60e"], ["🥳", "1f973"], ["🤫", "1f92b"], ["🫡", "1fae1"], ["👀", "1f440"], ["🥲", "1f972"], ["😬", "1f62c"], ["🤐", "1f910"], ["😇", "1f607"], ["🤑", "1f911"]]], ["El", [["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["🫵", "1faf5"], ["👋", "1f44b"], ["🤞", "1f91e"], ["✌️", "270c"], ["👌", "1f44c"], ["🤌", "1f90c"]]], ["Diğer", [["💩", "1f4a9"], ["🍿", "1f37f"], ["🧂", "1f9c2"], ["🐔", "1f414"], ["🐢", "1f422"], ["🦁", "1f981"], ["🦅", "1f985"], ["🐟", "1f41f"], ["💸", "1f4b8"], ["📉", "1f4c9"], ["📈", "1f4c8"], ["❤️", "2764"], ["💔", "1f494"], ["🎉", "1f389"], ["🍀", "1f340"], ["☕", "2615"], ["🚑", "1f691"], ["🪦", "1faa6"], ["🧹", "1f9f9"], ["🔔", "1f514"]]]];
+/* emoji: Microsoft Fluent Emoji 3D (MIT), emoji/ klasöründe. Mesaj düz metin (unicode) olarak saklanır, ekranda görsele çevrilir. */
+const EMS = [["Maç", [["⚽", "26bd"], ["🥅", "1f945"], ["🏆", "1f3c6"], ["🥇", "1f947"], ["🟨", "1f7e8"], ["🟥", "1f7e5"], ["📣", "1f4e3"], ["🔥", "1f525"], ["💯", "1f4af"], ["🎯", "1f3af"], ["🐐", "1f410"], ["👑", "1f451"], ["🚀", "1f680"], ["💪", "1f4aa"], ["⚡", "26a1"], ["🧿", "1f9ff"]]], ["Yüz", [["😂", "1f602"], ["🤣", "1f923"], ["😅", "1f605"], ["😏", "1f60f"], ["😜", "1f61c"], ["🤡", "1f921"], ["💀", "1f480"], ["🙄", "1f644"], ["😤", "1f624"], ["😡", "1f621"], ["🤬", "1f92c"], ["😭", "1f62d"], ["😱", "1f631"], ["🥶", "1f976"], ["🤯", "1f92f"], ["🫠", "1fae0"], ["🤔", "1f914"], ["🧐", "1f9d0"], ["😎", "1f60e"], ["🥳", "1f973"], ["🤫", "1f92b"], ["🫡", "1fae1"], ["👀", "1f440"], ["🥲", "1f972"], ["😬", "1f62c"], ["🤐", "1f910"], ["😇", "1f607"], ["🤑", "1f911"]]], ["El", [["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["🫵", "1faf5"], ["👋", "1f44b"], ["🤞", "1f91e"], ["✌️", "270c"], ["👌", "1f44c"], ["🤌", "1f90c"]]], ["Diğer", [["💩", "1f4a9"], ["🍿", "1f37f"], ["🧂", "1f9c2"], ["🐔", "1f414"], ["🐢", "1f422"], ["🦁", "1f981"], ["🦅", "1f985"], ["🐟", "1f41f"], ["💸", "1f4b8"], ["📉", "1f4c9"], ["📈", "1f4c8"], ["❤️", "2764"], ["💔", "1f494"], ["🎉", "1f389"], ["🍀", "1f340"], ["☕", "2615"], ["🚑", "1f691"], ["🪦", "1faa6"], ["🧹", "1f9f9"], ["🔔", "1f514"]]]];
 const EMF = new Map(EMS.flatMap(([, l]) => l.map(([c, f]) => [c.replace(/\uFE0F/g, ''), f])));
 const EMRX = new RegExp('(' + [...EMF.keys()].sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', 'gu');
 const emo = h => h.replace(EMRX, (m, c) => `<img class="emo" src="emoji/${EMF.get(c)}.webp" alt="${m}" draggable="false">`);
@@ -1490,76 +1505,221 @@ function drawEmo() {
   $('#emg').innerHTML = cats[emCat][1].map(([c, f]) => `<button type="button" data-em="${c}" aria-label="${c}"><img src="emoji/${f}.webp" alt="" width="30" height="30" loading="lazy" draggable="false"></button>`).join('');
 }
 function emoToggle(on) { const p = $('#emp'); p.hidden = on === undefined ? !p.hidden : !on; $('#emb').setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) drawEmo() }
-$('#emb').addEventListener('click', () => emoToggle());
+$('#emb').addEventListener('click', () => { shPick = false; shBars(); emoToggle() });
 $('#emt').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (b) { emCat = +b.dataset.ec; drawEmo() } });
 $('#emg').addEventListener('click', e => {
-  const b = e.target.closest('[data-em]'); if (!b) return; const c = b.dataset.em, i = $('#cmi');
-  if (i.value.length + c.length > CM_MAX) { toast(`Laf en fazla ${CM_MAX} karakter olabilir.`); return }
+  const b = e.target.closest('[data-em]'); if (!b) return; const c = b.dataset.em, i = $('#shi');
+  if (i.value.length + c.length > SH_MAX) { toast(`Mesaj en fazla ${SH_MAX} karakter olabilir.`); return }
   const s = i.selectionStart ?? i.value.length, en = i.selectionEnd ?? s;
   i.value = i.value.slice(0, s) + c + i.value.slice(en); const p = s + c.length; try { i.setSelectionRange(p, p) } catch { }
   lsSet('bk_emo', JSON.stringify([c, ...emRec().filter(x => x !== c)].slice(0, 16)));
-  cmLeft(); drawWho(); if (matchMedia('(hover:hover)').matches) i.focus();
+  shFit(); if (matchMedia('(hover:hover)').matches) i.focus();
 });
-const seenTags = () => { try { return new Set(JSON.parse(lsGet('bk_tag_' + uid) || '[]')) } catch { return new Set() } };
-const tagKey = x => `${x.u}|${x.rid}|${x.mid}|${x.at}`;
-function myTags() {
-  if (!isReg() || !rOk) return []; const seen = seenTags(), out = [];
-  for (const [rid, r] of Object.entries(rounds)) for (const m of r.matches || []) for (const x of cmOn(rid, m.id)) if (x.u !== uid && x.to.includes(uid)) { const y = { ...x, rid, mid: m.id, m }; if (!seen.has(tagKey(y))) out.push(y) }
-  return out.sort((a, b) => b.at - a.at);
+
+/* ===================== sohbet =====================
+   Herkesin mesajı kendi reacts/{uid} belgesinde, c["sohbet|genel"] dizisinde durur: { t, at, to?, re?: { u, at }, m?: "hafta|maç" }.
+   Mesaj tepkileri aynı belgenin r alanında "sohbet|{yazan}|{at}" anahtarıyla durur. Firestore kuralları değişmeden çalışır.
+   Eski maç altı "laf"lar c alanının diğer anahtarlarında arşiv olarak kalır, sitede gösterilmez. */
+const SH = 'sohbet|genel', SH_MAX = 500, SH_KEEP = 200, SH_PAGE = 120, HERKES = '@herkes';
+let shShow = SH_PAGE, shRe = null, shM = null, shAct = null, shMark = 0, shHtml = '', shPick = false, shIn = false;
+const shWait = new Set(); // sunucuya henüz ulaşmamış kendi mesajlarımız
+const rxKey = x => `sohbet|${x.u}|${x.at}`, shId = x => `${x.u}|${x.at}`;
+const reDoc = () => fb.fs.doc(fs, 'reacts', uid);
+const shRaw = u => { const l = reacts[u]?.c?.[SH]; return Array.isArray(l) ? l.filter(x => x && +x.at && (x.t || x.m)) : [] };
+const shMatch = k => { const [r, id] = String(k || '').split('|'); return rounds[r]?.matches?.find(x => x.id === id) || null };
+function shAll() {
+  const hid = new Set(cfg.hidC || []), out = [];
+  for (const u of Object.keys(reacts)) if (players[u]) for (const x of shRaw(u)) if (!hid.has(`${u}|${SH}|${x.at}`)) out.push({ u, t: String(x.t || '').slice(0, SH_MAX), at: +x.at, to: Array.isArray(x.to) ? x.to : [], re: x.re?.u ? x.re : null, m: typeof x.m === 'string' ? x.m : '' });
+  return out.sort((a, b) => a.at - b.at || (a.u < b.u ? -1 : 1));
 }
+const shSeen = () => +lsGet('bk_sh_' + uid) || 0;
+const shForMe = x => x.u !== uid && (x.to.includes(uid) || x.re?.u === uid);
+const shOpen = () => tab === 'sohbet' && isReg() && !$('#main').hidden && document.visibilityState === 'visible';
+function shRead(l) { const x = l[l.length - 1]; if (x && x.at > shSeen()) lsSet('bk_sh_' + uid, String(x.at)) }
+// sekmedeki sayı ve sana yazılınca üstte çıkan şerit
 function drawTags() {
-  const l = myTags(), el = $('#tgb'); el.hidden = !l.length; if (!l.length) { el.innerHTML = ''; return }
-  const x = l[0]; el.innerHTML = `<button type="button" data-tg="${esc(x.rid)}|${esc(x.mid)}">${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} sana laf attı</b><small>${esc(x.m.home)} – ${esc(x.m.away)}: ${emo(esc(x.t))}</small></span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}</button>`;
+  const el = $('#tgb'), b = $('#shn'), l = isReg() ? shAll().filter(x => x.u !== uid && x.at > shSeen()) : [], me = l.filter(shForMe), on = tab === 'sohbet';
+  b.hidden = !l.length || on; b.textContent = l.length > 99 ? '99+' : l.length; b.classList.toggle('me', !!me.length);
+  $('#tabs [data-t=sohbet]').setAttribute('aria-label', l.length && !on ? `Sohbet, ${l.length} yeni mesaj` : 'Sohbet');
+  el.hidden = !me.length || on; if (el.hidden) { el.innerHTML = ''; return }
+  const x = me[me.length - 1];
+  el.innerHTML = `<button type="button" data-tg>${avatar(x.u, 36)}<span><b>${esc(nick(x.u))} ${x.re?.u === uid ? 'sana cevap verdi' : 'senden bahsetti'}</b><small>${emo(esc(shText(x)))}</small></span>${me.length > 1 ? `<i>+${me.length - 1}</i>` : ''}</button>`;
 }
-function readTags(rid, mid) {
-  const l = myTags().filter(x => x.rid === rid && x.mid === mid); if (!l.length) return;
-  lsSet('bk_tag_' + uid, JSON.stringify([...seenTags(), ...l.map(tagKey)].slice(-300))); drawTags();
+$('#tgb').addEventListener('click', e => { if (e.target.closest('[data-tg]')) go('sohbet') });
+const shText = x => { const m = shMatch(x.m); return x.t || (m ? `${m.home} – ${m.away}` : 'Maç') };
+const rxEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function shBody(x) {
+  let h = '', i = 0; const add = s => { h += shTag(emo(esc(s)), x) };
+  for (const m of x.t.matchAll(/https?:\/\/[^\s<>"']+/g)) { const u = m[0].replace(/[.,!?;:)]+$/, ''); add(x.t.slice(i, m.index)); h += `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u)}</a>`; i = m.index + u.length }
+  add(x.t.slice(i)); return h;
 }
-$('#tgb').addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (b) openCm(...b.dataset.tg.split('|')) });
-function drawWho() {
-  const q = (/(?:^|\s)@([^@]*)$/.exec($('#cmi').value) || [])[1], fq = lk(q || '');
-  const ids = Object.keys(players).filter(id => id !== uid && (cmTo.includes(id) || !fq || lk(nick(id)).includes(fq))).sort((a, b) => nick(a).localeCompare(nick(b), 'tr'));
-  $('#cmw').hidden = !ids.length && !fq;
-  $('#cmwl').innerHTML = ids.map(id => `<button type="button" data-to="${esc(id)}" aria-pressed="${cmTo.includes(id)}">${avatar(id, 28)}<span>${esc(nick(id))}</span></button>`).join('') || '<span class="mut">Bu isimde oyuncu yok.</span>';
+function shTag(h, x) {
+  const ns = x.to.filter(id => players[id]).map(id => [esc(nick(id)), id === uid]).sort((a, b) => b[0].length - a[0].length);
+  if (!ns.length) return h;
+  return h.replace(new RegExp('@(herkes|' + ns.map(n => rxEsc(n[0])).join('|') + ')', 'gi'), (m, n) => `<b class="sh-at${n.toLowerCase() === 'herkes' || ns.some(q => q[1] && lk(q[0]) === lk(n)) ? ' me' : ''}">${m}</b>`);
 }
-$('#cmwl').addEventListener('click', e => {
-  const b = e.target.closest('[data-to]'); if (!b) return; const id = b.dataset.to, i = $('#cmi');
-  cmTo = cmTo.includes(id) ? cmTo.filter(x => x !== id) : [...cmTo, id];
-  i.value = i.value.replace(/(^|\s)@[^@]*$/, '$1'); cmLeft(); const sc = $('#cmwl').scrollLeft; drawWho(); $('#cmwl').scrollLeft = sc; i.focus();
+// mesaja eklenen maç: canlı skor, bakanın kendi tahmini; maç başlayınca yazanın tahmini de görünür
+function shCard(x) {
+  const m = shMatch(x.m); if (!m) return x.m ? '<span class="sh-mc"><small>Bu maç artık listede yok.</small></span>' : '';
+  const g = /^(\d+)\s*-\s*(\d+)$/.exec(m.score || ''), rid = x.m.split('|')[0], go = started(m), on = m.lv?.state === 'in' && !m.res;
+  const st = m.res ? 'Maç sonu' : m.score === 'Ertelendi' ? 'Ertelendi' : on ? (liveLabel(m.lv) || 'Canlı') : go ? 'Başladı' : `${dayOf(m.ko)} ${hm(m.ko)}`;
+  const P = (id, n) => { const p = pickOf(id, rid)[m.id]; return p ? `<span class="sh-p ${pickState(m, p)}">${esc(n)}: <b>${esc(sLab(p))}</b></span>` : '' };
+  const ps = P(uid, 'Sen') + (x.u !== uid && go ? P(x.u, nick(x.u)) : '');
+  return `<span class="sh-mc"><small${on ? ' class="on"' : ''}>${esc(st)}</small><span class="sh-tm">${kit(m.home)}<b>${esc(m.home)}</b><i>${g ? g[1] : ''}</i></span><span class="sh-tm">${kit(m.away)}<b>${esc(m.away)}</b><i>${g ? g[2] : ''}</i></span>${ps ? `<span class="sh-ps">${ps}</span>` : ''}</span>`;
+}
+const shDay = t => { const f = d => d.toLocaleDateString('tr-TR', { timeZone: TZ }), d = new Date(t), n = new Date(); return f(d) === f(n) ? 'Bugün' : f(d) === f(new Date(n - 864e5)) ? 'Dün' : d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }) };
+// son biten haftanın birincisi 👑, barajın altında kalanı 🤡
+function shTitles() {
+  const rid = Object.keys(rounds).sort().filter(r => weekDone(rounds[r])).pop(), o = {}; if (!rid) return o;
+  for (const id of cahils(rid)) o[id] = '<i title="Futbol cahili">🤡</i>';
+  for (const x of weekRows(rid)) if (x.rk === 1 && x.pts > 0) o[x.id] = '<i title="Son haftanın birincisi">👑</i>';
+  return o;
+}
+const emoS = e => `<img class="emo" src="emoji/${EMF.get(e)}.webp" alt="${e}" draggable="false">`;
+function shRow(x, p, nx, tl, byId) {
+  const mine = x.u === uid, id = shId(x), gap = 5 * 60000, first = !p || p.u !== x.u || x.at - p.at > gap || p.cut, last = !nx || nx.u !== x.u || nx.at - x.at > gap;
+  const q = x.re && byId.get(`${x.re.u}|${x.re.at}`), rx = Object.entries(reactsOn(rxKey(x))), big = !x.re && !x.m && emoOnly(x.t), act = shAct === id;
+  const quote = x.re ? `<button type="button" class="sh-q" ${q ? `data-shj="${esc(shId(q))}"` : 'disabled'}><b>${esc(players[x.re.u] ? nick(x.re.u) : 'Oyuncu')}</b><span>${q ? emo(esc(shText(q))) : 'Mesaj silinmiş'}</span></button>` : '';
+  const bar = act ? `<div class="sh-act"><div class="sh-em">${EMO.map(e => `<button type="button" data-shx="${e}" aria-label="${e} tepkisi" aria-pressed="${myR[rxKey(x)] === e}">${emoS(e)}</button>`).join('')}</div><button type="button" data-shr>Cevapla</button>${x.t ? '<button type="button" data-shc>Kopyala</button>' : ''}${mine || owner ? '<button type="button" class="del" data-shd>Sil</button>' : ''}</div>` : '';
+  return `<div class="sh-r${mine ? ' my' : ''}${first ? ' f' : ''}${shForMe(x) ? ' tome' : ''}" data-id="${esc(id)}">${mine ? '' : last ? `<button type="button" class="sh-av" data-shp="${esc(x.u)}" aria-label="${esc(nick(x.u))} profili">${avatar(x.u, 34)}</button>` : '<span class="sh-av"></span>'}<div class="sh-c">${first && !mine ? `<span class="sh-n">${esc(nick(x.u))}${tl[x.u] || ''}</span>` : ''}<div class="sh-b${big ? ' big' : ''}" data-shb role="button" tabindex="0" aria-expanded="${act}">${quote}${shCard(x)}${x.t ? `<span class="sh-t">${shBody(x)}</span>` : ''}<time>${esc(hm(x.at))}${mine ? (shWait.has(x.at) ? ' · gönderiliyor' : '') : ''}</time></div>${rx.length ? `<div class="sh-rx">${rx.map(([e, us]) => `<button type="button" data-shx="${e}" class="${us.includes(uid) ? 'me' : ''}" title="${esc(us.map(nick).join(', '))}" aria-label="${e} ${us.length} tepki: ${esc(us.map(nick).join(', '))}">${emoS(e)}<b>${us.length}</b></button>`).join('')}</div>` : ''}${bar}</div></div>`;
+}
+const shEnd = () => { const b = $('#shl'); return b.scrollHeight - b.scrollTop - b.clientHeight < 80 };
+function shDown(smooth) { const b = $('#shl'); b.scrollTo({ top: b.scrollHeight, behavior: smooth && !RM.matches ? 'smooth' : 'auto' }) }
+function drawChat() {
+  const on = tab === 'sohbet' && !$('#main').hidden; document.body.classList.toggle('sh-on', on); if (!on) { shIn = false; return }
+  const reg = isReg(); $('#shf').hidden = !reg; $('#sho').hidden = reg; if (!reg) { $('#shl').innerHTML = shHtml = ''; $('#shs').textContent = ''; return }
+  const enter = !shIn && rOk, all = shAll(), box = $('#shl'); if (enter) { shIn = true; $('#toast').hidden = true; shMark = shSeen(); shAct = null }
+  const l = all.slice(-shShow), byId = new Map(all.map(x => [shId(x), x])), tl = shTitles(), n = Object.keys(players).length, fresh1 = shMark ? all.find(x => x.u !== uid && x.at > shMark) : null;
+  $('#shs').textContent = `${n} oyuncu`;
+  let h = all.length > l.length ? '<button type="button" class="sh-more" data-shm>Daha eskileri göster</button>' : '', day = '', p = null;
+  if (!l.length) h = !rOk ? '<p class="sh-0">Mesajlar yükleniyor…</p>' : `<div class="sh-0">${emoS('🍿')}<h3>Sohbeti sen başlat</h3><p>Burası herkesin ortak sohbeti. İlk mesajı yaz ya da birine dokun:</p><div>${['Selam millet 👋', 'Bu hafta kim yatar? 🤡', 'Şampiyon belli 👑'].map(t => `<button type="button" data-shq="${t}">${emo(t)}</button>`).join('')}</div></div>`;
+  l.forEach((x, i) => {
+    const d = shDay(x.at); let cut = false;
+    if (d !== day) { h += `<p class="sh-d"><span>${esc(d)}</span></p>`; day = d; cut = true }
+    if (fresh1 && x === fresh1) { h += '<p class="sh-d new" id="shnew"><span>Yeni mesajlar</span></p>'; cut = true }
+    h += shRow(x, p && { ...p, cut }, l[i + 1], tl, byId); p = x;
+  });
+  const end = shEnd();
+  if (h !== shHtml) { const t = box.scrollTop, a = [...box.querySelectorAll('[data-id]')].find(e => e.offsetTop + e.offsetHeight > t), ai = a?.dataset.id, ao = a ? a.offsetTop - t : 0, f = box.contains(document.activeElement) ? document.activeElement.closest('[data-id]')?.dataset.id : null; box.innerHTML = shHtml = h; const b = ai && shEl(ai); box.scrollTop = b ? b.offsetTop - ao : t; /* okunan yer kaymasın */ if (f) shEl(f)?.querySelector('[data-shb]')?.focus({ preventScroll: true }) }
+  shSize();
+  if (enter) { const w = $('#shnew'); shDown(); if (w && w.offsetTop < box.scrollTop) box.scrollTop = w.offsetTop - 12 } else if (end) shDown();
+  if (shOpen() && rOk) shRead(all); shBtn();
+}
+const shEl = id => [...$('#shl').querySelectorAll('[data-id]')].find(e => e.dataset.id === id);
+function shBtn() { $('#shdn').hidden = shEnd() }
+let shBot = true; // en alttaysa, emoji ya da maç listesi açılıp alan daralınca da en altta kalır
+$('#shl').addEventListener('scroll', () => { shBot = shEnd(); shBtn() }, { passive: true });
+new ResizeObserver(() => { if (shBot) shDown(); shBtn() }).observe($('#shl'));
+$('#shdn').addEventListener('click', () => shDown(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab === 'sohbet') { drawChat(); drawTags() } });
+// telefonda klavye açılınca sohbet, görünen alana sığar
+function shSize() {
+  const el = $('#shw'); if (tab !== 'sohbet') { document.body.classList.remove('sh-kb'); el.style.top = el.style.height = ''; return }
+  const v = window.visualViewport, end = shEnd(); if (!v) return;
+  const kb = matchMedia('(max-width:759px)').matches && document.documentElement.clientHeight - v.height > 140 && document.activeElement === $('#shi');
+  document.body.classList.toggle('sh-kb', kb); el.style.top = kb ? v.offsetTop + 'px' : ''; el.style.height = kb ? v.height + 'px' : ''; if (end) shDown();
+}
+window.visualViewport?.addEventListener('resize', shSize); window.visualViewport?.addEventListener('scroll', shSize);
+$('#shi').addEventListener('blur', () => setTimeout(shSize, 60));
+
+/* yazma alanı */
+const shFit = () => { const i = $('#shi'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight + 2, 132) + 'px'; $('#shsend').disabled = !i.value.trim() && !shM; const n = SH_MAX - i.value.length; $('#shc').hidden = n > 60; $('#shc').textContent = n };
+function shBars() {
+  const m = shMatch(shM), a = [];
+  if (shRe) a.push(`<div><span><b>${esc(shRe.u === uid ? 'Kendi mesajın' : nick(shRe.u))}</b><small>${emo(esc(shText(shRe)))}</small></span><button type="button" data-shz="re" aria-label="Cevaplamayı bırak">×</button></div>`);
+  if (m) a.push(`<div><span><b>Maç eklendi</b><small>${esc(m.home)} – ${esc(m.away)}</small></span><button type="button" data-shz="m" aria-label="Maçı çıkar">×</button></div>`);
+  $('#shb').innerHTML = a.join(''); $('#shb').hidden = !a.length;
+  $('#shmp').hidden = !shPick; $('#shmb').setAttribute('aria-expanded', String(shPick));
+  if (shPick) $('#shmp').innerHTML = (rounds[curId()]?.matches || []).map(x => `<button type="button" data-shk="${esc(curId())}|${esc(x.id)}">${kit(x.home)}<span>${esc(x.home)} – ${esc(x.away)}</span><small>${esc(sc2(x.score) ? x.score : hm(x.ko))}</small></button>`).join('') || '<p class="mut">Bu hafta maç yok.</p>';
+  shFit();
+}
+// yazarken @ ile kişi önerisi
+function shAsk() {
+  const i = $('#shi'), m = /(?:^|\s)@([^@\n]{0,20})$/.exec(i.value.slice(0, i.selectionStart ?? i.value.length)), el = $('#sha'), q = m && lk(m[1]);
+  const l = m ? [['herkes', ''], ...Object.keys(players).filter(id => id !== uid).map(id => [nick(id), id]).sort((a, b) => a[0].localeCompare(b[0], 'tr'))].filter(([n]) => lk(n).startsWith(q)) : [];
+  el.hidden = !l.length; el.innerHTML = l.map(([n, id]) => `<button type="button" data-sha="${esc(n)}">${id ? avatar(id, 28) : '<span class="av" style="width:28px;height:28px;background:#8a6a14">@</span>'}<span>${esc(n)}</span></button>`).join('');
+}
+$('#sha').addEventListener('click', e => {
+  const b = e.target.closest('[data-sha]'); if (!b) return; const i = $('#shi'), c = i.selectionStart ?? i.value.length, l = i.value.slice(0, c).replace(/@[^@\n]*$/, '@' + b.dataset.sha + ' ');
+  i.value = (l + i.value.slice(c)).slice(0, SH_MAX); i.focus(); i.setSelectionRange(l.length, l.length); shAsk(); shFit();
 });
-const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' sa önce' : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: TZ }) };
-function openCm(rid, mid) { cmAt = { rid, mid }; cmTo = []; $('#cmi').value = ''; emoToggle(false); drawWho(); $('#cml').dataset.n = ''; $('#cmm').hidden = false; drawCm(); cmLeft(); readTags(rid, mid); if (isReg() && matchMedia('(hover:hover)').matches) $('#cmi').focus() }
-function cmLeft() { $('#cmn').textContent = `${$('#cmi').value.length}/${CM_MAX}` }
-function drawCm() {
-  if (!cmAt || $('#cmm').hidden) return;
-  const m = rounds[cmAt.rid]?.matches?.find(x => x.id === cmAt.mid); if (!m) return;
-  const l = cmOn(cmAt.rid, cmAt.mid), box = $('#cml');
-  $('#cmh').textContent = `${m.home} – ${m.away}`;
-  box.innerHTML = l.length ? l.map(x => `<div class="cmr${x.to.includes(uid) ? ' tome' : ''}">${avatar(x.u, 32)}<div><p><b>${esc(nick(x.u))}</b> <small>${esc(ago(x.at))}</small></p><span${!x.to.length && emoOnly(x.t) ? ' class="big"' : ''}>${atTags(x)}${emo(esc(x.t))}</span></div>${x.u !== uid && isReg() ? `<button type="button" data-re="${esc(x.u)}">Cevapla</button>` : ''}${x.u === uid || owner ? `<button type="button" data-cmx="${esc(x.u)}" data-at="${x.at}" aria-label="Bu lafı sil">Sil</button>` : ''}</div>`).join('') : '<p class="mut cme">Bu maça henüz laf atan yok. İlk lafı sen at.</p>';
-  if (box.dataset.n !== String(l.length)) { box.dataset.n = l.length; box.scrollTop = box.scrollHeight }
-  if (document.visibilityState === 'visible') readTags(cmAt.rid, cmAt.mid);
-  $('#cmf').hidden = !isReg(); if (!isReg()) $('#cmw').hidden = true; $('#cmo').hidden = isReg();
+const shTo = t => {
+  const s = lk(t); if (new RegExp(HERKES + '(?![\\p{L}\\p{N}])', 'u').test(s)) return Object.keys(players).filter(id => id !== uid);
+  return Object.keys(players).filter(id => id !== uid && new RegExp('@' + rxEsc(lk(nick(id))) + '(?![\\p{L}\\p{N}])', 'u').test(s));
+};
+$('#shi').addEventListener('input', () => { shAsk(); shFit() });
+$('#shi').addEventListener('focus', () => setTimeout(shSize, 250));
+$('#shi').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); shSend() } else if (e.key === 'Escape') { shRe = null; $('#sha').hidden = true; shBars() } });
+$('#shf').addEventListener('submit', e => { e.preventDefault(); shSend() });
+$('#shb').addEventListener('click', e => { const b = e.target.closest('[data-shz]'); if (!b) return; if (b.dataset.shz === 're') shRe = null; else shM = null; shBars() });
+$('#shmb').addEventListener('click', () => { shPick = !shPick; emoToggle(false); shBars() });
+$('#shmp').addEventListener('click', e => { const b = e.target.closest('[data-shk]'); if (b) { shM = b.dataset.shk; shPick = false; shBars(); $('#shi').focus() } });
+async function shPut(msg) {
+  const f = fb.fs, me = uid, own = shRaw(me);
+  shWait.add(msg.at);
+  // yazma anında yerelde görünür; sunucu kabul edince "gönderiliyor" kalkar
+  await f.setDoc(reDoc(), { c: { [SH]: f.arrayUnion(msg) }, at: f.serverTimestamp() }, { merge: true });
+  const old = own.slice().sort((a, b) => a.at - b.at).slice(0, Math.max(0, own.length + 1 - SH_KEEP));
+  if (old.length >= 20 && uid === me) f.setDoc(reDoc(), { c: { [SH]: f.arrayRemove(...old) } }, { merge: true }).catch(() => { });
 }
-$('#cmi').addEventListener('input', () => { cmLeft(); drawWho() });
-$('#cmf').addEventListener('submit', async e => {
-  e.preventDefault(); if (!isReg() || !cmAt || cBusy) return;
-  const t = $('#cmi').value.trim().replace(/\s+/g, ' ').slice(0, CM_MAX), k = cKey(cmAt.rid, cmAt.mid); if (!t) return;
+async function shSend(txt) {
+  const i = $('#shi'), quick = typeof txt === 'string', t = (quick ? txt : i.value).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, SH_MAX); if (!isReg() || (!t && !shM)) return;
   if (!rOk) { toast('Bağlantı bekleniyor, birazdan tekrar dene.'); return }
-  const old = myC, l = myC[k] || []; if (l.length >= CM_PER) { toast(`Bir maça en fazla ${CM_PER} laf atabilirsin. Birini silip yenisini yaz.`); return }
-  cBusy = true; myC = { ...myC, [k]: [...l, { t, at: Date.now(), ...(cmTo.length ? { to: cmTo } : {}) }] }; const to = cmTo; cmTo = []; $('#cmi').value = ''; cmLeft(); drawWho(); drawCm();
-  if (!await saveReacts()) { myC = old; cmTo = to; $('#cmi').value = t; cmLeft(); drawWho() }
-  cBusy = false; drawCm(); renderKupon();
+  const to = shTo(t), re = shRe, m = shM, own = shRaw(uid), msg = { t, at: Math.max(Date.now(), ...own.map(x => x.at + 1)) };
+  if (to.length) msg.to = to; if (re) msg.re = { u: re.u, at: re.at }; if (m) msg.m = m;
+  if (!quick) i.value = ''; shRe = shM = null; shPick = false; shMark = 0; $('#sha').hidden = true; emoToggle(false); shBars();
+  const p = shPut(msg); buzz(15); drawChat(); shDown();
+  try { await p } catch (e) { console.warn('Banko sohbet:', e); toast('Mesaj gönderilemedi, birazdan tekrar dene.'); if (!quick && !i.value) { i.value = t; shRe = re; shM = m; shBars() } }
+  shWait.delete(msg.at); drawChat();
+}
+function shReact(id, e) {
+  const k = 'sohbet|' + id, f = fb.fs, off = myR[k] === e; myR = { ...myR }; if (off) delete myR[k]; else { myR[k] = e; buzz(25) }
+  shAct = null; drawChat();
+  f.setDoc(reDoc(), { r: { [k]: off ? f.deleteField() : e } }, { merge: true }).catch(() => toast('Kaydedilemedi, birazdan tekrar dene.'));
+}
+function shReply(x) { shRe = x; shAct = null; shBars(); drawChat(); $('#shi').focus() }
+async function shDel(x) {
+  if (!confirm(x.u === uid ? 'Mesajın silinsin mi?' : 'Bu mesaj siteden kaldırılsın mı?')) return; const f = fb.fs; shAct = null;
+  try {
+    if (x.u === uid) { const o = shRaw(uid).filter(y => +y.at === x.at); if (o.length) await f.setDoc(reDoc(), { c: { [SH]: f.arrayRemove(...o) } }, { merge: true }) }
+    else await f.setDoc(f.doc(fs, 'config', 'main'), { hidC: f.arrayUnion(`${x.u}|${SH}|${x.at}`) }, { merge: true });
+    toast('Mesaj silindi.');
+  } catch { toast('Silinemedi, birazdan tekrar dene.') }
+  drawChat();
+}
+function shJump(id) {
+  if (!shEl(id)) { shShow = 1e4; drawChat() }
+  const el = shEl(id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+}
+$('#shl').addEventListener('click', e => {
+  const T = s => e.target.closest(s); if (!isReg() || T('a')) return;
+  const q = T('[data-shq]'); if (q) return void shSend(q.dataset.shq);
+  if (T('[data-shm]')) { const b = $('#shl'), h = b.scrollHeight - b.scrollTop; shShow += SH_PAGE; drawChat(); b.scrollTop = b.scrollHeight - h; return }
+  const pr = T('[data-shp]'); if (pr) { prof = pr.dataset.shp; renderProfile(); go('profil'); return }
+  const j = T('[data-shj]'); if (j) return shJump(j.dataset.shj);
+  const r = T('[data-id]'); if (!r) return; const id = r.dataset.id, x = shAll().find(y => shId(y) === id); if (!x) return;
+  const em = T('[data-shx]'); if (em) return shReact(id, em.dataset.shx);
+  if (T('[data-shr]')) return shReply(x);
+  if (T('[data-shc]')) { navigator.clipboard?.writeText(x.t).then(() => toast('Mesaj kopyalandı.'), () => toast('Kopyalanamadı.')); shAct = null; drawChat(); return }
+  if (T('[data-shd]')) return void shDel(x);
+  if (T('[data-shb]') && !String(getSelection())) { shAct = shAct === id ? null : id; drawChat(); if (shAct) shEl(id)?.querySelector('.sh-act')?.scrollIntoView({ block: 'nearest' }) }
 });
-$('#cml').addEventListener('click', async e => {
-  const re = e.target.closest('[data-re]'); if (re) { if (!cmTo.includes(re.dataset.re)) cmTo = [...cmTo, re.dataset.re]; drawWho(); $('#cmwl [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('#cmi').focus(); return }
-  const b = e.target.closest('[data-cmx]'); if (!b || !cmAt || cBusy) return; const k = cKey(cmAt.rid, cmAt.mid), u = b.dataset.cmx, at = +b.dataset.at;
-  if (u === uid) {
-    const old = myC, l = (myC[k] || []).filter(x => x.at !== at); cBusy = true; myC = { ...myC }; if (l.length) myC[k] = l; else delete myC[k];
-    if (!await saveReacts()) myC = old; cBusy = false; drawCm(); renderKupon();
-  } else if (owner && confirm('Bu laf siteden kaldırılsın mı?')) {
-    try { await fb.fs.setDoc(fb.fs.doc(fs, 'config', 'main'), { hidC: fb.fs.arrayUnion(`${u}|${k}|${at}`) }, { merge: true }); toast('Laf kaldırıldı.') } catch { toast('Kaldırılamadı, tekrar dene.') }
-  }
-});
+$('#shl').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-shb]')) { e.preventDefault(); e.target.click() } });
+// mesajı sağa kaydırınca cevapla
+{
+  let s = null; const L = $('#shl');
+  L.addEventListener('touchstart', e => { const r = e.target.closest('[data-id]'), t = e.touches[0]; s = r && e.touches.length === 1 && isReg() ? { r, x: t.clientX, y: t.clientY, d: 0 } : null }, { passive: true });
+  L.addEventListener('touchmove', e => { if (!s) return; const t = e.touches[0], dx = t.clientX - s.x; if (!s.d && Math.abs(t.clientY - s.y) > 12) { s = null; return } if (dx > 14 || s.d) { s.d = Math.max(0, Math.min(72, dx - 14)); s.r.style.transform = `translateX(${s.d}px)` } }, { passive: true });
+  const end = ok => { if (!s) return; const { r, d } = s; s = null; r.style.transform = ''; if (ok && d > 48) { const x = shAll().find(y => shId(y) === r.dataset.id); if (x) { buzz(20); shReply(x) } } };
+  L.addEventListener('touchend', () => end(true)); L.addEventListener('touchcancel', () => end(false));
+}
+// yeni gelen mesajlar: sohbet kapalıyken yalnızca sana yazılanlar haber verir
+function shNews() {
+  const all = shAll().filter(x => x.u !== uid), f = cSeen ? all.filter(x => !cSeen.has(shId(x)) && shForMe(x) && x.at > Date.now() - 864e5) : [], x = f[f.length - 1];
+  if (rOk) cSeen = new Set(all.map(shId)); if (!x || shOpen()) return;
+  const h = `${nick(x.u)} ${x.re?.u === uid ? 'sana cevap verdi' : 'senden bahsetti'}`; toast(`${h}: ${shText(x)}`); buzz([40, 60, 40]);
+  if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') notify(h, shText(x));
+}
 
 /* ===================== haftanın hikâyesi ===================== */
 let st = null, stTmr = null, storyChecked = false;

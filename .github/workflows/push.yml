@@ -1,5 +1,5 @@
 name: Bildirimler
-# Kupon kilidi hatırlatması, yeni hafta, hafta bitti ve laf bildirimleri (gol bildirimleri canlı skor işinde).
+# Kupon kilidi hatırlatması, yeni hafta, hafta bitti ve sohbet bildirimleri (gol bildirimleri canlı skor işinde).
 # FIREBASE_SA sırrı (Firebase hizmet hesabı JSON'u) eklenmeden hiçbir şey yollamaz.
 on:
   schedule:

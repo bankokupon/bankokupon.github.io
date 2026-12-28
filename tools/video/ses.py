@@ -65,10 +65,10 @@ def cumleler(ws):
     return out
 
 
-def replik(soyle, kim, t):
+def replik(soyle, kim, t, gul=False):
     ses, zaman, bas = [], [], 0.0
-    for c in cumleler(kelimeler(t)):
-        y = kirp(soyle(' '.join(s for _, s in c), kim))
+    for i, c in enumerate( cumleler(kelimeler(t))):
+        y = kirp(soyle(('<laugh> ' if gul and not i else '') + ' '.join(s for _, s in c), kim))
         y *= 0.105 / max(1e-4, np.sqrt(np.mean(y[np.abs(y) > 0.01] ** 2)))
         ag = [len(re.sub(r'\W', '', s)) + 1.2 + (3 if s[-1] in ',:' else 6 if s[-1] in '.!?' and k < len(c) - 1 else 0) for k, (_, s) in enumerate(c)]
         L, p = len(y) / SR, bas
@@ -140,11 +140,11 @@ def main(sen_p, out):
     soyle = model(); t, sahneler, konus = GIRIS, [], []
     fx = [('husus', 0), ('vusus', .42), ('kalabalik', .5)]
     for s in sen['sahne']:
-        t0 = t; t += .38; soz = []
+        t0 = t; t += .38; soz = []; tip0 = s['tip']
         for r in s['soz']:
-            y, ws = replik(soyle, r['kim'], r['t']); L = len(y) / SR
+            y, ws = replik(soyle, r['kim'], r['t'], r.get('yuz') == 'mutlu'); L = len(y) / SR
             if r.get('ac'): fx += [('vusus', t - .05), ('kalabalik1' if r['ac'] == 1 else 'cin', t)]
-            if r.get('odak'): fx.append(('cin2', t - .05))
+            if r.get('odak') and tip0 != 'ara': fx.append(('cin2', t - .05))
             soz.append({**{k: v for k, v in r.items() if k != 't'}, 't0': round(t, 3), 't1': round(t + L, 3), 'k': [[w, round(a + t, 3), round(b + t, 3)] for w, a, b in ws]})
             konus.append((t, y, r['kim'])); t += L + .16
             if r.get('trampet'): fx.append(('trampet', t - .1)); t += 1.15
@@ -182,7 +182,7 @@ def main(sen_p, out):
     with wave.open(out + '/ses.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32000).astype('<i2').tobytes())
     if os.environ.get('SES_YALIN'):
         with wave.open(out + '/konusma.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(ses * 2.5, -1, 1) * 32000).astype('<i2').tobytes())
-    json.dump({**{k: sen[k] for k in ('rid', 'N', 'baslik', 'etiket', 'kisi')}, 'sure': round(t, 3), 'giris': GIRIS, 'son': round(son, 3), 'fps': FPS, 'sahne': sahneler, 'env': {k: [round(float(x), 2) for x in v] for k, v in env.items()}}, open(out + '/zaman.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    json.dump({**{k: sen[k] for k in ('rid', 'N', 'baslik', 'etiket', 'tema', 'kisi')}, 'sure': round(t, 3), 'giris': GIRIS, 'son': round(son, 3), 'fps': FPS, 'sahne': sahneler, 'env': {k: [round(float(x), 2) for x in v] for k, v in env.items()}}, open(out + '/zaman.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'ses: {t:.1f} sn, {len(konus)} replik')
 
 

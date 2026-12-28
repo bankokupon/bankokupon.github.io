@@ -2,7 +2,7 @@
 """Banko push bildirimleri (Firebase Cloud Messaging).
 
 GitHub Actions'ta çalışır; FIREBASE_SA sırrı (Firebase hizmet hesabı JSON'u) yoksa hiçbir şey yapmaz.
-  python3 tools/push.py    -> kilit saatlerini yazar, hatırlatma / yeni hafta / hafta bitti / laf bildirimlerini yollar
+  python3 tools/push.py    -> kilit saatlerini yazar, hatırlatma / yeni hafta / hafta bitti / sohbet bildirimlerini yollar
 live.py ayrıca goal() ile gol bildirimlerini yollar.
 
 Firestore:
@@ -291,7 +291,7 @@ def test():
     if not ds: print('Bildirimi açan kimse yok.'); return
     uid = max(ds, key=lambda u: ds[u].get('at') or datetime.min.replace(tzinfo=timezone.utc))
     nick = (get_doc(f'players/{uid}') or {}).get('nick') or uid
-    n = send(uid, '✅ Banko bildirimleri çalışıyor', f'Merhaba {nick}! Kupon kilidi, gol ve laf bildirimleri artık uygulama kapalıyken de gelecek.', './#kupon', 'test')
+    n = send(uid, '✅ Banko bildirimleri çalışıyor', f'Merhaba {nick}! Kupon kilidi, gol ve sohbet bildirimleri artık uygulama kapalıyken de gelecek.', './#kupon', 'test')
     print(f'deneme bildirimi: {nick} -> {n} cihaz')
 
 
@@ -347,16 +347,19 @@ def main():
         if week_done(r) and max(ko(m) for m in r['matches']) > now - timedelta(days=4):
             for u in toks: out.append((f'W|{rid}|{u}', u, f'🏁 {title} bitti!', 'Kürsü, futbol cahilleri ve haftanın hikâyesi hazır. Bakalım kaçıncı oldun?', './#haftalar', f'bitti-{rid}'))
 
-    # laf: sana laf atılınca (etiketlenince)
+    # sohbet: senden bahsedilince ya da mesajına cevap gelince (eski maç altı laflar artık yok)
+    hid = set((get_doc('config/main') or {}).get('hidC') or [])
+    ck = 'sohbet|genel'
     for a, d in list_docs('reacts').items():
-        for ck, lst in (d.get('c') or {}).items():
-            for c in lst or []:
-                ts = c.get('at')
-                if not isinstance(ts, (int, float)) or ts / 1000 < (now - timedelta(days=2)).timestamp(): continue
-                for u in c.get('to') or []:
-                    if u == a or u not in toks: continue
-                    txt = str(c.get('t') or '')
-                    out.append((f'C|{a}|{ck}|{int(ts)}|{u}', u, f'💬 {nick(a)} sana laf attı', txt[:140] + ('…' if len(txt) > 140 else ''), './#kupon', None))
+        if a not in players: continue
+        for c in (d.get('c') or {}).get(ck) or []:
+            ts = c.get('at')
+            if not isinstance(ts, (int, float)) or ts / 1000 < (now - timedelta(days=2)).timestamp() or f'{a}|{ck}|{int(ts)}' in hid: continue
+            ru = (c.get('re') or {}).get('u')
+            for u in dict.fromkeys([*(c.get('to') or []), *([ru] if ru else [])]):
+                if u == a or u not in toks: continue
+                txt = str(c.get('t') or '') or 'Bir maç paylaştı'
+                out.append((f'C|{a}|{ck}|{int(ts)}|{u}', u, f"💬 {nick(a)} {'sana cevap verdi' if u == ru else 'senden bahsetti'}", txt[:140] + ('…' if len(txt) > 140 else ''), './#sohbet', None))
 
     n = 0
     for key, u, title, body, url, tag in out:
