@@ -987,30 +987,92 @@ body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8
 @media(max-width:520px){.bxcard h3{font-size:33px}.bxcard .bxgift{width:58px;height:58px;right:12px}.bxcard p{max-width:calc(100% - 68px);font-size:14px}}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 /* ===== Yılbaşı teması (body.nyd, 3. hafta açıkken ayrıca .nyw; app.js 2 Ocak 03:00'te kendiliğinden kapatır) =====
-   çam yeşili gece + bordo + altın; kar ve ışık zinciri Boxing Day'den gelir, ampuller renkli */
-body.nyd{--bg:#071510;--surf:#0E211A;--surf2:#143026;--ink:#F1F5EF;--mut:#9DB3A7;--line:#23453A;--deep:#06120D;--acc:#E9BE55;--pick:#E9BE55;
- --paper:#FBF8F1;--pink:#1D2A23;--pmut:#5D675F;--pline:#DDD8CA;
- background:radial-gradient(900px 420px at 50% -120px,rgba(233,190,85,.2),transparent 70%) 0 0/100% 640px no-repeat,linear-gradient(180deg,#17523E 0,#0E3528 240px,#071510 640px) 0 0/100% 640px no-repeat var(--bg)}
-.nyd .prize{background:linear-gradient(135deg,#6E1F2B,#3A1219 65%)}.nyd .goal{background:linear-gradient(135deg,#7A2230,#43141C)}.nyd .vs{background:#123026}
-.nyd .top{background:rgba(6,20,14,.92)}
-.nyd #rt::before{content:"YILBAŞI HAFTASI";border-color:rgba(233,190,85,.6);color:#F0CD76}
-.nyd:not(.nyw) #rt::before{display:none}
-.nyd .wk p,.nyd .cd small,.nyd .slip small{color:#BDD0C5}.nyd .pst{color:#E2EBE4}
-.nyd .cd{background:rgba(5,18,12,.55);border-color:rgba(157,179,167,.28)}
-.nyd .wel{background:radial-gradient(60% 60% at 50% -10%,rgba(233,190,85,.22),transparent 70%),linear-gradient(180deg,#17523E 0%,#0E3528 45%,#071510 100%)}
-.nyd .bxl{background:radial-gradient(3.5px 5px at 24px 13px,#F0C75E 80%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(3.5px 5px at 72px 13px,#E4525A 80%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(3.5px 5px at 120px 13px,#6FD3A0 80%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(12px 12px at 24px 13px,rgba(240,199,94,.32),transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(12px 12px at 72px 13px,rgba(228,82,90,.32),transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(12px 12px at 120px 13px,rgba(111,211,160,.3),transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(70% 14px at 50% -4px,transparent 95%,rgba(157,179,167,.45) 97% 100%,transparent 101%) 0 0/48px 22px repeat-x}
-.nyd .dstr button{background:#113026;border-color:#28503F;color:#E9F1EB}.nyd .dstr span{color:#9DB8AA}.nyd .dstr small{color:#BBD0C4}
-.nyd .dstr button[aria-current=true]{background:var(--paper);border-color:var(--paper);color:var(--pink)}.nyd .dstr button[aria-current=true] span,.nyd .dstr button[aria-current=true] small{color:var(--pmut)}
-.nyd .dstr small.em{color:var(--acc)}.nyd .dstr button[aria-current=true] small.em{color:#7A5A12}
-.nyd .dstr small.ok{color:#7BD3A0}.nyd .dstr small.no{color:#F0A0A2}.nyd .dstr button[aria-current=true] small.ok{color:var(--pok)}.nyd .dstr button[aria-current=true] small.no{color:var(--pbad)}
-.nyd .slip{background:#113026;border-color:rgba(233,190,85,.4)}
-@media(max-width:759px){.nyd .tabs{background:rgba(8,26,19,.97)}}
-.nyd .brs{background:#0F2A20;color:#F1F5EF;box-shadow:inset 0 0 0 1px #28503F}.nyd .brs p{color:#BBD0C4}
-.nyd .brs .bn2{color:#1D2A23}.nyd .brs .bs{background:#1F4637}
-.nycard{background:linear-gradient(160deg,#7A2230 0%,#541722 55%,#3A1018 100%);box-shadow:inset 0 0 0 1px #93384A,inset 0 2px 0 var(--acc)}
-.nycard h3{max-width:calc(100% - 72px)}.nycard>small{color:#F2D183}.nycard p{color:#F0D9D6}.nycard .bxs{background:rgba(0,0,0,.24);color:#F7E8E4}.nycard .bxs b{color:#F2D183}
-.nycard .bxk{border-color:#A9566A;color:#F0D9D6}.nycard .bxk:hover{border-color:#D08B99}
+   beyaz, karlı gündüz: buz mavisi gökyüzü, karlı tepeler, kırmızı ve çam yeşili. Kar içeriğin önünde yağar (dokunmayı engellemez) */
+body.nyd{color-scheme:light;--bg:#EDF4FA;--surf:#fff;--surf2:#F2F7FB;--ink:#17293A;--mut:#4C6075;--line:#CBDAE7;--pitch:#1F7A52;--pitch2:#1F7A52;--deep:#fff;--acc:#C21D2C;--pick:#C21D2C;--ok:#1D7A47;--bad:#B3261E;--live:#C62828;
+ --paper:#fff;--pink:#17293A;--pmut:#54677A;--pline:#D5E1EB;
+ min-height:100vh;background:linear-gradient(180deg,#8CC0E8 0,#C4DFF3 300px,#EDF4FA 680px) 0 0/100% 680px no-repeat var(--bg)}
+/* kâğıt listelerde vurgu rengi altın kalır (joker, 🔥); koyu tam ekranlar kendi renklerini korur */
+.nyd .day,.nyd .lb,.nyd .tgb{--acc:#F4C430}
+.nyd .story,.nyd .goal,.nyd .vdm{color-scheme:dark;--surf:#1B3358;--ink:#EEF4FA;--mut:#A9BACB;--line:#3A5277;--bg:#0F1E36;--acc:#F4C430}
+.nyd .story{background:radial-gradient(120% 80% at 50% 0,#2A5C92 0,#0F1E36 65%)}.nyd .goal{background:linear-gradient(135deg,#C21D2C,#7A101B);border-color:#fff;box-shadow:0 18px 50px rgba(23,41,58,.4)}
+#bxsnowb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.nyd #bxsnow{z-index:19}
+/* kırmızı zeminde beyaz yazı */
+.nyd .btn:not(.wa),.nyd .slip .ct,.nyd .pfav>span:not(.av),.nyd .vdc .vdp,.nyd .emt button[aria-selected=true],.nyd .jki.on,.nyd .brs .bn2,.nyd .sh-at.me,.nyd .sh-d.new span,.nyd .shn.me{color:#fff}
+.nyd .story .btn:not(.wa){color:#1B211D}
+.nyd .btn.big{box-shadow:0 10px 24px rgba(194,29,44,.25)}
+/* üst çubuk, menü */
+.nyd .top{background:rgba(255,255,255,.93);color:var(--ink)}
+.nyd .logo{color:var(--ink)}.nyd .top .logo svg{filter:drop-shadow(0 0 1px #17293A)}.nyd .top .logo{position:relative}
+.nyd .top .logo::before{content:"";position:absolute;left:-6px;top:-11px;width:30px;height:23px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M5 25C9 11 19 2 30 5c5 1.5 8 6 8.5 11L33 13c-5-3-12 0-16 12z' fill='%23C8202F'/%3E%3Cpath d='M17 25c4-12 11-15 16-12' fill='none' stroke='%236F1D24' stroke-width='1.6' opacity='.6'/%3E%3Crect x='2' y='22' width='30' height='9' rx='4.5' fill='%23EDF1F6'/%3E%3Ccircle cx='38.5' cy='17' r='4.5' fill='%23EDF1F6'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);pointer-events:none}
+.nyd .who{background:#EFF5FA;border-color:var(--line);color:var(--ink)}
+.nyd .pts{background:#FFF4D2;border-color:#E3C66B}.nyd .pts b{color:#6B4A00}.nyd .pts small,.nyd .cp small,.nyd .tile .cp.big small{color:#6D5A24}
+@media(max-width:759px){.nyd .tabs{background:rgba(255,255,255,.97)}
+ .nyd .tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;margin-bottom:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 18' width='360' height='18'%3E%3Cpath d='M0 18V11C30 3 62 3 96 9s62 3 92-3 60-2 88 4 56 3 84 1v7z' fill='%23fff'/%3E%3Cpath d='M0 11C30 3 62 3 96 9s62 3 92-3 60-2 88 4 56 3 84 1' fill='none' stroke='%23C3D7E8' stroke-width='1.2'/%3E%3C/svg%3E") 0 100%/360px 18px repeat-x;pointer-events:none}}
+/* haftanın başlığı: karlı tepeler */
+.nyd .wk{background:none;color:var(--ink)}
+.nyd .wk::before{inset:auto 0 0 0;height:112px;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 130' width='900' height='130'%3E%3Cpath d='M0 78C120 40 220 52 340 74S560 44 690 60 840 88 900 78V130H0z' fill='%23DCEBF7'/%3E%3Cpath d='M90.4 74h3.2v-5.6h-3.2z' fill='%237A5436'/%3E%3Cpath d='M92 54l13.6 16.0h-27.2z' fill='%232F6B52'/%3E%3Cpath d='M92 54l8.4 9.9q-2.7 2.6 -4.9 0q-3.5 3.2 -7.1 0q-2.4 2.2 -4.9 0z' fill='%23fff'/%3E%3Cpath d='M92 47l11.2 14.4h-22.4z' fill='%232F6B52'/%3E%3Cpath d='M92 47l6.9 8.9q-2.2 2.3 -4.0 0q-2.9 2.9 -5.8 0q-2.0 2.0 -4.0 0z' fill='%23fff'/%3E%3Cpath d='M92 40l8.4 12.8h-16.8z' fill='%232F6B52'/%3E%3Cpath d='M92 40l5.2 7.9q-1.7 2.0 -3.0 0q-2.2 2.6 -4.4 0q-1.5 1.8 -3.0 0z' fill='%23fff'/%3E%3Cpath d='M125.9 72h4.2v-7.4h-4.2z' fill='%237A5436'/%3E%3Cpath d='M128 46l17.9 21.0h-35.8z' fill='%232F6B52'/%3E%3Cpath d='M128 46l11.1 13.0q-3.6 3.4 -6.4 0q-4.7 4.2 -9.3 0q-3.2 2.9 -6.4 0z' fill='%23fff'/%3E%3Cpath d='M128 36l14.7 18.9h-29.4z' fill='%232F6B52'/%3E%3Cpath d='M128 36l9.1 11.7q-2.9 3.0 -5.3 0q-3.8 3.8 -7.6 0q-2.6 2.6 -5.3 0z' fill='%23fff'/%3E%3Cpath d='M128 27l11.0 16.8h-22.0z' fill='%232F6B52'/%3E%3Cpath d='M128 27l6.8 10.4q-2.2 2.7 -4.0 0q-2.9 3.4 -5.7 0q-2.0 2.4 -4.0 0z' fill='%23fff'/%3E%3Cpath d='M298.6 76h2.8v-4.9h-2.8z' fill='%237A5436'/%3E%3Cpath d='M300 58l11.9 14.0h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M300 58l7.4 8.7q-2.4 2.2 -4.3 0q-3.1 2.8 -6.2 0q-2.1 2.0 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M300 52l9.8 12.6h-19.6z' fill='%232F6B52'/%3E%3Cpath d='M300 52l6.1 7.8q-2.0 2.0 -3.5 0q-2.5 2.5 -5.1 0q-1.8 1.8 -3.5 0z' fill='%23fff'/%3E%3Cpath d='M300 46l7.3 11.2h-14.6z' fill='%232F6B52'/%3E%3Cpath d='M300 46l4.5 6.9q-1.5 1.8 -2.6 0q-1.9 2.2 -3.8 0q-1.3 1.6 -2.6 0z' fill='%23fff'/%3E%3Cpath d='M518.3 70h3.4v-6.0h-3.4z' fill='%237A5436'/%3E%3Cpath d='M520 49l14.4 17.0h-28.8z' fill='%232F6B52'/%3E%3Cpath d='M520 49l8.9 10.5q-2.9 2.7 -5.2 0q-3.7 3.4 -7.5 0q-2.6 2.4 -5.2 0z' fill='%23fff'/%3E%3Cpath d='M520 41l11.9 15.3h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M520 41l7.4 9.5q-2.4 2.4 -4.3 0q-3.1 3.1 -6.2 0q-2.1 2.1 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M520 33l8.9 13.6h-17.8z' fill='%232F6B52'/%3E%3Cpath d='M520 33l5.5 8.4q-1.8 2.2 -3.2 0q-2.3 2.7 -4.6 0q-1.6 1.9 -3.2 0z' fill='%23fff'/%3E%3Cpath d='M553.8 70h4.4v-7.7h-4.4z' fill='%237A5436'/%3E%3Cpath d='M556 42l18.7 22.0h-37.4z' fill='%232F6B52'/%3E%3Cpath d='M556 42l11.6 13.6q-3.7 3.5 -6.7 0q-4.9 4.4 -9.7 0q-3.4 3.1 -6.7 0z' fill='%23fff'/%3E%3Cpath d='M556 33l15.4 19.8h-30.8z' fill='%232F6B52'/%3E%3Cpath d='M556 33l9.5 12.3q-3.1 3.2 -5.5 0q-4.0 4.0 -8.0 0q-2.8 2.8 -5.5 0z' fill='%23fff'/%3E%3Cpath d='M556 23l11.6 17.6h-23.2z' fill='%232F6B52'/%3E%3Cpath d='M556 23l7.2 10.9q-2.3 2.8 -4.2 0q-3.0 3.5 -6.0 0q-2.1 2.5 -4.2 0z' fill='%23fff'/%3E%3Cpath d='M740.1 74h3.8v-6.6h-3.8z' fill='%237A5436'/%3E%3Cpath d='M742 50l16.1 19.0h-32.2z' fill='%232F6B52'/%3E%3Cpath d='M742 50l10.0 11.8q-3.2 3.0 -5.8 0q-4.2 3.8 -8.4 0q-2.9 2.7 -5.8 0z' fill='%23fff'/%3E%3Cpath d='M742 42l13.3 17.1h-26.6z' fill='%232F6B52'/%3E%3Cpath d='M742 42l8.2 10.6q-2.7 2.7 -4.8 0q-3.5 3.4 -6.9 0q-2.4 2.4 -4.8 0z' fill='%23fff'/%3E%3Cpath d='M742 33l10.0 15.2h-20.0z' fill='%232F6B52'/%3E%3Cpath d='M742 33l6.2 9.4q-2.0 2.4 -3.6 0q-2.6 3.0 -5.2 0q-1.8 2.1 -3.6 0z' fill='%23fff'/%3E%3Cpath d='M776.6 79h2.8v-4.9h-2.8z' fill='%237A5436'/%3E%3Cpath d='M778 62l11.9 14.0h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M778 62l7.4 8.7q-2.4 2.2 -4.3 0q-3.1 2.8 -6.2 0q-2.1 2.0 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M778 55l9.8 12.6h-19.6z' fill='%232F6B52'/%3E%3Cpath d='M778 55l6.1 7.8q-2.0 2.0 -3.5 0q-2.5 2.5 -5.1 0q-1.8 1.8 -3.5 0z' fill='%23fff'/%3E%3Cpath d='M778 49l7.3 11.2h-14.6z' fill='%232F6B52'/%3E%3Cpath d='M778 49l4.5 6.9q-1.5 1.8 -2.6 0q-1.9 2.2 -3.8 0q-1.3 1.6 -2.6 0z' fill='%23fff'/%3E%3Cpath d='M0 100C140 70 280 84 430 100S720 78 900 100V130H0z' fill='url(%23f)'/%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23EDF4FA'/%3E%3C/linearGradient%3E%3C/svg%3E") 50% 100%/auto 112px repeat-x;-webkit-mask:none;mask:none}
+.nyd .wk .wrap{padding-top:32px;padding-bottom:104px}
+.nyd .wk p,.nyd .cd small{color:#2F465C}.nyd .pst{color:var(--ink)}
+.nyd .lki{color:#2F465C}
+.nyd .cd{background:rgba(255,255,255,.82);border-color:#fff}
+.nyd .prog{background:rgba(255,255,255,.75)}.nyd .prog i{background:var(--acc)}
+.nyw #rt::before{content:"YILBAŞI HAFTASI";display:table;margin:0 0 10px;padding:6px 10px 5px;border-radius:4px;background:#C21D2C;color:#fff;font:700 12px/1 Archivo,sans-serif;letter-spacing:1px}
+.nyd .hsum .w{background:#DDF1E5;color:#14593A}.nyd .hsum .l{background:#F9DEDC;color:#8C1D18}
+.nyd .vdc{border-color:#fff;box-shadow:0 8px 24px rgba(35,75,110,.22)}
+.nyd .bxl{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:1;background:radial-gradient(4px 5.5px at 24px 13px,#F2B705 85%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(4px 5.5px at 72px 13px,#D8242F 85%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(4px 5.5px at 120px 13px,#1F8A57 85%,transparent 100%) 0 0/144px 22px repeat-x,radial-gradient(70% 14px at 50% -4px,transparent 94%,#3F5B74 97% 100%,transparent 101%) 0 0/48px 22px repeat-x}
+/* kupon */
+.nyd .pg-k{position:relative}
+.nyd .dstr{background:linear-gradient(var(--bg) 80%,transparent)}
+.nyd .dstr button{background:#fff;border-color:var(--line);color:var(--ink)}.nyd .dstr span,.nyd .dstr small{color:var(--mut)}
+.nyd .dstr small.em{color:#8A5A00}.nyd .dstr small.ok{color:var(--pok)}.nyd .dstr small.no{color:var(--pbad)}
+.nyd .dstr button[aria-current=true]{background:#1F6B4A;border-color:#1F6B4A;color:#fff}.nyd .dstr button[aria-current=true] span,.nyd .dstr button[aria-current=true] small{color:#DDEFE5}
+.nyd .dstr button[aria-current=true] small.em{color:#FFE08A}.nyd .dstr button[aria-current=true] small.ok{color:#B9F2CF}.nyd .dstr button[aria-current=true] small.no{color:#FFD0CD}
+.nyd .day,.nyd .lb{filter:drop-shadow(0 3px 8px rgba(35,75,110,.14))}
+.nyd .slip{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 10px 28px rgba(35,75,110,.28)}.nyd .slip small{color:var(--mut)}
+.nyd .brs{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.nyd .brs p{color:var(--mut)}
+.nyd .brs .bn2{background:var(--acc)}.nyd .brs .bs{background:#E6EEF5;color:var(--ink)}.nyd .brs .bs.ok{background:#1D7A47;color:#fff}.nyd .brs .bs.no{background:#B3261E;color:#fff}
+.nyd .note{background:#FFF6DD;border-color:#E9D08A}
+.nyd .rem{background:#FCE4E2;border-color:#E9A7A2;color:#7A1712}
+.nyd .jki{border-color:#C2921B;color:#6B4A00}.nyd .jki.on{background:#F4C430;color:#1B211D}
+.nyd .rxa{border-color:#A9BCCB}
+/* sıralama, haftalar, profil, kurallar */
+.nyd .seg button[aria-pressed=true]{background:#1F6B4A;color:#fff}
+.nyd .pc .nm{color:var(--ink)}
+.nyd .lvs.on{color:#A21523}
+.nyd .hof{background:#fff;border-color:#E3C66B}.nyd .hof h3{color:var(--ink)}.nyd .rec{background:var(--surf2)}
+.nyd .prize{background:linear-gradient(135deg,#C21D2C,#8E1420);border-color:#8E1420}.nyd .prize h3{color:#fff}.nyd .prize p{color:#FCE3E1}
+.nyd .hbx{background:#FFFAEB;border-color:#D9B24C}.nyd .hbh b{color:#6B4A00}
+.nyd .vs{background:#fff}.nyd .vsm{border-top-color:var(--line)}
+.nyd .pc2.ok{color:#fff}.nyd .pc2.no{color:#8C1D18}.nyd .pc2.wait{background:#FFF4D2;color:#6B4A00}
+.nyd .ex{color:var(--ink);border:1px solid var(--line)}
+.nyd .rcard.bbr{background:#FFFAEB}
+.nyd .ghost.danger{color:#A21523;border-color:#E0A5A1}
+.nyd .modal{background:rgba(23,41,58,.55)}.nyd a.ghost{color:var(--ink)}.nyd .bg:not(.on){opacity:.78}
+.nyd #toast{background:#17293A;color:#fff}
+.nyd .wkc button[aria-pressed=true] small{color:#E3F3EA}
+.nyd .mi .lgd,.nyd .hr2 .lgd{color:color-mix(in srgb,var(--lc) 55%,#17293A);border-color:currentColor}
+/* giriş ekranı */
+.nyd .wel{color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 130' width='900' height='130'%3E%3Cpath d='M0 78C120 40 220 52 340 74S560 44 690 60 840 88 900 78V130H0z' fill='%23DCEBF7'/%3E%3Cpath d='M90.4 74h3.2v-5.6h-3.2z' fill='%237A5436'/%3E%3Cpath d='M92 54l13.6 16.0h-27.2z' fill='%232F6B52'/%3E%3Cpath d='M92 54l8.4 9.9q-2.7 2.6 -4.9 0q-3.5 3.2 -7.1 0q-2.4 2.2 -4.9 0z' fill='%23fff'/%3E%3Cpath d='M92 47l11.2 14.4h-22.4z' fill='%232F6B52'/%3E%3Cpath d='M92 47l6.9 8.9q-2.2 2.3 -4.0 0q-2.9 2.9 -5.8 0q-2.0 2.0 -4.0 0z' fill='%23fff'/%3E%3Cpath d='M92 40l8.4 12.8h-16.8z' fill='%232F6B52'/%3E%3Cpath d='M92 40l5.2 7.9q-1.7 2.0 -3.0 0q-2.2 2.6 -4.4 0q-1.5 1.8 -3.0 0z' fill='%23fff'/%3E%3Cpath d='M125.9 72h4.2v-7.4h-4.2z' fill='%237A5436'/%3E%3Cpath d='M128 46l17.9 21.0h-35.8z' fill='%232F6B52'/%3E%3Cpath d='M128 46l11.1 13.0q-3.6 3.4 -6.4 0q-4.7 4.2 -9.3 0q-3.2 2.9 -6.4 0z' fill='%23fff'/%3E%3Cpath d='M128 36l14.7 18.9h-29.4z' fill='%232F6B52'/%3E%3Cpath d='M128 36l9.1 11.7q-2.9 3.0 -5.3 0q-3.8 3.8 -7.6 0q-2.6 2.6 -5.3 0z' fill='%23fff'/%3E%3Cpath d='M128 27l11.0 16.8h-22.0z' fill='%232F6B52'/%3E%3Cpath d='M128 27l6.8 10.4q-2.2 2.7 -4.0 0q-2.9 3.4 -5.7 0q-2.0 2.4 -4.0 0z' fill='%23fff'/%3E%3Cpath d='M298.6 76h2.8v-4.9h-2.8z' fill='%237A5436'/%3E%3Cpath d='M300 58l11.9 14.0h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M300 58l7.4 8.7q-2.4 2.2 -4.3 0q-3.1 2.8 -6.2 0q-2.1 2.0 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M300 52l9.8 12.6h-19.6z' fill='%232F6B52'/%3E%3Cpath d='M300 52l6.1 7.8q-2.0 2.0 -3.5 0q-2.5 2.5 -5.1 0q-1.8 1.8 -3.5 0z' fill='%23fff'/%3E%3Cpath d='M300 46l7.3 11.2h-14.6z' fill='%232F6B52'/%3E%3Cpath d='M300 46l4.5 6.9q-1.5 1.8 -2.6 0q-1.9 2.2 -3.8 0q-1.3 1.6 -2.6 0z' fill='%23fff'/%3E%3Cpath d='M518.3 70h3.4v-6.0h-3.4z' fill='%237A5436'/%3E%3Cpath d='M520 49l14.4 17.0h-28.8z' fill='%232F6B52'/%3E%3Cpath d='M520 49l8.9 10.5q-2.9 2.7 -5.2 0q-3.7 3.4 -7.5 0q-2.6 2.4 -5.2 0z' fill='%23fff'/%3E%3Cpath d='M520 41l11.9 15.3h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M520 41l7.4 9.5q-2.4 2.4 -4.3 0q-3.1 3.1 -6.2 0q-2.1 2.1 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M520 33l8.9 13.6h-17.8z' fill='%232F6B52'/%3E%3Cpath d='M520 33l5.5 8.4q-1.8 2.2 -3.2 0q-2.3 2.7 -4.6 0q-1.6 1.9 -3.2 0z' fill='%23fff'/%3E%3Cpath d='M553.8 70h4.4v-7.7h-4.4z' fill='%237A5436'/%3E%3Cpath d='M556 42l18.7 22.0h-37.4z' fill='%232F6B52'/%3E%3Cpath d='M556 42l11.6 13.6q-3.7 3.5 -6.7 0q-4.9 4.4 -9.7 0q-3.4 3.1 -6.7 0z' fill='%23fff'/%3E%3Cpath d='M556 33l15.4 19.8h-30.8z' fill='%232F6B52'/%3E%3Cpath d='M556 33l9.5 12.3q-3.1 3.2 -5.5 0q-4.0 4.0 -8.0 0q-2.8 2.8 -5.5 0z' fill='%23fff'/%3E%3Cpath d='M556 23l11.6 17.6h-23.2z' fill='%232F6B52'/%3E%3Cpath d='M556 23l7.2 10.9q-2.3 2.8 -4.2 0q-3.0 3.5 -6.0 0q-2.1 2.5 -4.2 0z' fill='%23fff'/%3E%3Cpath d='M740.1 74h3.8v-6.6h-3.8z' fill='%237A5436'/%3E%3Cpath d='M742 50l16.1 19.0h-32.2z' fill='%232F6B52'/%3E%3Cpath d='M742 50l10.0 11.8q-3.2 3.0 -5.8 0q-4.2 3.8 -8.4 0q-2.9 2.7 -5.8 0z' fill='%23fff'/%3E%3Cpath d='M742 42l13.3 17.1h-26.6z' fill='%232F6B52'/%3E%3Cpath d='M742 42l8.2 10.6q-2.7 2.7 -4.8 0q-3.5 3.4 -6.9 0q-2.4 2.4 -4.8 0z' fill='%23fff'/%3E%3Cpath d='M742 33l10.0 15.2h-20.0z' fill='%232F6B52'/%3E%3Cpath d='M742 33l6.2 9.4q-2.0 2.4 -3.6 0q-2.6 3.0 -5.2 0q-1.8 2.1 -3.6 0z' fill='%23fff'/%3E%3Cpath d='M776.6 79h2.8v-4.9h-2.8z' fill='%237A5436'/%3E%3Cpath d='M778 62l11.9 14.0h-23.8z' fill='%232F6B52'/%3E%3Cpath d='M778 62l7.4 8.7q-2.4 2.2 -4.3 0q-3.1 2.8 -6.2 0q-2.1 2.0 -4.3 0z' fill='%23fff'/%3E%3Cpath d='M778 55l9.8 12.6h-19.6z' fill='%232F6B52'/%3E%3Cpath d='M778 55l6.1 7.8q-2.0 2.0 -3.5 0q-2.5 2.5 -5.1 0q-1.8 1.8 -3.5 0z' fill='%23fff'/%3E%3Cpath d='M778 49l7.3 11.2h-14.6z' fill='%232F6B52'/%3E%3Cpath d='M778 49l4.5 6.9q-1.5 1.8 -2.6 0q-1.9 2.2 -3.8 0q-1.3 1.6 -2.6 0z' fill='%23fff'/%3E%3Cpath d='M0 100C140 70 280 84 430 100S720 78 900 100V130H0z' fill='url(%23f)'/%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23EDF4FA'/%3E%3C/linearGradient%3E%3C/svg%3E") 50% 100%/auto 130px repeat-x,linear-gradient(180deg,#8CC0E8 0%,#C4DFF3 45%,#EDF4FA 100%);padding-bottom:110px}
+.nyd .wh{color:var(--ink)}.nyd .wel .lead,.nyd .link,.nyd .fine,.nyd .or,.nyd .aseg button{color:#2F465C}.nyd .fine[style]{color:#2F465C!important}
+.nyd .or::before,.nyd .or::after{border-top-color:#B5C9DA}
+.nyd .wcd{background:#fff;border-color:#fff;color:#8E1420}.nyd .wcd::before{box-shadow:0 0 0 4px rgba(194,29,44,.18)}
+.nyd .jc{background:rgba(255,255,255,.9);border-color:#fff}.nyd .jc label{color:var(--ink)}.nyd .jc input,.nyd .jc select,.nyd .gbtn{border:1px solid #A9BCCB}
+.nyd .aseg{background:rgba(255,255,255,.65)}.nyd .aseg button[aria-pressed=true]{background:#1F6B4A;color:#fff}
+.nyd .pics label{background:#DCE8F2}.nyd .pics label span{color:var(--ink)}.nyd .pics input:checked+label{box-shadow:0 0 0 3px rgba(194,29,44,.22)}
+/* yılbaşı kartı: üstünde biriken kar */
+.nycard{padding-top:32px;background:linear-gradient(160deg,#D02636 0%,#A81826 60%,#8E1420 100%);box-shadow:0 8px 20px rgba(142,20,32,.22)}
+.nycard::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' width='240' height='22'%3E%3Cpath d='M0 0H240V9c-10 0-13 8-24 8s-14-7-26-7-15 10-29 10-15-9-28-9-14 6-25 6-14-9-27-9-14 11-28 11S26 9 15 9 6 9 0 9z' fill='%23fff'/%3E%3Cpath d='M240 9c-10 0-13 8-24 8s-14-7-26-7-15 10-29 10-15-9-28-9-14 6-25 6-14-9-27-9-14 11-28 11S26 9 15 9 6 9 0 9' fill='none' stroke='%23B9D0E4' stroke-width='1.3'/%3E%3C/svg%3E") 0 0/240px 22px repeat-x}
+.nycard .bxgift{top:28px;width:112px;height:92px}
+.nycard h3{max-width:calc(100% - 116px)}.nycard p{max-width:calc(100% - 116px);color:#FFE9E7}.nycard>small{color:#FFE08A}
+.nycard .bxs{background:rgba(74,6,13,.42);color:#fff}.nycard .bxs b{color:#FFE08A}
+.nycard .bxk{border-color:rgba(255,255,255,.6);color:#fff}.nycard .bxk:hover{border-color:#fff}
+@media(max-width:520px){.nycard .bxgift{width:98px;height:81px;right:10px}.nycard h3,.nycard p{max-width:calc(100% - 98px)}}
+/* sohbet: beyaz temada kendi mesajın çam yeşili */
+body.nyd.sh-on #bxsnow{opacity:.5}
+@media(max-width:759px){.nyd:not(.sh-kb) .sh-f{padding-bottom:22px}}
+.nyd .my .sh-b:not(.big){background:#1F6B4A;color:#fff}.nyd .my .sh-b:not(.big) time{color:#D5EBDF}.nyd .my .sh-q{background:rgba(255,255,255,.18)}.nyd .my .sh-at.me{background:#fff;color:#1F6B4A}
+.nyd .sh-r:not(.my) .sh-b:not(.big){background:#E6EFF6}.nyd .sh-act .del{color:#B3261E}.nyd .sh-d span{background:#E6EFF6}.nyd .sh-d.new span{background:var(--acc)}.nyd .shn{color:#fff}
 </style>
-<script type="module" src="app.js?v=20261228-2"></script>
+<script type="module" src="app.js?v=20261228-4"></script>
 </body>
 </html>
