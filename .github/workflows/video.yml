@@ -2,15 +2,8 @@ name: Hafta videosu
 # Haftanın son maçı bitince özet videosunu üretir ve siteye koyar. Biten hafta yoksa ilk adımdan sonra durur (birkaç saniye).
 # Sonuçlar data/rounds.json'dan, oraya daha yazılmadıysa canlı skorun bitmiş maçlarından okunur.
 # Elle yeniden yapmak için: Actions > Hafta videosu > Run workflow > hafta kimliği (ör. h2026-12-25).
+# Kendiliğinden çalışmaz (29 Aralık 2026'da kapatıldı): yalnız Actions sayfasından elle başlatılır.
 on:
-  schedule:
-    - cron: '3,18,33,48 * * * *'
-  workflow_run:
-    workflows: ['Canlı skor']
-    types: [completed]
-  push:
-    branches: [main]
-    paths: ['data/rounds.json']
   workflow_dispatch:
     inputs:
       hafta:
