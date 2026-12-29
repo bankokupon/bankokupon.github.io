@@ -147,7 +147,9 @@ function applyHidden() {
   const fold = s => normNick(s).replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), keep = new Set(hidKeep.map(fold));
   const jm = p => p?.joined?.toMillis ? p.joined.toMillis() : typeof p?.joined === 'number' ? p.joined : 0;
   const old = p => hidBefore && !keep.has(fold(p?.nick)) && !(jm(p) > hidBefore);
-  players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || nk.has(normNick(p?.nick)) || old(p)))); fresh();
+  // cfg.keep: üye kimlikleri. Orada olan üye takma adını ne yaparsa yapsın gizlenmez; ada bakan kurallar yalnız tanınmayanlar içindir
+  const known = new Set(cfg.keep || []);
+  players = Object.fromEntries(Object.entries(rawPl).filter(([id, p]) => id === uid || !(ids.has(id) || (!known.has(id) && (nk.has(normNick(p?.nick)) || old(p)))))); fresh();
 }
 const got = { rounds: false, players: false, picks: false };
 let view = null, picked = false, mine = {}, ready = false, saving = false, again = false, tmr = null;
@@ -1294,11 +1296,22 @@ const liveLabel = l => {
 };
 
 /* ---------- veri ---------- */
+// Yönetici siteyi açınca o an görünen bütün üyelerin kimliği config/main.keep'e eklenir (yalnız ekleme yapılır).
+// Gizleme kuralları ya da veriler tam gelmeden yazılmaz, yoksa silinen misafirler de listeye girerdi.
+let hidOk = false, cfgOk = false, keepBusy = false;
+async function keepSync() {
+  if (!owner || !hidOk || !cfgOk || !got.players || keepBusy) return;
+  const known = new Set(cfg.keep || []), add = Object.keys(players).filter(id => rawPl[id]?.nick && !known.has(id));
+  if (!add.length) return;
+  keepBusy = true;
+  try { await fb.fs.setDoc(fb.fs.doc(fs, 'config', 'main'), { keep: fb.fs.arrayUnion(...add) }, { merge: true }); keepBusy = false }
+  catch (e) { console.warn('Banko üye listesi:', e); setTimeout(() => { keepBusy = false }, 60000) }
+}
 async function loadRounds() {
   try {
     const r = await fetch('data/rounds.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
     if (!r.ok) throw 0;
-    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { const hj = await h.json(); hidNicks = hj.nicks || []; hidUids = hj.uids || []; hidKeep = hj.keep || []; hidBefore = Date.parse(hj.before || '') || 0; applyHidden() } } catch { }
+    try { const h = await fetch('data/hidden.json?v=' + Math.floor(Date.now() / 120000), { cache: 'no-store' }); if (h.ok) { const hj = await h.json(); hidNicks = hj.nicks || []; hidUids = hj.uids || []; hidKeep = hj.keep || []; hidBefore = Date.parse(hj.before || '') || 0; hidOk = true; applyHidden(); keepSync() } } catch { }
     const j = await r.json(); base = j.rounds || {}; current = j.current || null; got.rounds = true;
     merge(); if (!picked || !rounds[view]) view = curId(); mergePicks(); syncMine(); kpSync(); render(); adminSync(); if (tab === 'yonetim') drawEd();
   } catch { if (!got.rounds) $('#rl').textContent = 'Maçlar yüklenemedi, birazdan tekrar denenecek.' }
@@ -1360,7 +1373,7 @@ function probeKp() {
 }
 function listen() {
   const f = fb.fs, fail = () => toast('Veriye ulaşılamadı. Sayfayı yenilemeyi dene.');
-  unsubs.push(f.onSnapshot(f.collection(fs, 'players'), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); rawPl = o; applyHidden(); if (!s.metadata.fromCache) got.players = true; render() }, fail));
+  unsubs.push(f.onSnapshot(f.collection(fs, 'players'), s => { const o = {}; s.forEach(d => { o[d.id] = d.data() }); rawPl = o; applyHidden(); if (!s.metadata.fromCache) got.players = true; render(); keepSync() }, fail));
   unsubs.push(f.onSnapshot(f.collection(fs, 'picks'), s => {
     const o = {}; s.forEach(d => { o[d.id] = d.data() }); legacy = o; mergePicks();
     if (!s.metadata.fromCache) { got.picks = true; legacyOk = true; syncMine(); checkReady() }
@@ -1369,9 +1382,9 @@ function listen() {
   // yeni düzen yüklü mü? (yeni kurallarda kendi belgeni her zaman okuyabilirsin; eski kurallarda bu yol kapalı)
   probeKp();
   unsubs.push(f.onSnapshot(f.collection(fs, 'reacts'), onReacts, () => { }));
-  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; applyHidden(); merge(); render(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
+  unsubs.push(f.onSnapshot(f.doc(fs, 'config', 'main'), s => { cfg = s.exists() ? s.data() : {}; if (!s.metadata.fromCache) cfgOk = true; applyHidden(); merge(); render(); keepSync(); if (tab === 'yonetim') { drawEd(); drawHidden() } }, () => { }));
 }
-function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; shWait.clear(); shIn = false; shRe = shM = null; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = false; merge() }
+function stop() { unsubs.forEach(u => u()); unsubs = []; kpStop(); players = {}; rawPl = {}; picks = {}; cfg = {}; mine = {}; myJ = {}; reacts = {}; myR = {}; shWait.clear(); shIn = false; shRe = shM = null; rOk = false; rSeen = null; cSeen = null; ready = false; got.players = got.picks = cfgOk = false; merge() }
 
 async function boot() {
   tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'kupon';

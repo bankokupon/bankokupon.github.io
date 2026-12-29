@@ -95,7 +95,7 @@ def al(rid, dosya):
     if any(k in eksik and IY.match(str(v)) for w in secim for k, v in w.items()) and now < son_mac(r) + BEKLE:
         print('ilk yarı skoru eksik maç var, bekleniyor.'); cikti(hazir=''); return
     acik = [k for k in sorted(tum) if k > rid and min(datetime.fromisoformat(m['ko']) for m in tum[k]['matches'] if not m.get('bonus')) > now]
-    json.dump({'rid': rid, 'rounds': rs, 'players': pl, 'picks': picks, 'kpU': kp['u'], 'kpB': kp['b'], 'cfg': {k: cfg.get(k) for k in ('hidden', 'fix', 'prizes') if cfg.get(k)},
+    json.dump({'rid': rid, 'rounds': rs, 'players': pl, 'picks': picks, 'kpU': kp['u'], 'kpB': kp['b'], 'cfg': {k: cfg.get(k) for k in ('hidden', 'keep', 'fix', 'prizes') if cfg.get(k)},
                'hidden': oku('data/hidden.json', {}), 'sonraki': {k: tum[acik[0]].get(k) for k in ('title', 'label')} if acik else None, 'zorla': True}, open(dosya, 'w', encoding='utf-8'), ensure_ascii=False)
     print('veri hazır.'); cikti(hazir='1')
 
