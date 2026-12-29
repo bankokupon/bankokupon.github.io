@@ -932,37 +932,8 @@ body.sh-on #toast{top:calc(118px + env(safe-area-inset-top,0px));bottom:auto}
 .mkp .xcn{margin-top:10px}.mkcl{display:block;width:100%;height:44px;margin-top:10px;background:#E9EDE5;border-color:#9AA39C}
 .mr{scroll-margin-top:var(--mkn-top,124px)}.mt[data-xp],.tm[data-xp]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tm[data-xp]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 @media(max-width:520px){.mkn{margin-inline:-8px}.mkb{padding:0 8px 8px}.mkg,.mkt,.mkcs,.mkc{gap:5px}.mkp button[data-o] span{font-size:14.5px}.mkt>b{font-size:13px}}
-/* ===== Boxing Day teması (body.bxd; app.js 28 Aralık 20:00'de yılbaşı temasına geçirir) =====
-   gece laciverti + çelik grisi + az miktarda mat altın; yanıp sönen hiçbir şey yok, kar içeriğin arkasında */
-body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8;--line:#25364E;--deep:#0A1422;--acc:#D9B24C;--pick:#D9B24C;
- --paper:#F8F9FB;--pink:#14233B;--pmut:#566274;--pline:#D2D9E2;
- min-height:100vh;background:radial-gradient(900px 420px at 50% -120px,rgba(120,160,214,.28),transparent 70%) 0 0/100% 640px no-repeat,linear-gradient(180deg,#16305A 0,#0F2140 240px,#0A111C 640px) 0 0/100% 640px no-repeat var(--bg)}
-.bxd .prize{background:linear-gradient(135deg,#1B3358,#111E33 65%)}.bxd .goal{background:linear-gradient(135deg,#1D3F70,#12213A)}.bxd .vs{background:#111E33}
+/* ===== Yılbaşı kartının ve karın ortak temeli (eski Boxing Day temasından kaldı; görünüm .nyd ile değişir) ===== */
 #bxsnow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.bxd .top{background:rgba(9,17,30,.9)}
-.bxd .wk{background:none}
-.bxd .wk::before{opacity:.55}
-.bxd .wk .wrap{padding-top:32px}
-.bxd #rt::before{content:"BOXING DAY · 26 ARALIK";display:table;margin:0 0 10px;padding:5px 10px 4px;border-radius:4px;border:1px solid rgba(217,178,76,.6);color:#E6C66E;font:700 12px/1 Archivo,sans-serif;letter-spacing:1px}
-.bxd .wk p,.bxd .cd small,.bxd .slip small{color:#B9C6D8}
-.bxd .pst{color:#DCE4EE}
-.bxd .cd{background:rgba(8,16,29,.55);border-color:rgba(152,162,179,.28)}
-.bxd .wel{background:radial-gradient(60% 60% at 50% -10%,rgba(120,160,214,.3),transparent 70%),linear-gradient(180deg,#16305A 0%,#0F2140 45%,#0A111C 100%)}
-.bxd .top .logo{position:relative}
-.bxd .top .logo::before{content:"";position:absolute;left:-6px;top:-11px;width:30px;height:23px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M5 25C9 11 19 2 30 5c5 1.5 8 6 8.5 11L33 13c-5-3-12 0-16 12z' fill='%239E2F36'/%3E%3Cpath d='M17 25c4-12 11-15 16-12' fill='none' stroke='%236F1D24' stroke-width='1.6' opacity='.6'/%3E%3Crect x='2' y='22' width='30' height='9' rx='4.5' fill='%23EDF1F6'/%3E%3Ccircle cx='38.5' cy='17' r='4.5' fill='%23EDF1F6'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-16deg);pointer-events:none}
-/* ışık zinciri: sabit, sıcak beyaz */
-.bxl{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:1;background:radial-gradient(3px 4px at 24px 13px,#FFE9BC 80%,transparent 100%) 0 0/48px 22px repeat-x,radial-gradient(11px 11px at 24px 13px,rgba(255,214,140,.34),transparent 100%) 0 0/48px 22px repeat-x,radial-gradient(70% 14px at 50% -4px,transparent 95%,rgba(154,167,184,.45) 97% 100%,transparent 101%) 0 0/48px 22px repeat-x}
-/* gün şeridi, alt çubuk, menü */
-.bxd .dstr button{background:#13213A;border-color:#2A3D5A;color:#E3EAF3}.bxd .dstr span{color:#94A5BC}.bxd .dstr small{color:#B4C1D2}
-.bxd .dstr button[aria-current=true]{background:var(--paper);border-color:var(--paper);color:var(--pink)}.bxd .dstr button[aria-current=true] span,.bxd .dstr button[aria-current=true] small{color:var(--pmut)}
-.bxd .dstr small.em{color:var(--acc)}.bxd .dstr button[aria-current=true] small.em{color:#7A5A12}
-.bxd .dstr small.ok{color:#7BD3A0}.bxd .dstr small.no{color:#F0A0A2}.bxd .dstr button[aria-current=true] small.ok{color:var(--pok)}.bxd .dstr button[aria-current=true] small.no{color:var(--pbad)}
-.bxd .slip{background:#12213A;border-color:rgba(217,178,76,.4)}
-@media(max-width:759px){.bxd .tabs{background:rgba(12,21,36,.97)}}
-/* baraj kartı: büyük sarı blok yerine lacivert, altın sadece rakamda */
-.bxd .brs{background:#111E33;color:#E8EDF4;box-shadow:inset 0 0 0 1px #2A3D5A}.bxd .brs p{color:#B4C1D2}
-.bxd .brs .bn2{background:var(--acc);color:#14233B}.bxd .brs .bs{background:#22344F}.bxd .brs .bs.ok{background:#1C5B40}.bxd .brs .bs.no{background:#83302F}
-/* kupon üstündeki Boxing Day kartı */
 .bxcard{position:relative;overflow:hidden;margin:0 0 14px;padding:18px 16px 14px;border-radius:8px;color:#E8EDF4;background:linear-gradient(160deg,#1B3358 0%,#13233D 55%,#0F1B30 100%);box-shadow:inset 0 0 0 1px #2F4567,inset 0 2px 0 var(--acc)}
 .bxcard .bxgift{position:absolute;right:14px;top:18px;width:66px;height:66px}
 .bxcard>small{display:block;color:#E0C06A;font:700 12.5px/1.2 Archivo,sans-serif}
@@ -971,20 +942,8 @@ body.bxd{--bg:#0A111C;--surf:#101B2B;--surf2:#16243A;--ink:#E8EDF4;--mut:#9AA7B8
 .bxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .bxs,.bxk{display:inline-flex;align-items:center;gap:7px;border-radius:4px;font:600 13px/1 Archivo,sans-serif}
 .bxs{padding:8px 10px;background:rgba(255,255,255,.07);color:#DCE4EE}
-.bxs.on{background:#8F3236;color:#fff}.bxs.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
 .bxk{height:32px;margin-left:auto;padding:0 10px;border:1px solid #3A5277;background:none;color:#C3CEDD;cursor:pointer}.bxk:hover{border-color:#5B769F;color:#fff}
 .bxk svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.bxch{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px;list-style:none}
-.bxch::-webkit-scrollbar{display:none}
-.bxch li{position:relative;flex:none;display:grid;gap:1px;min-width:112px;padding:7px 10px 8px;border-radius:6px;background:rgba(8,16,29,.42);border:1px solid #2F4567}
-.bxch li b{font:600 14px/1.25 "IBM Plex Mono",monospace;color:#E0C06A}
-.bxch li span{font:600 12.5px/1.3 Archivo,sans-serif;color:#E8EDF4;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.bxch li i{position:absolute;top:8px;right:8px;font:700 11px/1 Archivo,sans-serif;font-style:normal;color:#9AA7B8}
-.bxch li.bxlv{background:rgba(143,50,54,.38);border-color:#B5555A}.bxch li.bxlv b,.bxch li.bxlv i,.bxch li.bxms b{color:#fff}
-/* günün başlığı ve maç satırları */
-.bxt{display:inline-block;margin-left:8px;padding:4px 8px 3px;border-radius:4px;background:#14233B;color:#E6C66E;font:700 11.5px/1.2 Archivo,sans-serif;font-style:normal;vertical-align:2px}
-.mr.isbx{box-shadow:inset 3px 0 0 #1D3557}.bxd .mr.isbx .mt small{color:#1D3557}
-.mr.isbx.isjk{box-shadow:inset 0 0 0 2px var(--acc),inset 5px 0 0 #1D3557}
 @media(max-width:520px){.bxcard h3{font-size:33px}.bxcard .bxgift{width:58px;height:58px;right:12px}.bxcard p{max-width:calc(100% - 68px);font-size:14px}}
 @media(max-width:520px){.mr:not(.isbonus){grid-template-columns:40px minmax(0,1fr) auto}.mt{font-size:12.5px}.tb{padding:0 9px;font-size:13px}.tbs{gap:5px}.ph h2{font-size:32px}}
 /* ===== Yılbaşı teması (body.nyd, 3. hafta açıkken ayrıca .nyw; app.js 2 Ocak 03:00'te kendiliğinden kapatır) =====
@@ -1074,6 +1033,6 @@ body.nyd.sh-on #bxsnow{opacity:.5}
 .nyd .my .sh-b:not(.big){background:#1F6B4A;color:#fff}.nyd .my .sh-b:not(.big) time{color:#D5EBDF}.nyd .my .sh-q{background:rgba(255,255,255,.18)}.nyd .my .sh-at.me{background:#fff;color:#1F6B4A}
 .nyd .sh-r:not(.my) .sh-b:not(.big){background:#E6EFF6}.nyd .sh-act .del{color:#B3261E}.nyd .sh-d span{background:#E6EFF6}.nyd .sh-d.new span{background:var(--acc)}.nyd .shn{color:#fff}
 </style>
-<script type="module" src="app.js?v=20261228-20"></script>
+<script type="module" src="app.js?v=20261229-1"></script>
 </body>
 </html>

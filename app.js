@@ -372,16 +372,11 @@ function renderWelcome() {
 }
 
 // haftanın barajı: kuponun ve haftalık tablonun üstünde herkese açık şerit
-/* ---------- Boxing Day teması: 24 Aralık – 28 Aralık 20:00 (TR) arası açık, sonra kendiliğinden kalkar ---------- */
 const NYD_FROM = Date.parse('2026-12-28T20:00:00+03:00');
-const BXD_ON = (() => { const t = Date.now(); return t >= Date.parse('2026-12-24T00:00:00+03:00') && t < NYD_FROM })();
-/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; kar canvas'ı Boxing Day ile ortak, görünümü index.html'deki body.nyd ---------- */
+/* ---------- Yılbaşı teması: 2 Ocak 03:00'e (TR) kadar açık; kar canvas'ı (bxSnow) ve kart sınıfları (.bxcard, .bxk) eski Boxing Day temasından kaldı, görünümü index.html'deki body.nyd ---------- */
 const NYD_ON = (() => { const t = Date.now(); return t >= NYD_FROM && t < Date.parse('2027-01-02T03:00:00+03:00') })();
 const NYD_WEEK = 'h2026-12-29', NYE = Date.parse('2027-01-01T00:00:00+03:00');
-const BXD_DAY = '2026-12-26', ymdTR = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
-const isBx = m => BXD_ON && m?.lg === 'Premier Lig' && ymdTR(m.ko) === BXD_DAY;
-const BXGIFT = '<svg class="bxgift" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 15c-6-6 2-14 8-7l4 6 4-6c6-7 14 1 8 7-3 3-8 4-12 4s-9-1-12-4z" fill="#D9B24C" stroke="#A9842C" stroke-width="1.5"/><rect x="8" y="20" width="48" height="12" rx="2.5" fill="#2C4C7C"/><rect x="11" y="32" width="42" height="26" rx="2" fill="#213C64"/><rect x="11" y="32" width="42" height="4" fill="#14233B" opacity=".5"/><rect x="28" y="20" width="8" height="38" fill="#D9B24C"/><rect x="28" y="20" width="3" height="38" fill="#fff" opacity=".35"/><rect x="8" y="20" width="48" height="3" fill="#fff" opacity=".25"/></svg>';
-/* kar: Boxing Day'de içeriğin arkasında tek canvas; yılbaşında iri kristaller arkada, küçük taneler önde (yazı ve oranlar okunur kalsın diye); sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
+/* kar: yılbaşında iri kristaller arkada, küçük taneler önde (yazı ve oranlar okunur kalsın diye); sekme gizliyken durur, "hareketi azalt" açıksa başlamaz, karttaki düğmeyle kapanır */
 const bxSnow = (() => {
   let cv = null, g = null, cb = null, gb = null, W = 0, H = 0, fl = [], raf = 0, last = 0, on = false, dot = null, cry = null;
   const R = (a, b) => a + Math.random() * (b - a);
@@ -408,9 +403,9 @@ const bxSnow = (() => {
   return { get on() { return on }, set(v) { if (v && !cv && !init()) return; on = v; if (cv) cv.hidden = !v; if (cb) cb.hidden = !v; run() } };
 })();
 try {
-  if (BXD_ON || NYD_ON) {
-    document.body.classList.add(NYD_ON ? 'nyd' : 'bxd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', NYD_ON ? '#FFFFFF' : '#0B1626');
+  if (NYD_ON) {
+    document.body.classList.add('nyd'); document.querySelector('.wk')?.insertAdjacentHTML('afterbegin', '<i class="bxl" aria-hidden="true"></i>');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFFFFF');
     let v = null; try { v = localStorage.getItem('bk_snow') } catch { }
     bxSnow.set(v === null ? !matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1');
     document.addEventListener('click', e => { const b = e.target.closest('[data-snow]'); if (!b) return; bxSnow.set(!bxSnow.on); try { localStorage.setItem('bk_snow', bxSnow.on ? '1' : '0') } catch { } b.lastChild.textContent = snowLab() });
@@ -425,14 +420,6 @@ function nydCard(rid) {
   const left = NYE - Date.now(), mn = Math.max(1, Math.ceil(left / 60000)), d = Math.floor(mn / 1440), h = Math.floor(mn % 1440 / 60), m = mn % 60;
   const t = d ? `${d} gün${h ? ` ${h} saat` : ''}` : h ? `${h} saat${m ? ` ${m} dakika` : ''}` : `${m} dakika`;
   return `<section class="bxcard nycard" aria-label="Yılbaşı haftası">${NYTREE}<small>Yılbaşı haftası</small><h3>${left > 0 ? '2027\'ye son kupon' : 'Mutlu yıllar!'}</h3><p>${left > 0 ? 'Yılın son haftası: iki gecede 15 maç. Yeni yıla zirvede gir.' : 'Banko\'da yeni yıl başladı. 2027 bol tutan kuponla geçsin.'}</p><div class="bxr">${left > 0 ? `<span class="bxs">Yeni yıla <b>${t}</b></span>` : ''}${SNOWBTN()}</div></section>`;
-}
-function bxdCard(r) {
-  const ms = (r?.matches || []).filter(isBx).sort((a, b) => kot(a) - kot(b)); if (!ms.length) return '';
-  const today = ymdTR(Date.now()) === BXD_DAY, live = ms.filter(m => m.lv?.state === 'in' && !m.res).length, done = ms.filter(m => m.res).length, open = ms.filter(m => !m.res && m.score !== 'Ertelendi').length;
-  const sub = today ? `İngiltere'nin 26 Aralık geleneği: bugün Premier Lig'de ${ms.length} maç var. Son maç ${hmDe(hm(ms[ms.length - 1].ko))}.` : `26 Aralık'ta Premier Lig'de ${ms.length} maç oynandı${open ? `, ${open} maçın sonucu bekleniyor` : ''}.`;
-  const st = live ? `<span class="bxs on">${live} maç şu an oynanıyor</span>` : today && done < ms.length && Date.now() < kot(ms[0]) ? `<span class="bxs">İlk maç ${esc(hmDe(hm(ms[0].ko)))}</span>` : '';
-  const chips = ms.map(m => { const g = sc2(m.score), on = m.lv?.state === 'in' && !m.res, sh = g && (on || m.res); return `<li class="${on ? 'bxlv' : m.res ? 'bxms' : ''}"><b>${sh ? `${g[0]}-${g[1]}` : esc(hm(m.ko))}</b><span>${esc(m.home)}</span><span>${esc(m.away)}</span>${on ? `<i>${esc(liveLabel(m.lv) || 'CANLI')}</i>` : m.res ? '<i>MS</i>' : ''}</li>` }).join('');
-  return `<section class="bxcard" aria-label="Boxing Day">${BXGIFT}<small>Premier Lig · 26 Aralık</small><h3>Boxing Day</h3><p>${sub}</p><div class="bxr">${st}<button type="button" class="bxk" data-snow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>${snowLab()}</span></button></div><ul class="bxch">${chips}</ul></section>`;
 }
 function barHtml(r, sc) {
   const b = barOf(r), n = (r?.matches || []).filter(m => !m.bonus && m.score !== 'Ertelendi').length; if (n < b) return '';
@@ -467,11 +454,11 @@ function renderKupon() {
   const tdy = dayOf(new Date().toISOString());
   const strip = groups.length > 1 ? `<nav class="dstr" aria-label="Günler">${groups.map((g, i) => { const k = g.ms[0].ko, done = g.ms.every(m => m.res || m.score === 'Ertelendi'), pts = g.ms.reduce((t, m) => t + (pickState(m, my[m.id]) === 'won' ? pp(m, my) : 0), 0), pk = g.ms.filter(m => my[m.id]).length; return `<button type="button" data-day="${i}"${i ? '' : ' aria-current="true"'}${g.d === tdy ? ' class="tdy" title="Bugün"' : ''}><b>${esc(new Date(k).toLocaleDateString('tr-TR', { weekday: 'long', timeZone: TZ }))}</b><span>${esc(new Date(k).toLocaleDateString('tr-TR', { day: 'numeric', timeZone: TZ }))}</span><small class="${done ? (pts ? 'ok' : 'no') : pk < g.ms.length && !g.ms.every(started) ? 'em' : ''}">${done ? (pts ? '+' + num(pts) : '0') : `${pk}/${g.ms.length}`}</small></button>` }).join('')}</nav>` : '';
   const fq = document.activeElement?.dataset?.mks, fc = fq ? document.activeElement.selectionStart : 0;
-  const sx = $$('#list .mkn, #brb .bxch').map(x => [x.closest('[data-mkp]')?.dataset.mkp || '', x.scrollLeft]).filter(x => x[1] > 0);
-  $('#brb').innerHTML = nydCard(view) + bxdCard(r) + barHtml(r, isReg() ? sc : null);
-  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}${g.ms.some(isBx) ? '<em class="bxt">Boxing Day</em>' : ''}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
+  const sx = $$('#list .mkn').map(x => [x.closest('[data-mkp]')?.dataset.mkp || '', x.scrollLeft]).filter(x => x[1] > 0);
+  $('#brb').innerHTML = nydCard(view) + barHtml(r, isReg() ? sc : null);
+  L.innerHTML = strip + groups.map((g, i) => `<div class="day" id="gun${i}"><div class="dayh"><span>${esc(g.d)}</span>${daySum(g.ms, my)}</div>${g.ms.map(m => row(m, my, locked)).join('')}</div>`).join('');
   if (fq) { const i = L.querySelector(`[data-mks="${fq}"]`); if (i) { i.focus({ preventScroll: true }); try { i.setSelectionRange(fc, fc) } catch { } } }
-  for (const [k, x] of sx) { const el = k ? L.querySelector(`[data-mkp="${CSS.escape(k)}"] .mkn`) : $('#brb .bxch'); if (el) el.scrollLeft = x }
+  for (const [k, x] of sx) { const el = k && L.querySelector(`[data-mkp="${CSS.escape(k)}"] .mkn`); if (el) el.scrollLeft = x }
   syncDays();
   applySlip();
   renderRemind();
@@ -546,7 +533,7 @@ function row(m, my, locked) {
   const bb = m.bbb ? `<div class="bbb"><span class="bbi" aria-hidden="true">🔥</span><b>Bu boku ben bilirim maçı</b><span class="bbx">×1,5</span></div>` : '';
   const chip = !m.bonus && pk && !OPTS.includes(pk) ? `<div class="xpk"><span>Seçimin: <b>${esc(optName(pk))}</b></span><b class="xpo">${num(m.o?.[pk])}</b></div>` : '';
   const xtras = xo ? (m.bonus ? htb + csb : mkPanel(m, opts, pk, btn)) : '';
-  return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}${isBx(m) ? ' isbx' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
+  return `<div class="mr${hasJ(m, my) ? ' isjk' : ''}${!pk && !lock ? ' emp' : ''}${m.lv?.state === 'in' && !m.res ? ' on' : ''}${ps ? ' st-' + ps : ''}${m.bbb ? ' isbbb' : ''}${m.bonus ? ' isbonus' : ''}">${bn}${bb}${tmh}<div class="op">${btns}</div>${m.bonus ? xtras : chip}${foot}${rowTools(m, my, go, locked, extra)}${m.bonus ? '' : xtras}</div>`;
 }
 
 /* ---------- tüm oranlar paneli: büyük bahis sitelerinin maç detay ekranı gibi ----------
