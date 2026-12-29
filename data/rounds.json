@@ -2032,8 +2032,8 @@
             "İY2&Ü1.5": 4.85,
             "İY2&A1.5": 3.84
           },
-          "res": null,
-          "score": "",
+          "res": "2",
+          "score": "0-2",
           "sak": {
             "h": [
               "Raphael Guzzo (şüpheli)",
@@ -2044,7 +2044,8 @@
               "Sikou Niakaté (sakat)",
               "Gustaf Lagerbielke (sakat)"
             ]
-          }
+          },
+          "ht": "0-0"
         },
         {
           "id": "m15",
@@ -2165,8 +2166,8 @@
             "İY2&Ü1.5": 42.86,
             "İY2&A1.5": 19.77
           },
-          "res": null,
-          "score": "",
+          "res": "1",
+          "score": "3-1",
           "sak": {
             "h": [
               "Santiago Giménez (sakat)",
@@ -2176,7 +2177,8 @@
               "Léo Santos (sakat)",
               "Miguel Baeza (şüpheli)"
             ]
-          }
+          },
+          "ht": "2-1"
         }
       ],
       "xcalc": true
@@ -2528,12 +2530,13 @@
           "sak": {
             "h": [
               "Jeremy Ngakia (sakat)",
-              "Marc Bola (sakat)",
-              "Othmane Maamma (şüpheli)"
+              "Kwadwo Baah (sakat)",
+              "Othmane Maamma (sakat)"
             ],
             "a": [
-              "Ghislain Konan (sakat)",
-              "Nasser Djiga (sakat)"
+              "Raúl Jiménez (sakat)",
+              "Nasser Djiga (sakat)",
+              "Ladislav Krejčí (şüpheli)"
             ]
           }
         },
@@ -2650,11 +2653,11 @@
           "score": "",
           "sak": {
             "h": [
-              "Ryan Hedges (sakat)"
+              "Ryan Hedges (şüpheli)"
             ],
             "a": [
-              "Kalvin Phillips (sakat)",
               "Tahith Chong (sakat)",
+              "Kalvin Phillips (şüpheli)",
               "Michael Cooper (şüpheli)"
             ]
           }
@@ -2777,8 +2780,8 @@
             ],
             "a": [
               "Dylan Lawlor (sakat)",
-              "Gabriel Osho (sakat)",
-              "Calum Chambers (sakat)"
+              "Will Fish (sakat)",
+              "Gabriel Osho (sakat)"
             ]
           }
         },
@@ -3013,8 +3016,8 @@
             ],
             "a": [
               "Jarrod Bowen (sakat)",
-              "Manor Solomon (sakat)",
-              "Edvin Austbo (sakat)"
+              "Edvin Austbo (sakat)",
+              "Manor Solomon (şüpheli)"
             ]
           }
         },
@@ -3132,8 +3135,7 @@
           "sak": {
             "h": [
               "Rafa Silva (sakat)",
-              "Jhon Durán (sakat)",
-              "Leandro Barreiro (şüpheli)"
+              "Jhon Durán (sakat)"
             ],
             "a": []
           }
