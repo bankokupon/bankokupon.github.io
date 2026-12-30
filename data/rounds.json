@@ -2301,8 +2301,9 @@
             "İY2&Ü1.5": 5.95,
             "İY2&A1.5": 4.04
           },
-          "res": null,
-          "score": ""
+          "res": "2",
+          "score": "0-5",
+          "ht": "0-3"
         },
         {
           "id": "m02",
@@ -2413,8 +2414,9 @@
             "İY2&Ü1.5": 7.37,
             "İY2&A1.5": 5.06
           },
-          "res": null,
-          "score": ""
+          "res": "X",
+          "score": "1-1",
+          "ht": "1-1"
         },
         {
           "id": "m03",
@@ -2525,8 +2527,8 @@
             "İY2&Ü1.5": 3.86,
             "İY2&A1.5": 3.75
           },
-          "res": null,
-          "score": "",
+          "res": "X",
+          "score": "0-0",
           "sak": {
             "h": [
               "Jeremy Ngakia (sakat)",
@@ -2538,7 +2540,8 @@
               "Nasser Djiga (sakat)",
               "Ladislav Krejčí (şüpheli)"
             ]
-          }
+          },
+          "ht": "0-0"
         },
         {
           "id": "m04",
@@ -2649,8 +2652,8 @@
             "İY2&Ü1.5": 7.42,
             "İY2&A1.5": 4.47
           },
-          "res": null,
-          "score": "",
+          "res": "X",
+          "score": "2-2",
           "sak": {
             "h": [
               "Ryan Hedges (şüpheli)"
@@ -2660,7 +2663,8 @@
               "Kalvin Phillips (şüpheli)",
               "Michael Cooper (şüpheli)"
             ]
-          }
+          },
+          "ht": "2-0"
         },
         {
           "id": "m05",
@@ -2771,8 +2775,8 @@
             "İY2&Ü1.5": 9.09,
             "İY2&A1.5": 6.79
           },
-          "res": null,
-          "score": "",
+          "res": "2",
+          "score": "3-4",
           "sak": {
             "h": [
               "Ethan Laird (sakat)",
@@ -2783,7 +2787,8 @@
               "Will Fish (sakat)",
               "Gabriel Osho (sakat)"
             ]
-          }
+          },
+          "ht": "1-2"
         },
         {
           "id": "m06",
@@ -2894,8 +2899,9 @@
             "İY2&Ü1.5": 4.28,
             "İY2&A1.5": 4.21
           },
-          "res": null,
-          "score": ""
+          "res": "X",
+          "score": "0-0",
+          "ht": "0-0"
         },
         {
           "id": "m07",
@@ -3006,8 +3012,8 @@
             "İY2&Ü1.5": 6.28,
             "İY2&A1.5": 5.19
           },
-          "res": null,
-          "score": "",
+          "res": "2",
+          "score": "0-3",
           "sak": {
             "h": [
               "James Bree (sakat)",
@@ -3019,7 +3025,8 @@
               "Edvin Austbo (sakat)",
               "Manor Solomon (şüpheli)"
             ]
-          }
+          },
+          "ht": "0-0"
         },
         {
           "id": "m08",
@@ -3130,15 +3137,16 @@
             "İY2&Ü1.5": 11.11,
             "İY2&A1.5": 7.17
           },
-          "res": null,
-          "score": "",
+          "res": "1",
+          "score": "3-1",
           "sak": {
             "h": [
               "Rafa Silva (sakat)",
               "Jhon Durán (sakat)"
             ],
             "a": []
-          }
+          },
+          "ht": "2-1"
         },
         {
           "id": "m09",
