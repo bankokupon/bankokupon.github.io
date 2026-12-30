@@ -37,7 +37,7 @@ export const okuOran = o => { const t = Math.floor(o + 1e-9), f = Math.round((o 
 const buyuk = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 
 // yabancı takımların Türkçe okunuşu (yalnız ses için; ekranda asıl ad yazar)
-const OKUNUS = { 'Manchester United': 'Mançester Yunaytıd', 'Manchester City': 'Mançester Siti', 'Newcastle': 'Nivkasıl', 'Chelsea': 'Çelsi', 'Arsenal': 'Arsınıl', 'Liverpool': 'Livırpul', 'Tottenham': 'Totınım', 'Brighton': 'Braytın', 'Bournemouth': 'Bornmut', 'Crystal Palace': 'Kristıl Palas', 'Nottingham Forest': 'Notingım Forest', 'Leeds United': 'Liyds Yunaytıd', 'Hull City': 'Hal Siti', 'Coventry City': 'Kovıntri Siti', 'Ipswich Town': 'İpsviç Tavn', 'Sunderland': 'Sandırlınd', 'Everton': 'Evırtın', 'Fulham': 'Fulım', 'Brentford': 'Brentfırd', 'West Ham': 'Vest Hem', 'Wolverhampton': 'Vulvırhemptın', 'Juventus': 'Yuventus', 'Barcelona': 'Barselona', 'Celta Vigo': 'Selta Vigo', 'Real Sociedad': 'Real Sosyedad', 'Sevilla': 'Seviya', 'Villarreal': 'Viyareal', 'Lecce': 'Leçe', 'RB Leipzig': 'Laypzig', 'Leverkusen': 'Leverkuzen', 'Bayer Leverkusen': 'Bayer Leverkuzen', 'Werder Bremen': 'Verder Bremen', 'Wolfsburg': 'Volfsburg', 'Stuttgart': 'Ştutgart', 'PSG': 'Pe Se Je', 'Lyon': 'Liyon', 'Club Brugge': 'Klub Brüj', 'Charleroi': 'Şarlerua', 'Standard Liège': 'Standar Liyej', 'Union Saint-Gilloise': 'Ünyon Sen Jiluaz', 'Antwerp': 'Antverp', 'Atlético Madrid': 'Atletiko Madrid', 'Nacional': 'Nasyonal', 'Marítimo': 'Maritimo' };
+const OKUNUS = { 'Manchester United': 'Mançester Yunaytıd', 'Manchester City': 'Mançester Siti', 'Newcastle': 'Nivkasıl', 'Chelsea': 'Çelsi', 'Arsenal': 'Arsınıl', 'Liverpool': 'Livırpul', 'Tottenham': 'Totınım', 'Brighton': 'Braytın', 'Bournemouth': 'Bornmut', 'Crystal Palace': 'Kristıl Palas', 'Nottingham Forest': 'Notingım Forest', 'Leeds United': 'Liyds Yunaytıd', 'Hull City': 'Hal Siti', 'Coventry City': 'Kovıntri Siti', 'Ipswich Town': 'İpsviç Tavn', 'Sunderland': 'Sandırlınd', 'Everton': 'Evırtın', 'Fulham': 'Fulım', 'Brentford': 'Brentfırd', 'West Ham': 'Vest Hem', 'Wolverhampton': 'Vulvırhemptın', 'Juventus': 'Yuventus', 'Barcelona': 'Barselona', 'Celta Vigo': 'Selta Vigo', 'Real Sociedad': 'Real Sosyedad', 'Sevilla': 'Seviya', 'Villarreal': 'Viyareal', 'Lecce': 'Leçe', 'RB Leipzig': 'Laypzig', 'Leverkusen': 'Leverkuzen', 'Bayer Leverkusen': 'Bayer Leverkuzen', 'Werder Bremen': 'Verder Bremen', 'Wolfsburg': 'Volfsburg', 'Stuttgart': 'Ştutgart', 'PSG': 'Pe Se Je', 'Lyon': 'Liyon', 'Club Brugge': 'Klub Brüj', 'Charleroi': 'Şarlerua', 'Standard Liège': 'Standar Liyej', 'Union Saint-Gilloise': 'Ünyon Sen Jiluaz', 'Antwerp': 'Antverp', 'Atlético Madrid': 'Atletiko Madrid', 'Nacional': 'Nasyonal', 'Watford': 'Votfırd', 'Derby County': 'Derbi Kaunti', 'Sheffield United': 'Şefild Yunaytıd', 'Birmingham City': 'Börmingım Siti', 'Cardiff City': 'Kardif Siti', 'Southampton': 'Sauthemptın', 'West Ham United': 'Vest Hem Yunaytıd', 'Benfica': 'Benfika', 'Marítimo': 'Maritimo' };
 const tk = t => OKUNUS[t] ? `{${t}|${OKUNUS[t]}}` : t;
 const sk = s => { const [a, b] = String(s).split('-').map(Number); return `{${a}-${b}|${a === b ? `${oku(a)} ${oku(b)}` : `${oku(a)} ${oku(b)}`}}` };
 
@@ -56,7 +56,7 @@ export function senaryo(v) {
   if (!E.weekDone(r)) throw new Error('hafta bitmemiş: ' + rid);
   const ids = Object.keys(E.rounds).sort(), N = ids.indexOf(rid) + 1;
   const sec = (l, k = 0) => l[(N - 1 + k) % l.length]; // haftadan haftaya sıradaki söz
-  const sade = t => t.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]/gu, ''); // takma addaki işaret değişse de (= yerine > gibi) eşleşsin
+  const sade = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, ''); // takma addaki işaret değişse de (= yerine > gibi) eşleşsin
   const adlar = Object.fromEntries(Object.entries(v.adlar || {}).map(([k, x]) => [sade(k), x]));
   const temiz = s => s.replace(/[_=.\-|/\\]+/g, ' ').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'gizemli oyuncu';
   const ad = id => adlar[sade(E.nick(id))] || buyuk(temiz(E.nick(id)));
@@ -70,6 +70,47 @@ export function senaryo(v) {
   const S = [], ekle = (tip, veri, soz, o) => S.push({ tip, veri, soz: soz.filter(Boolean), ...o });
   const mac = m => ({ ev: m.home, dep: m.away, skor: m.score, evK: E.kit(m.home), depK: E.kit(m.away), lig: m.lg, renk: E.lga(m.lg)[1] });
   const yanan = oyn.filter(id => E.cahil(rid, id));
+
+  // kişisel laflar: herkesin kendi kuponundan. Aynı tür söz, mecbur kalmadıkça iki kişiye söylenmez.
+  const mc = m => `${tk(m.home)}, ${tk(m.away)}`, kulLaf = {};
+  const sozSec = (aday, L) => { // en az kullanılmış tür, eşitse listede önce gelen; aynı türün sözleri sırayla
+    const q = aday.filter(x => L[x[0]]).sort((a, b) => (kulLaf[a[0]] || 0) - (kulLaf[b[0]] || 0))[0], i = kulLaf[q[0]] || 0; kulLaf[q[0]] = i + 1;
+    return L[q[0]][i % L[q[0]].length](q[1]);
+  };
+  const olay = id => {
+    const p = E.pickOf(id, rid), h = m => E.hit(m, p[m.id]), oynadi = ms.filter(m => m.res && p[m.id]), tut = oynadi.filter(h), yat = oynadi.filter(m => !h(m)), baska = m => oyn.filter(o => o !== id && E.pickOf(o, rid)[m.id]);
+    const jk = oynadi.find(m => E.hasJ(m, p)), or = m => +m.o[p[m.id]] || 0, fark = m => { const [a, b] = m.score.split('-').map(Number); return p[m.id] === '1' ? b - a : p[m.id] === '2' ? a - b : 0 };
+    let seri = 0, c = 0; for (const m of oynadi) { c = h(m) ? 0 : c + 1; seri = Math.max(seri, c) }
+    return { tut, yat, jk, jt: jk && h(jk), seri, or, ezik: yat.filter(m => fark(m) >= 3).sort((a, b) => fark(b) - fark(a))[0], uc: yat.filter(m => or(m) >= 6).sort((a, b) => or(b) - or(a))[0], buyukT: tut.filter(m => or(m) >= 3).sort((a, b) => or(b) - or(a))[0], tek: tut.find(m => baska(m).length >= 3 && !baska(m).some(o => E.hit(m, E.pickOf(o, rid)[m.id]))),
+      yalniz: yat.find(m => baska(m).length >= 4 && baska(m).every(o => E.hit(m, E.pickOf(o, rid)[m.id]))) };
+  };
+  const YANIK = {
+    yalniz: [m => `${mc(m)} maçını herkes bildi, bir tek sen bilemedin. Bu da yetenek!`],
+    ezik: [m => `${tk(+m.score.split('-')[0] < +m.score.split('-')[1] ? m.home : m.away)} kazanır dedin, maç ${sk(m.score)} bitti. Ben senin yerine utandım!`, m => `${tk(+m.score.split('-')[0] < +m.score.split('-')[1] ? m.home : m.away)} diye bastın, ${sk(m.score)} dağıldılar. O takımla akraba mısın?`],
+    tek: [m => `${mc(m)} maçını tek başına bildin. Gerisini niye salladın be!`],
+    yakin: [n => `Barajı {1|bir} maçla kaçırdın. Sarılmak ister misin?`, n => 'Baraja {1|bir} maç kala battın, yüreğim dayanmadı!'],
+    puan: [f => `Doğru sayın tamam da puan barajını ${pu(f)} puanla kaçırdın. Garantici olmanın sonu!`, f => `Puan barajına ${pu(f)} puan kalmış. Biraz cesaret be!`],
+    uc: [([m, o]) => `${mc(m)} maçında {${E.num(o)}|${okuOran(o)}} orana girdin. Cesaretine hayranım, aklına değil!`, ([m, o]) => `${mc(m)} maçında {${E.num(o)}|${okuOran(o)}} oran kovaladın. Hayal kurmak bedava tabii!`],
+    jy: [m => `Jokeri ${mc(m)} maçına bastın, o da yattı. Joker bile senden kaçıyor!`, m => `Joker de ${mc(m)} maçında yandı. Onu bana verseydin keşke!`],
+    seri: [n => `Arka arkaya ${sy(n)} maç yatırdın. İstesen yapamazsın!`, n => `Üst üste ${sy(n)} yanlış. Rekor defterini getirin!`],
+    jt: [m => `Jokerin ${mc(m)} maçında tuttu ama tek çiçekle bahar gelmiyor!`, () => 'Joker tuttu, sen tutmadın. Olur öyle!'],
+    genel: ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha çok tuttururdun be!', 'Kuponu kediye mi doldurttun, doğru söyle!', 'Bu kuponu gözün kapalı mı yaptın?', 'Haftaya beni ara, beraber yapalım!', 'O kuponu çerçeveletip salona as!', 'Gel sarılalım, geçer!'].map(x => () => x)
+  };
+  const yanikLaf = (id, s) => {
+    const e = olay(id), a = [], bar = E.barOf(r), pb = E.pbOf(r);
+    if (e.yalniz) a.push(['yalniz', e.yalniz]); if (e.ezik) a.push(['ezik', e.ezik]); if (e.tek) a.push(['tek', e.tek]);
+    if (s.bd && s.rok === bar - 1) a.push(['yakin', 1]); if (!s.bd) a.push(['puan', Math.round((pb - s.rp) * 100) / 100]);
+    if (e.uc) a.push(['uc', [e.uc, e.or(e.uc)]]); if (e.jk && !e.jt) a.push(['jy', e.jk]); if (e.seri >= 4) a.push(['seri', e.seri]); if (e.jt) a.push(['jt', e.jk]); a.push(['genel', 0]);
+    return sozSec(a, YANIK);
+  };
+  const KURSU = {
+    ktek: [m => `${mc(m)} maçını tek başına bildi, şapka çıkarıyorum!`],
+    kjt: [m => `Jokeri ${mc(m)} maçında cuk oturttu!`, m => `Joker ${mc(m)} maçında tuttu, zekâ bu!`],
+    kor: [([m, o]) => `${mc(m)} maçında {${E.num(o)}|${okuOran(o)}} oranı cebe attı!`, ([m, o]) => `{${E.num(o)}|${okuOran(o)}} oranlı ${mc(m)} maçını da bildi, korkulur!`],
+    kjy: [m => `Joker ${mc(m)} maçında yattı ama yine de kürsüde!`],
+    kgen: [n => `${buyuk(sy(n))} doğru yaptı, alkışlar ona!`, n => `Tam ${sy(n)} doğru, helal olsun!`, n => `${buyuk(sy(n))} doğruyla dimdik ayakta!`]
+  };
+  const kursuLaf = x => { const e = olay(x.id), a = []; if (e.tek) a.push(['ktek', e.tek]); if (e.jt) a.push(['kjt', e.jk]); if (e.buyukT) a.push(['kor', [e.buyukT, e.or(e.buyukT)]]); if (e.jk && !e.jt) a.push(['kjy', e.jk]); a.push(['kgen', x.rok]); return sozSec(a, KURSU) };
 
   // 1) açılış
 const gun = new Date(Math.max(...ms.map(E.kot))).toISOString().slice(5, 10), tema = gun >= '12-20' || gun <= '01-02' ? 'yilbasi' : '';
@@ -125,17 +166,21 @@ const gun = new Date(Math.max(...ms.map(E.kot))).toISOString().slice(5, 10), tem
 
   // 6) futbol cahilleri
   if (yanan.length) {
-    const L = yanan.map(id => ({ id, s: E.score(r, E.pickOf(id, rid)) })).sort((a, b) => a.s.rok - b.s.rok || a.s.rp - b.s.rp), goster = L.slice(0, 4), an = L.slice(0, L.length > 3 ? 2 : 3);
-const LAF = ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha çok tuttururdun be!', 'Kuponu kediye mi doldurttun, doğru söyle!', 'Bu kuponu gözün kapalı mı yaptın?', 'Haftaya beni ara, beraber yapalım!', 'O kuponu çerçeveletip salona as!', 'Gel sarılalım, geçer!'];
-    ekle('cahil', { kim: goster.map(x => ({ id: x.id, dogru: x.s.rok, toplam: x.s.rdone, puan: x.s.pts, yanan: x.s.lost })), fazla: L.length - goster.length }, [
-      B(sec(['Şimdi gelelim haftanın futbol cahillerine!', 'Geldik en sevdiğim yere: haftanın futbol cahilleri!', 'Palyaço burunları hazır mı? Futbol cahilleri geliyor!'])),
-      ...an.map((x, i) => K(`${ad(x.id)}! ${x.s.bd ? `${buyuk(sy(x.s.rdone))} maçta ${sy(x.s.rok)} doğru.` : `${buyuk(sy(x.s.rok))} doğru var ama puan yetmedi.`} ${sec(LAF, i * 3)}`, { odak: x.id, yuz: ['kizgin', 'sinsi', 'saskin'][i] })),
-      L.length > an.length ? K(`${adlarS(L.slice(an.length, an.length + 3).map(x => x.id))}${L.length > an.length + 3 ? ' ve diğerleri' : ''}, siz de saklanmayın, gördüm!`, { odak: '*', yuz: 'sinsi' }) : null,
-      B(sec(['Üzülmeyin, sizsiz bu oyunun tadı olmaz!', 'Şaka yapıyoruz, sizi çok seviyoruz!', 'Dert etmeyin, haftaya sıra başkasında!']), { odak: '*', yuz: 'mutlu' })], { karanlik: 1 });
+    const L = yanan.map(id => ({ id, s: E.score(r, E.pickOf(id, rid)) })).sort((a, b) => a.s.rok - b.s.rok || a.s.rp - b.s.rp);
+    // herkesin adı ve kendine ait bir sözü var; kalabalıksa en çok dörderli sayfalara bölünür
+    const sayfa = Math.ceil(L.length / 4), boy = Math.ceil(L.length / sayfa); let no = 0;
+    for (let q = 0; q < sayfa; q++) {
+      const g = L.slice(q * boy, (q + 1) * boy);
+      ekle('cahil', { kim: g.map(x => ({ id: x.id, dogru: x.s.rok, toplam: x.s.rdone, puan: x.s.pts, yanan: x.s.lost })), fazla: 0 }, [
+        q ? B(['Durun, daha bitmedi!', 'Kaçış yok, sıradakiler gelsin!'][(q - 1) % 2])
+          : B(sec(['Şimdi gelelim haftanın futbol cahillerine!', 'Geldik en sevdiğim yere: haftanın futbol cahilleri!', 'Palyaço burunları hazır mı? Futbol cahilleri geliyor!'])),
+        ...g.map(x => { const i = no++; return (i % 3 === 2 ? B : K)(`${ad(x.id)}! ${x.s.bd ? `${buyuk(sy(x.s.rdone))} maçta ${sy(x.s.rok)} doğru.` : `${buyuk(sy(x.s.rok))} doğru var ama puan yetmedi.`} ${yanikLaf(x.id, x.s)}`, { odak: x.id, yuz: ['kizgin', 'sinsi', 'saskin'][i % 3] }) }),
+        q === sayfa - 1 ? B(sec(['Üzülmeyin, sizsiz bu oyunun tadı olmaz!', 'Şaka yapıyoruz, sizi çok seviyoruz!', 'Dert etmeyin, haftaya sıra başkasında!']), { odak: '*', yuz: 'mutlu' }) : null], { karanlik: 1 });
+    }
   }
 
   // 6b) aradakiler: ne kürsüde ne barajda; herkese kendi kuponundan bir çift laf
-  const ortada = rows.filter(x => x.rk > 3 && !yanan.includes(x.id)).slice(0, 5);
+  const ortada = rows.filter(x => x.rk > 3 && !yanan.includes(x.id)).slice(0, 8);
   if (ortada.length) {
     const ucuncu = rows.filter(x => x.rk <= 3).at(-1), kul = new Set();
     const laf = x => {
@@ -161,10 +206,11 @@ const LAF = ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha �
   const odul = E.weekAwards(rid);
   if (kr.length) {
     const soz = [], bir = g(1), iki = g(2), uc = g(3), T = l => adlarS(l.map(x => x.id));
-    if (uc.length) soz.push(B(`Ve kürsü! ${uc.length > 1 ? 'Üçüncülüğü paylaşanlar' : 'Üçüncü sırada'} ${T(uc)}, ${pu(uc[0].pts)} puan.`, { ac: 3 }));
-    if (iki.length) { const f = Math.round((bir[0].pts - iki[0].pts) * 100) / 100; soz.push(K(`İkinci ${T(iki)}, ${pu(iki[0].pts)} puan. ${f < 3 ? 'Zirveyi kıl payı kaçırdı!' : 'Eli boş dönmüyor!'}`, { ac: 2 })) }
+    if (uc.length) soz.push(B(`Ve kürsü! ${uc.length > 1 ? 'Üçüncülüğü paylaşanlar' : 'Üçüncü sırada'} ${T(uc)}, ${pu(uc[0].pts)} puan.${uc.length === 1 ? ' ' + kursuLaf(uc[0]) : ''}`, { ac: 3 }));
+    if (iki.length) { const f = Math.round((bir[0].pts - iki[0].pts) * 100) / 100; soz.push(K(`İkinci ${T(iki)}, ${pu(iki[0].pts)} puan. ${iki.length === 1 ? kursuLaf(iki[0]) : f < 3 ? 'Zirveyi kıl payı kaçırdı!' : 'Elleri boş dönmüyor!'}`, { ac: 2 })) }
     soz.push(B('Ve haftanın birincisi...', { trampet: 1 }));
     soz.push(B(`${T(bir)}! ${bir[0].rok ? `${buyuk(sy(bir[0].rok))} doğru, ` : ''}${pu(bir[0].pts)} puan!`, { ac: 1 }));
+    if (bir.length === 1) { const e = olay(bir[0].id); if (e.tek || e.jt || e.buyukT) soz.push(B(kursuLaf(bir[0]))) }
     soz.push(K(sec(bir.length > 1 ? ['Zirveyi paylaştılar, kavga yok!', 'Kardeş payı, en güzeli!'] : ['Abi sen bu maçları önceden mi izledin?', 'Gel buraya, seni bir öpeyim! Çaylar senden ama!', 'Diğerleri not alsın, ders bedava!', 'Bu haftanın hocası belli oldu!']), { yuz: 'saskin' }));
     ekle('kursu', { kim: kr.map(x => ({ id: x.id, rk: x.rk, puan: x.pts, dogru: x.rok, toplam: x.rdone, odul: odul[x.id]?.prize || 0 })) }, soz);
   }
@@ -184,9 +230,11 @@ const LAF = ['Sen maçları radyodan mı dinliyorsun?', 'Yazı tura atsan daha �
 
   // 9) kapanış
   const snr = v.sonraki;
+  const yok = Object.keys(E.players).filter(id => !oyn.includes(id) && E.stats(id).weeks > 0).slice(0, 6); // eskiden oynayıp bu hafta kupon yapmayanlar da unutulmaz
   ekle('kapanis', { sonraki: snr ? { baslik: snr.title, etiket: snr.label } : null, N }, [
+    yok.length ? K(`${adlarS(yok)}, bu hafta ${yok.length > 1 ? 'kuponlarınızı' : 'kuponunu'} göremedik. ${yok.length > 1 ? 'Özledik sizi' : 'Özledik seni'}!`) : null,
     B(snr ? `{${N + 1}.|${buyuk(sira(N + 1))}} hafta kuponu açık, ilk maçtan önce doldurmayı unutmayın!` : sec(['Yeni hafta çok yakında, gözünüz sitede olsun!', 'Yeni kupon yolda, hazır olun!'])),
-    K(sec(['Şaka bir yana, hepinizi seviyoruz. En çok da birinciyi!', tema ? 'Kırılmaca yok, hepinizi seviyoruz. Şimdiden mutlu yıllar canlar!' : 'Kırılmaca yok canlar, hepinizi seviyoruz!', 'Haftaya görüşürüz, yine çok güleceğiz!', 'Bahane istemem, haftaya herkes kürsüye!']), { yakin: 1, yuz: 'mutlu' })]);
+    K(sec(['Şaka bir yana, hepinizi seviyoruz. En çok da birinciyi!', tema ? 'Kırılmaca yok, hepinizi seviyoruz. Şimdiden mutlu yıllar canlar!' : 'Kırılmaca yok canlar, hepinizi seviyoruz!', tema ? 'Haftaya görüşürüz, hepinize mutlu yıllar canlar!' : 'Haftaya görüşürüz, yine çok güleceğiz!', 'Bahane istemem, haftaya herkes kürsüye!']), { yakin: 1, yuz: 'mutlu' })]);
 
   const kisi = Object.fromEntries([...new Set([...oyn, ...S.flatMap(s => s.tip === 'genel' ? s.veri.tablo.map(x => x.id) : [])])].map(id => [id, { ad: E.nick(id), av: E.avOf(id), kit: E.kitColor(E.players[id]?.team), renk: E.col(id) }]));
   return { rid, N, baslik: r.title, etiket: r.label, tema, kisi, sahne: S };

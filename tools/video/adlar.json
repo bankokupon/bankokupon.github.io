@@ -1,7 +1,13 @@
 {
-  "_": "Videoda okunacak adlar: sitedeki takma ad -> sunucunun söyleyeceği ad. Listede olmayanın takma adı olduğu gibi okunur.",
+  "_": "Videoda okunacak adlar: sitedeki takma ad -> sunucunun söyleyeceği ad. Yalnız harf ve rakamlara bakılır (büyük/küçük harf ve işaretler fark etmez). Listede olmayanın takma adı olduğu gibi okunur.",
+  "Greenwood>salah": "Eren",
   "BARON (CK)": "Cevat",
+  "BARON": "Cevat",
+  "Çaça": "Çağatay",
   "McC": "Cepli",
-  "Greenwood=salah": "Eren",
+  "Mcepli": "Cepli",
+  "Mccepli": "Cepli",
+  "ORAKCI": "Orakçı",
+  "Jansen": "Fatih",
   "ismail": "İsmail"
 }
