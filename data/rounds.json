@@ -4172,7 +4172,19 @@
             "İY2&A1.5": 4.07
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Batalla (sakat)",
+              "Luiz Felipe (sakat)",
+              "Lejeune (şüpheli)"
+            ],
+            "a": [
+              "Sørloth (sakat)",
+              "Hjulmand (sakat)",
+              "Hancko (şüpheli)"
+            ]
+          }
         },
         {
           "id": "m03",
@@ -4506,7 +4518,16 @@
           },
           "res": null,
           "score": "",
-          "bbb": true
+          "bbb": true,
+          "sak": {
+            "h": [
+              "Pathé Mboup (cezalı)"
+            ],
+            "a": [
+              "Cornelius (sakat)",
+              "Ulisses Garcia (sakat)"
+            ]
+          }
         },
         {
           "id": "m06",
@@ -4728,7 +4749,19 @@
             "İY2&A1.5": 4.02
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Birindelli (sakat)",
+              "Ngonge (sakat)",
+              "Akinsanmiro (şüpheli)"
+            ],
+            "a": [
+              "Rabiot (sakat)",
+              "Gabbia (sakat)",
+              "Saelemaekers (sakat)"
+            ]
+          }
         },
         {
           "id": "m08",
@@ -4839,7 +4872,19 @@
             "İY2&A1.5": 3.82
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Edu Expósito (sakat)",
+              "Calatrava (sakat)",
+              "Moscardo (sakat)"
+            ],
+            "a": [
+              "De Jong (sakat)",
+              "Christensen (sakat)",
+              "Gerard Martín (cezalı)"
+            ]
+          }
         },
         {
           "id": "m09",
