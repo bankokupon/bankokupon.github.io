@@ -4995,7 +4995,17 @@
             "İY2&A1.5": 12.37
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Dimarco (sakat)"
+            ],
+            "a": [
+              "Berardi (cezalı)",
+              "Koné (sakat)",
+              "Boloca (sakat)"
+            ]
+          }
         },
         {
           "id": "m10",
@@ -5217,7 +5227,19 @@
             "İY2&A1.5": 19.9
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Courtois (sakat)",
+              "Huijsen (sakat)",
+              "Alexander-Arnold (şüpheli)"
+            ],
+            "a": [
+              "Terrats (cezalı)",
+              "Uche (sakat)",
+              "Mangala (şüpheli)"
+            ]
+          }
         },
         {
           "id": "m12",
@@ -5439,7 +5461,19 @@
             "İY2&A1.5": 3.64
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Almqvist (sakat)",
+              "Diego Carlos (sakat)",
+              "Britschgi (şüpheli)"
+            ],
+            "a": [
+              "De Bruyne (sakat)",
+              "Buongiorno (sakat)",
+              "Meret (sakat)"
+            ]
+          }
         },
         {
           "id": "m14",
@@ -5550,7 +5584,19 @@
             "İY2&A1.5": 4.22
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Ferguson (sakat)",
+              "Dovbyk (sakat)",
+              "Holm (sakat)"
+            ],
+            "a": [
+              "Locatelli (sakat)",
+              "Thuram (sakat)",
+              "Cabal (sakat)"
+            ]
+          }
         },
         {
           "id": "m15",
@@ -5661,7 +5707,17 @@
             "İY2&A1.5": 4.33
           },
           "res": null,
-          "score": ""
+          "score": "",
+          "sak": {
+            "h": [
+              "Nawrocki (sakat)"
+            ],
+            "a": [
+              "Kvaratskhelia (sakat)",
+              "Doué (sakat)",
+              "Longoni (sakat)"
+            ]
+          }
         }
       ],
       "xcalc": true
